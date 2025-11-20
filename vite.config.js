@@ -1,5 +1,5 @@
-import { defineConfig } from "vite";
 import webExtension from "@samrum/vite-plugin-web-extension";
+import { defineConfig } from "vite";
 import pkg from "./package.json";
 
 export default defineConfig({
@@ -22,9 +22,26 @@ export default defineConfig({
           service_worker: "src/background/index.js",
           type: "module",
         },
-        permissions: [],
+        permissions: [
+          "storage",
+          "activeTab",
+          "scripting",
+        ],
+        host_permissions: [
+          "https://www.youtube.com/*",
+          "https://youtube.com/*",
+        ],
+        content_scripts: [
+          {
+            matches: [
+              "https://www.youtube.com/*",
+              "https://youtube.com/*",
+            ],
+            js: ["src/content/index.js"],
+            run_at: "document_idle",
+          },
+        ],
       },
     }),
   ],
 });
-

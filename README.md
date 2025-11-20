@@ -1,12 +1,14 @@
 # Seryon Chrome Extension
 
-A modern Chrome extension built with Vite.
+A modern Chrome extension built with Vite for YouTube integration.
 
 ## Features
 
-- 🚀 Fast development with Vite
+- 🚀 Fast development with Vite + HMR
 - 📦 Manifest V3 compliant
-- 🎯 Simple and clean architecture
+- 🎯 YouTube integration ready
+- 📺 Content script for YouTube pages
+- 💾 Storage and scripting permissions configured
 
 ## Getting Started
 
@@ -61,4 +63,3 @@ seryon/
 ## License
 
 ISC
-
