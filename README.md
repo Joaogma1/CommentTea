@@ -44,6 +44,13 @@ The built extension will be in the `dist/` folder.
 3. Click "Load unpacked"
 4. Select the `dist/` folder
 
+### Testing on YouTube
+
+1. After loading the extension, open any YouTube page
+2. Open Chrome DevTools Console (F12) - you should see Seryon logs
+3. Click the Seryon extension icon to open the popup
+4. The popup will detect if you're on YouTube and show page info
+
 ## Project Structure
 
 ```
