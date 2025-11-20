@@ -1,0 +1,19 @@
+{
+  "name": "seryon",
+  "version": "1.0.0",
+  "description": "Seryon Chrome Extension - A modern extension built with Vite",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["chrome-extension", "vite"],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.17.0",
+  "devDependencies": {
+    "@samrum/vite-plugin-web-extension": "^5.1.1",
+    "vite": "^7.2.4"
+  }
+}
