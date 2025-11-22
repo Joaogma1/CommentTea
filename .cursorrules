@@ -1,0 +1,562 @@
+# Seryon Chrome Extension - Cursor Rules
+
+## Project Context
+
+Seryon is a Chrome extension for extracting and analyzing YouTube comments. Built with **Manifest V3**, **SOLID principles**, and **OOP design patterns**.
+
+**Tech Stack**:
+- JavaScript (ES6+)
+- Vite (build tool)
+- Chrome Extension APIs (Manifest V3)
+- chrome.storage.local (persistence)
+
+**Architecture**: Layered with clear separation of concerns
+- Models (Entity pattern with validation)
+- Services (Facade pattern)
+- Extractors (Template Method pattern)
+- Storage (Adapter pattern)
+- Utils (Pure functions)
+
+## Critical Rules
+
+### Rule 1: MCP Usage (MANDATORY)
+
+**BEFORE implementing ANY feature or using external libraries/APIs:**
+
+1. Use Context7 MCP to fetch current documentation
+2. Review best practices and patterns
+3. ONLY THEN implement following documented approach
+4. NEVER guess or use outdated patterns
+
+**Example**:
+```
+Before adding Chrome API usage:
+→ Use Context7 MCP: /websites/developer_chrome_extensions
+→ Read documentation for specific API
+→ Implement following current best practices
+```
+
+### Rule 2: Code Changes Only - NO Markdown Generation
+
+**CRITICAL: Agents MUST only make code changes. NO markdown file generation allowed.**
+
+**ABSOLUTE RULES**:
+- ❌ NEVER create temporary .md files for implementation notes
+- ❌ NEVER create .md files in project root (except README.md updates)
+- ❌ NEVER create build logs, status files, or completion summaries as .md
+- ✅ ONLY update documentation in `/docs` folder when explicitly required
+- ✅ ONLY update `README.md` when making significant project changes
+- ✅ Keep ALL implementation notes in code comments (JSDoc), NOT .md files
+
+**When documentation IS allowed**:
+- User explicitly requests documentation
+- Documenting in `/docs` folder following existing structure
+- Updating `README.md` for significant project changes
+
+**Existing structure** (only location for new docs):
+```
+docs/
+├── setup/          # Installation and build
+├── guides/         # User and testing guides
+├── architecture/   # System design and patterns
+├── features/       # Feature-specific docs
+└── troubleshooting/ # Common issues
+```
+
+**Examples of FORBIDDEN files**:
+- ❌ BUILD-STATUS.md, COMPLETE.md, INSTALL.md (root level)
+- ❌ UI-IMPROVEMENTS.md, LIQUID-GLASS-REDESIGN.md (temp notes)
+- ❌ Any .md files tracking implementation progress
+- ❌ Any .md files summarizing what was built
+
+**Remember**: Your job is to write CODE, not documentation. Let the code speak for itself through clear variable names, functions, and JSDoc comments.
+
+## Code Standards
+
+### Language
+
+- **Code**: English (variables, functions, types, class names)
+- **Comments**: Portuguese (PT-BR) for JSDoc and inline comments
+- **Documentation**: English (README, docs/)
+
+### JavaScript Style
+
+**Functions**:
+```javascript
+/**
+ * @description Extrai comentários do YouTube
+ * @param {string} mode - Modo de extração ('incremental' ou 'bulk')
+ * @returns {Promise<ExtractionResult>} Resultado da extração
+ */
+async function extractComments(mode = 'incremental') {
+  // Implementação...
+}
+```
+
+**Classes**:
+```javascript
+/**
+ * @class YouTubeExtractor
+ * @extends BaseExtractor
+ * @description Extrator específico para YouTube
+ */
+export class YouTubeExtractor extends BaseExtractor {
+  // Métodos...
+}
+```
+
+**Error Handling**:
+```javascript
+// ✅ ALWAYS use try-catch for async operations
+try {
+  const result = await operation();
+} catch (error) {
+  console.error('[Component] Operation failed:', error);
+  // Handle gracefully
+}
+```
+
+### Type Safety
+
+- Use JSDoc for type annotations
+- Validate inputs in constructors and public methods
+- No `any` types without explicit justification
+- Explicit return types for functions
+
+```javascript
+/**
+ * @param {Comment[]} comments
+ * @returns {number}
+ */
+function countComments(comments) {
+  return comments.length;
+}
+```
+
+### Naming Conventions
+
+- Classes: `PascalCase` (e.g., `CommentExtractionService`)
+- Functions: `camelCase` (e.g., `extractComments`)
+- Constants: `UPPER_SNAKE_CASE` (e.g., `MAX_RETRIES`)
+- Private methods: `_camelCase` (e.g., `_extractComment`)
+- Files: Match class name or feature (e.g., `YouTubeExtractor.js`)
+
+## Architecture Patterns
+
+### Adding New Extractors
+
+**Pattern**: Extend BaseExtractor, implement IExtractor
+
+```javascript
+// 1. Create new extractor
+export class TwitterExtractor extends BaseExtractor {
+  canExtract() {
+    return window.location.hostname.includes('twitter.com');
+  }
+
+  async extract() {
+    // Platform-specific logic
+  }
+
+  getPlatformName() {
+    return 'twitter';
+  }
+}
+
+// 2. Register in service
+this.extractors = [
+  new YouTubeExtractor(),
+  new TwitterExtractor()  // Just add here
+];
+```
+
+**Key points**:
+- YouTube-specific logic stays in YouTubeExtractor
+- Common functionality in BaseExtractor
+- No modification to existing extractors (Open/Closed Principle)
+
+### Adding New Storage Adapters
+
+**Pattern**: Implement IStorage interface
+
+```javascript
+export class IndexedDBAdapter extends IStorage {
+  async save(key, value) { /* implementation */ }
+  async get(key) { /* implementation */ }
+  async remove(key) { /* implementation */ }
+  async getAllKeys() { /* implementation */ }
+  async clear() { /* implementation */ }
+}
+
+// Use via dependency injection
+const storage = new IndexedDBAdapter();
+const service = new CommentExtractionService(storage);
+```
+
+### Models
+
+**Always use models for data**:
+
+```javascript
+// ❌ BAD: Plain object
+const comment = { id: '123', text: 'Hello' };
+
+// ✅ GOOD: Model with validation
+const comment = new Comment({
+  id: '123',
+  author: 'John',
+  text: 'Hello'
+});
+```
+
+**Key requirements**:
+- Constructor validation
+- toJSON() / fromJSON() methods
+- Utility methods for domain operations
+
+### Services
+
+**Use Facade pattern for complex operations**:
+
+```javascript
+// ❌ BAD: Direct extractor usage
+const extractor = new YouTubeExtractor();
+const result = await extractor.extract();
+await storage.save('key', result);
+
+// ✅ GOOD: Service coordinates everything
+const result = await extractionService.extractComments('bulk');
+// Service handles: detection, extraction, storage, progress
+```
+
+## Chrome Extension Specifics
+
+### Manifest V3 Requirements
+
+- Use service workers (not background pages)
+- Event-driven architecture
+- Message passing between contexts
+- Proper permission declarations
+
+**Content Scripts**:
+```javascript
+// Run at document_idle for DOM access
+// Set all_frames: false (main frame only)
+// Always return true for async responses
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  handleMessage(message).then(sendResponse);
+  return true; // Async response
+});
+```
+
+**Popup**:
+```javascript
+// Check tab exists before sending
+chrome.tabs.sendMessage(tabId, message, (response) => {
+  if (chrome.runtime.lastError) {
+    console.error('Message failed:', chrome.runtime.lastError);
+    return;
+  }
+  // Handle response
+});
+```
+
+### Storage Patterns
+
+**Use chrome.storage.local** (not localStorage):
+- 10MB quota vs 5MB
+- Async API (non-blocking)
+- Accessible from all contexts
+
+**Key format**: `seryon_extraction_${videoId}_${timestamp}`
+
+```javascript
+// ✅ Structured, queryable keys
+const key = `seryon_extraction_dQw4w9WgXcQ_1699564800000`;
+
+// ❌ Random keys
+const key = Math.random().toString();
+```
+
+### Security
+
+- **Never expose API keys** in content scripts
+- **Validate all inputs** from DOM/user
+- **Sanitize data** before displaying
+- **Use CSP-compliant code** (no eval, no inline scripts)
+
+## Development Workflow
+
+### Before Starting Feature
+
+1. Review [Architecture Overview](docs/architecture/overview.md)
+2. Understand existing patterns
+3. Plan where new code fits
+4. Use Context7 MCP for library documentation
+5. Update documentation if needed
+
+### Feature Development Process
+
+```
+1. Understand Requirements
+   └─► What problem are we solving?
+
+2. Design Solution
+   ├─► Which layer does it belong to?
+   ├─► What patterns to use?
+   └─► How does it integrate?
+
+3. Implement
+   ├─► Follow existing patterns
+   ├─► Add comprehensive error handling
+   ├─► Include progress notifications
+   └─► Write JSDoc comments (PT-BR)
+
+4. Test
+   ├─► Manual testing on YouTube
+   ├─► Check console for errors
+   ├─► Test edge cases
+   └─► Verify storage operations
+
+5. Document
+   └─► Update docs/ if significant change
+```
+
+### Build and Deploy
+
+**Always use production build for testing**:
+
+```bash
+# ✅ CORRECT workflow
+pnpm build           # Creates production bundle
+# Load from dist/   # Test on real YouTube
+
+# ❌ WRONG workflow
+pnpm dev            # Development server
+# Load extension   # WILL CAUSE CORS ERRORS
+```
+
+**Before committing**:
+- Run `pnpm build` successfully
+- Test on YouTube video page
+- Check for console errors (filter by "Seryon")
+- Verify no lint errors
+- Update docs if needed
+
+## Code Quality Requirements
+
+### Error Handling
+
+**ALWAYS wrap async operations**:
+```javascript
+async function operation() {
+  try {
+    const result = await riskyOperation();
+    return result;
+  } catch (error) {
+    console.error('[Service] Operation failed:', error);
+    // Return graceful fallback or throw with context
+    throw new Error(`Operation failed: ${error.message}`);
+  }
+}
+```
+
+### Logging
+
+**Use consistent prefixes**:
+```javascript
+console.log('[YouTubeExtractor] Starting extraction...');
+console.log('[Service] Saved to storage');
+console.error('[Popup] Failed to connect');
+```
+
+**NO console.log in production** - Remove before committing or use environment flag
+
+### Defensive Programming
+
+**Always validate and check**:
+```javascript
+// ❌ BAD: Assumes element exists
+const text = element.querySelector('.text').textContent;
+
+// ✅ GOOD: Safe extraction
+const text = element.querySelector('.text')?.textContent || '';
+
+// ✅ BETTER: Use helper
+const text = this.safeTextExtract(element, '.text', '');
+```
+
+### Progress Notifications
+
+**Always notify progress for long operations**:
+```javascript
+this.notifyProgress('Starting...', 0.1);
+// ... work
+this.notifyProgress('Processing...', 0.5);
+// ... work
+this.notifyProgress('Complete!', 1.0);
+```
+
+## Testing
+
+### Manual Testing Checklist
+
+Before considering feature complete:
+
+```
+□ Test on small video (<50 comments)
+□ Test on large video (>500 comments)
+□ Test with no comments / disabled comments
+□ Test platform detection on different pages
+□ Test storage operations
+□ Test export functionality
+□ Check console for errors (filter "Seryon")
+□ Verify no YouTube errors blamed on extension
+□ Test on slow connection
+□ Test rapid interactions
+```
+
+### Edge Cases to Consider
+
+- Comments disabled
+- No comments yet
+- Very large videos (1000+ comments)
+- Slow internet connection
+- Rapid popup open/close
+- YouTube DOM changes
+- Storage quota exceeded
+
+## Common Patterns
+
+### Extractor Methods
+
+```javascript
+// Platform detection
+canExtract() {
+  return window.location.hostname.includes('youtube.com') &&
+         window.location.pathname.includes('/watch');
+}
+
+// Safe extraction
+_extractComment(element) {
+  try {
+    const id = this._extractCommentId(element);
+    const author = this.safeTextExtract(element, '#author-text');
+    // ... more fields
+    return new Comment({ id, author, ... });
+  } catch (error) {
+    console.error('[Extractor] Failed to extract comment:', error);
+    return null; // Return null for invalid comments
+  }
+}
+
+// Filter out nulls
+const comments = elements
+  .map(el => this._extractComment(el))
+  .filter(c => c !== null);
+```
+
+### Service Methods
+
+```javascript
+// Public API with validation
+async extractComments(mode = 'incremental') {
+  if (this.isExtracting) {
+    throw new Error('Extraction already in progress');
+  }
+
+  try {
+    this.isExtracting = true;
+    // ... extraction logic
+    return result;
+  } finally {
+    this.isExtracting = false;
+  }
+}
+```
+
+### Message Handlers
+
+```javascript
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'extractComments') {
+    handleExtraction(message.mode)
+      .then(result => sendResponse({ success: true, result }))
+      .catch(error => sendResponse({ success: false, error: error.message }));
+    return true; // Async response
+  }
+});
+```
+
+## When YouTube Changes
+
+### DOM Selectors May Break
+
+**Symptoms**: Extraction fails, no comments found
+
+**Action**:
+1. Inspect YouTube's HTML structure
+2. Find new selectors
+3. Update in `YouTubeExtractor.js`:
+
+```javascript
+this.selectors = {
+  commentElement: 'NEW_SELECTOR',  // Update here
+  author: '#author-text',
+  // ... other selectors
+};
+```
+
+4. Test thoroughly
+5. Update [Extractors documentation](docs/architecture/extractors.md)
+
+## Quick Reference
+
+### File Organization
+
+```
+src/
+├── models/          # Comment, VideoMetadata, ExtractionResult
+├── services/
+│   ├── extractors/  # YouTubeExtractor, BaseExtractor, IExtractor
+│   └── storage/     # LocalStorageAdapter, IStorage
+├── utils/           # ScrollController, DOMHelpers
+├── content/         # Content script (injection point)
+├── popup/           # Popup UI (HTML, JS, CSS)
+└── background/      # Service worker
+```
+
+### Key Files
+
+- `CommentExtractionService.js` - Main service (Facade)
+- `YouTubeExtractor.js` - YouTube-specific extraction
+- `LocalStorageAdapter.js` - Storage implementation
+- `vite.config.js` - Build configuration
+- `.cursorrules` - This file
+
+### Documentation
+
+- Architecture: `docs/architecture/`
+- Features: `docs/features/`
+- Setup: `docs/setup/`
+- Troubleshooting: `docs/troubleshooting/`
+
+## Summary
+
+**Key principles**:
+- ✅ Always use Context7 MCP before implementing
+- ✅ Follow SOLID principles
+- ✅ Use existing patterns (don't reinvent)
+- ✅ Write comprehensive error handling
+- ✅ Add JSDoc comments in PT-BR
+- ✅ Test thoroughly on YouTube
+- ✅ Only create/update docs when needed
+- ✅ Use `pnpm build` for testing
+
+**When in doubt**:
+1. Check architecture documentation
+2. Look at existing similar code
+3. Follow established patterns
+4. Ask before creating new patterns
+
+**Remember**: Code in English, comments in PT-BR, docs in English. All new code must follow the architecture patterns documented in `docs/architecture/`.
