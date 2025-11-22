@@ -1,0 +1,157 @@
+{
+  "header": {
+    "logo_alt": "Seryon",
+    "history_button": "查看提取历史",
+    "mode_label": "提取模式"
+  },
+  "mode": {
+    "incremental": "增量",
+    "bulk": "批量"
+  },
+  "fallback": {
+    "title": "糟糕，请稍后再试...",
+    "not_video": "请导航到YouTube视频",
+    "not_supported": "不支持的平台",
+    "detecting": "正在检测平台..."
+  },
+  "platform": {
+    "detected": "检测到{{platform}}",
+    "youtube_active": "YouTube已激活"
+  },
+  "sync_card": {
+    "resync_needed": "建议重新同步",
+    "video_extracted": "视频已提取",
+    "last_extraction": "上次提取",
+    "comments_count": "{{count}}条评论",
+    "currently_in_video": "当前在视频中",
+    "message_synced": "✓ {{hours}}小时前已同步 - 数据已更新",
+    "message_synced_no_hours": "✓ 已同步 - 数据已更新",
+    "hours_suffix": "小时",
+    "days_suffix": "天",
+    "less_than_hour": "< 1小时"
+  },
+  "welcome": {
+    "title": "提取评论",
+    "description": "点击下面的按钮以捕获此视频的所有评论，包含完整分析和详细统计。",
+    "features": {
+      "comments": "评论和回复",
+      "analytics": "完整统计",
+      "export": "JSON导出"
+    }
+  },
+  "progress": {
+    "starting": "开始提取...",
+    "completed": "提取完成！",
+    "detecting_platform": "正在检测平台...",
+    "platform_detected": "检测到平台：{{platform}}",
+    "comments_section_loaded": "评论部分已加载",
+    "sorting": "按最新排序...",
+    "all_loaded": "所有评论已加载",
+    "replies_expanded": "回复已展开",
+    "comments_extracted": "评论已提取",
+    "metadata_extracted": "元数据已提取",
+    "bulk_starting": "开始批量提取...",
+    "bulk_completed": "批量提取完成！",
+    "saving": "正在保存结果...",
+    "loading_comments": "正在加载评论...",
+    "loading_comments_single": "正在加载{{count}}条评论...",
+    "loading_comments_count": "正在加载评论... ({{current}}/{{total}})",
+    "expanding_replies": "正在展开回复...",
+    "expanding_replies_count": "正在展开回复... ({{current}}/{{total}})",
+    "extracting_data": "正在提取评论数据...",
+    "extracting_comments_count": "正在提取评论... ({{current}}/{{total}})",
+    "loading_with_target": "正在加载... ({{current}}/{{total}})",
+    "loading_items": "正在加载... ({{current}}项)"
+  },
+  "results": {
+    "video_info": "视频信息",
+    "title": "标题：",
+    "channel": "频道：",
+    "views": "观看次数：",
+    "published": "发布时间：",
+    "statistics": "统计",
+    "total": "总计",
+    "main_comments": "主要评论",
+    "replies": "回复",
+    "total_likes": "总点赞数",
+    "extracted_comments": "已提取评论",
+    "more_comments": "+ 未显示{{count}}条评论"
+  },
+  "comment": {
+    "author": "作者",
+    "badge_owner": "所有者",
+    "badge_pinned": "置顶"
+  },
+  "buttons": {
+    "extract": "提取",
+    "resync": "重新同步",
+    "resync_anyway": "仍然重新同步",
+    "resync_now": "立即重新同步",
+    "view_saved": "查看已保存数据",
+    "view_history": "查看历史",
+    "export_json": "导出JSON",
+    "back": "返回",
+    "clear_history": "清除历史",
+    "open_video": "在YouTube上打开视频",
+    "view_details": "查看详情",
+    "save": "保存"
+  },
+  "history": {
+    "title": "提取历史",
+    "empty": "无已保存的提取",
+    "confirm_clear": "您确定要清除所有历史记录吗？此操作无法撤销。",
+    "extracted_at": "提取于"
+  },
+  "settings": {
+    "title": "设置",
+    "subtitle": "配置评论提取扩展行为",
+    "language_selector": "语言",
+    "extraction_mode": "提取模式",
+    "extraction_mode_description": "选择扩展应如何提取YouTube评论。",
+    "mode_incremental": "增量",
+    "mode_incremental_description": "在加载页面时提取评论。对于少量评论更快。",
+    "mode_bulk": "批量（推荐）",
+    "mode_bulk_description": "首先加载所有评论，然后提取。对于有大量评论的视频更准确可靠。",
+    "advanced": "高级设置",
+    "advanced_description": "微调以优化提取。",
+    "scroll_delay": "基础滚动延迟（毫秒）：",
+    "scroll_delay_hint": "每次滚动之间的等待时间。如有需要，系统会自动增加。",
+    "current_value": "{{value}}毫秒",
+    "save": "保存设置",
+    "saving": "正在保存...",
+    "save_success": "✓ 设置保存成功！",
+    "save_error": "✗ 保存设置时出错",
+    "restore_defaults": "恢复默认值",
+    "restore_message": "设置已重置。点击"保存"以确认。",
+    "version": "Seryon扩展 v1.0.0",
+    "github": "GitHub"
+  },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "hi": "हिन्दी",
+    "es": "Español",
+    "fr": "Français",
+    "ar": "العربية",
+    "bn": "বাংলা",
+    "pt": "Português",
+    "ru": "Русский"
+  },
+  "errors": {
+    "connection": "连接页面时出错。请重新加载YouTube页面。",
+    "extraction": "提取错误：{{message}}",
+    "history_load": "加载历史时出错",
+    "history_clear": "清除历史时出错",
+    "already_extracting": "提取已在进行中",
+    "page_not_supported": "不支持当前页面。请导航到YouTube视频。",
+    "no_active_tab": "未找到活动标签",
+    "content_script_failed": "无法与内容脚本通信。请重新加载页面。",
+    "max_retries": "达到最大重试次数",
+    "invalid_response": "来自内容脚本的无效响应"
+  },
+  "tooltips": {
+    "youtube_active": "YouTube已激活",
+    "sync_now": "立即同步",
+    "time_since_sync": "自上次同步以来的时间"
+  }
+}

@@ -1,17 +1,39 @@
 <!-- Seryon Options Page Template -->
-<div class="options-container">
+<div class="options-container" appRtlSupport>
   <header class="options-header">
-    <img src="icons/icon-48.png" alt="Seryon" class="logo">
-    <h1>Seryon - Configurações</h1>
-    <p class="subtitle">Configure o comportamento da extensão de extração de comentários</p>
+    <img src="icons/icon-48.png" [alt]="'header.logo_alt' | translate" class="logo">
+    <h1>Seryon - {{ 'settings.title' | translate }}</h1>
+    <p class="subtitle">{{ 'settings.subtitle' | translate }}</p>
   </header>
 
   <main class="options-content">
+    <!-- Seletor de Idioma -->
+    <section class="settings-section">
+      <h2>{{ 'settings.language_selector' | translate }}</h2>
+      <p class="section-description">
+        {{ 'settings.language_selector' | translate }}
+      </p>
+
+      <mat-card class="language-card">
+        <mat-card-content>
+          <select
+            class="language-select"
+            [value]="currentLanguage()"
+            (change)="onLanguageChange($any($event.target).value)"
+            [attr.aria-label]="'settings.language_selector' | translate">
+            @for (lang of languages; track lang) {
+              <option [value]="lang">{{ getLanguageName(lang) }}</option>
+            }
+          </select>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
     <!-- Modo de Extração -->
     <section class="settings-section">
-      <h2>Modo de Extração</h2>
+      <h2>{{ 'settings.extraction_mode' | translate }}</h2>
       <p class="section-description">
-        Escolha como a extensão deve extrair os comentários do YouTube.
+        {{ 'settings.extraction_mode_description' | translate }}
       </p>
 
       <mat-card class="mode-card">
@@ -23,15 +45,15 @@
 
             <mat-radio-button value="incremental" class="mode-option">
               <div class="mode-content">
-                <strong>Incremental</strong>
-                <p>Extrai os comentários enquanto carrega a página. Mais rápido para poucos comentários.</p>
+                <strong>{{ 'settings.mode_incremental' | translate }}</strong>
+                <p>{{ 'settings.mode_incremental_description' | translate }}</p>
               </div>
             </mat-radio-button>
 
             <mat-radio-button value="bulk" class="mode-option">
               <div class="mode-content">
-                <strong>Em Lote (Recomendado)</strong>
-                <p>Carrega todos os comentários primeiro, depois extrai. Mais preciso e confiável para vídeos com muitos comentários.</p>
+                <strong>{{ 'settings.mode_bulk' | translate }}</strong>
+                <p>{{ 'settings.mode_bulk_description' | translate }}</p>
               </div>
             </mat-radio-button>
           </mat-radio-group>
@@ -41,17 +63,17 @@
 
     <!-- Configurações Avançadas -->
     <section class="settings-section advanced">
-      <h2>Configurações Avançadas</h2>
+      <h2>{{ 'settings.advanced' | translate }}</h2>
       <p class="section-description">
-        Ajustes finos para otimizar a extração.
+        {{ 'settings.advanced_description' | translate }}
       </p>
 
       <mat-card class="advanced-card">
         <mat-card-content>
           <div class="setting-item">
             <label class="setting-label">
-              <strong>Delay base de scroll (ms):</strong>
-              <span class="setting-hint">Tempo de espera entre cada scroll. O sistema aumenta automaticamente se necessário.</span>
+              <strong>{{ 'settings.scroll_delay' | translate }}</strong>
+              <span class="setting-hint">{{ 'settings.scroll_delay_hint' | translate }}</span>
             </label>
 
             <div class="input-row">
@@ -64,7 +86,7 @@
                 step="500"
                 class="number-input"
               />
-              <span class="current-value">{{ settings().scrollDelay }}ms</span>
+              <span class="current-value">{{ 'settings.current_value' | translate: {value: settings().scrollDelay} }}</span>
             </div>
           </div>
         </mat-card-content>
@@ -78,7 +100,7 @@
         (click)="resetToDefaults()"
         [disabled]="isSaving()"
         class="btn-secondary">
-        Restaurar Padrões
+        {{ 'settings.restore_defaults' | translate }}
       </button>
 
       <button
@@ -86,22 +108,22 @@
         color="primary"
         (click)="saveSettings()"
         [disabled]="isSaving()">
-        {{ isSaving() ? 'Salvando...' : 'Salvar Configurações' }}
+        {{ (isSaving() ? 'settings.saving' : 'settings.save') | translate }}
       </button>
     </div>
 
     <!-- Mensagem de Status -->
     @if (saveMessage()) {
-      <div class="save-message" [class.success]="saveMessage().includes('✓')" [class.error]="saveMessage().includes('✗')">
-        {{ saveMessage() }}
+      <div class="save-message" [class.success]="saveMessage().includes('success')" [class.error]="saveMessage().includes('error')">
+        {{ saveMessage() | translate }}
       </div>
     }
   </main>
 
   <footer class="options-footer">
-    <p>Seryon Extension v1.0.0</p>
+    <p>{{ 'settings.version' | translate }}</p>
     <p>
-      <a href="https://github.com/seryon" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/seryon" target="_blank" rel="noopener noreferrer">{{ 'settings.github' | translate }}</a>
     </p>
   </footer>
 </div>

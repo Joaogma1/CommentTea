@@ -9,14 +9,10 @@ import {
   ChromeMessageRequest,
   ExtractionResult,
   PlatformInfo,
+  ProgressUpdate,
   StorageInfo,
   SyncStatus
 } from '../types';
-
-export interface ProgressUpdate {
-  message: string;
-  progress: number;
-}
 
 @Injectable({
   providedIn: 'root'
@@ -55,14 +51,16 @@ export class ChromeMessageService {
       // Escuta progresso de scroll
       if (message.type === 'scroll_progress' && message.data) {
         const data = message.data;
-        const progressText = data.target
-          ? `Carregando... (${data.current}/${data.target})`
-          : `Carregando... (${data.current} itens)`;
+        // Usa chave de tradução que será traduzida no componente
+        const progressKey = data.target
+          ? 'progress.loading_comments_count'
+          : 'progress.loading_items';
 
         const progressValue = data.progress || (data.target ? data.current / data.target : 0.5);
         this.progressSubject.next({
-          message: progressText,
-          progress: Math.min(progressValue, 0.95)
+          message: progressKey,
+          progress: Math.min(progressValue, 0.95),
+          params: { current: data.current, total: data.target }
         });
       }
 
@@ -103,12 +101,12 @@ export class ChromeMessageService {
         return response;
       } catch (error) {
         if (attempt === maxAttempts - 1) {
-          throw new Error('Failed to communicate with content script. Please reload the page.');
+          throw new Error('errors.content_script_failed');
         }
         await this.delay(1000 * Math.pow(1.5, attempt));
       }
     }
-    throw new Error('Max retry attempts reached');
+    throw new Error('errors.max_retries');
   }
 
   /**
@@ -121,7 +119,7 @@ export class ChromeMessageService {
   private async executePageInfo(): Promise<PlatformInfo> {
     const tab = await this.getCurrentTab();
     if (!tab || !tab.id) {
-      throw new Error('No active tab found');
+      throw new Error('errors.no_active_tab');
     }
 
     // Content script returns PlatformInfo directly, not wrapped
@@ -135,7 +133,7 @@ export class ChromeMessageService {
       return response as PlatformInfo;
     }
 
-    throw new Error('Invalid response from content script');
+    throw new Error('errors.invalid_response');
   }
 
   /**
@@ -148,7 +146,7 @@ export class ChromeMessageService {
   private async executeExtraction(mode: 'incremental' | 'bulk'): Promise<ExtractionResult> {
     const tab = this.currentTab();
     if (!tab || !tab.id) {
-      throw new Error('No active tab found');
+      throw new Error('errors.no_active_tab');
     }
 
     const response: any = await this.sendMessageWithRetry<any>(tab.id, {
@@ -235,7 +233,7 @@ export class ChromeMessageService {
       return (response as any).history as ExtractionResult[];
     }
 
-    throw new Error((response as any).error || 'Failed to get history');
+    throw new Error((response as any).error || 'errors.history_load');
   }
 
   /**

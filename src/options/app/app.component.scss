@@ -70,6 +70,39 @@
   }
 }
 
+/* Language Card */
+.language-card {
+  mat-card-content {
+    padding: 1.5rem;
+  }
+}
+
+.language-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #667eea;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  option {
+    padding: 0.5rem;
+    font-size: 1rem;
+  }
+}
+
 /* Mode Card */
 .mode-card {
   mat-card-content {
@@ -228,6 +261,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

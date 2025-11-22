@@ -18,3 +18,75 @@ body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+/* RTL Support - Right-to-Left Layout Overrides */
+[dir="rtl"], .rtl-layout {
+  direction: rtl;
+
+  // Options container
+  .options-container {
+    text-align: right;
+  }
+
+  // Header
+  .options-header {
+    text-align: center; // Keep header centered
+
+    .logo {
+      // Logo remains centered
+    }
+  }
+
+  // Settings sections
+  .settings-section {
+    text-align: right;
+
+    .section-description {
+      text-align: right;
+    }
+
+    // Mode cards
+    .mode-card, .language-card, .advanced-card {
+      .mode-option, .setting-item {
+        flex-direction: row-reverse;
+        text-align: right;
+
+        .mode-content {
+          text-align: right;
+          margin-right: 0;
+          margin-left: var(--spacing-md, 12px);
+        }
+      }
+
+      .setting-label {
+        text-align: right;
+      }
+
+      .input-row {
+        flex-direction: row-reverse;
+      }
+    }
+
+    // Language selector
+    .language-select {
+      text-align: right;
+      padding-right: var(--spacing-md, 12px);
+      padding-left: var(--spacing-sm, 8px);
+    }
+  }
+
+  // Actions row
+  .actions-row {
+    flex-direction: row-reverse;
+  }
+
+  // Save message
+  .save-message {
+    text-align: center; // Keep centered
+  }
+
+  // Footer
+  .options-footer {
+    text-align: center; // Keep centered
+  }
+}

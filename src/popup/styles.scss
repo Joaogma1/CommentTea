@@ -159,3 +159,160 @@ body {
 .pulse {
   animation: pulse 2s ease-in-out infinite;
 }
+
+/* RTL Support - Right-to-Left Layout Overrides */
+[dir="rtl"], .rtl-layout {
+  // Inverte direção global
+  direction: rtl;
+
+  // Header adjustments
+  .header {
+    .header-left {
+      order: 2;
+      margin-left: 0;
+      margin-right: auto;
+    }
+
+    .header-right {
+      order: 1;
+      margin-right: 0;
+      margin-left: auto;
+      flex-direction: row-reverse;
+      gap: var(--s-2);
+    }
+
+    .header-mode {
+      .header-mode-arrow {
+        left: auto;
+        right: var(--s-3);
+      }
+    }
+  }
+
+  // Card layouts
+  .card {
+    .card-header {
+      .card-header-left {
+        flex-direction: row-reverse;
+        margin-right: 0;
+        margin-left: auto;
+
+        .card-icon {
+          margin-right: 0;
+          margin-left: var(--s-2);
+        }
+      }
+
+      .card-chip {
+        margin-left: 0;
+        margin-right: auto;
+      }
+    }
+
+    .card-actions {
+      flex-direction: row-reverse;
+    }
+  }
+
+  // Info grids and stats
+  .info-grid, .stats-grid {
+    .info-row {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .stat-item {
+      text-align: center; // Stats remain centered
+    }
+  }
+
+  // Comments
+  .comment-item {
+    .comment-author {
+      flex-direction: row-reverse;
+
+      .badge {
+        margin-left: 0;
+        margin-right: var(--s-2);
+      }
+    }
+
+    .comment-meta {
+      flex-direction: row-reverse;
+
+      mat-icon {
+        margin-right: 0;
+        margin-left: 4px;
+      }
+    }
+  }
+
+  // Welcome section
+  .welcome-section {
+    .welcome-features {
+      .welcome-feature {
+        flex-direction: row-reverse;
+        text-align: right;
+
+        mat-icon {
+          margin-right: 0;
+          margin-left: var(--s-2);
+        }
+      }
+    }
+  }
+
+  // History section
+  .history-section {
+    .history-header {
+      flex-direction: row-reverse;
+    }
+
+    .history-card {
+      .history-card-actions {
+        flex-direction: row-reverse;
+      }
+
+      .history-card-meta {
+        flex-direction: row-reverse;
+
+        mat-icon {
+          margin-right: 0;
+          margin-left: 4px;
+        }
+      }
+    }
+  }
+
+  // Actions row
+  .actions-row {
+    flex-direction: row-reverse;
+  }
+
+  // Buttons with icons
+  .icon-button, .header-icon-button {
+    mat-icon {
+      // Some icons may need to be flipped for RTL
+      &[class*="arrow"] {
+        transform: scaleX(-1);
+      }
+    }
+  }
+
+  // Bottom CTA
+  .bottom-cta {
+    .bottom-cta-inner {
+      flex-direction: row-reverse;
+
+      .bottom-cta-icon {
+        margin-right: 0;
+        margin-left: var(--s-2);
+      }
+    }
+  }
+
+  // Fallback message
+  .fallback-message {
+    text-align: center; // Keep centered for fallback
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "header": {
+    "logo_alt": "Seryon",
+    "history_button": "Ver histórico de extrações",
+    "mode_label": "Modo de extração"
+  },
+  "mode": {
+    "incremental": "Incremental",
+    "bulk": "Lote"
+  },
+  "fallback": {
+    "title": "Oops, tente novamente mais tarde...",
+    "not_video": "Navegue até um vídeo do YouTube",
+    "not_supported": "Plataforma não suportada",
+    "detecting": "Detectando plataforma..."
+  },
+  "platform": {
+    "detected": "{{platform}} detectado",
+    "youtube_active": "YouTube ativo"
+  },
+  "sync_card": {
+    "resync_needed": "Re-sincronização Recomendada",
+    "video_extracted": "Vídeo Extraído",
+    "last_extraction": "Última extração",
+    "comments_count": "{{count}} comentários",
+    "currently_in_video": "Atualmente no vídeo",
+    "message_synced": "✓ Sincronizado há {{hours}}h - Dados atualizados",
+    "message_synced_no_hours": "✓ Sincronizado - Dados atualizados",
+    "hours_suffix": "h",
+    "days_suffix": "d",
+    "less_than_hour": "< 1 h"
+  },
+  "welcome": {
+    "title": "Extraia os Comentários",
+    "description": "Clique no botão abaixo para capturar todos os comentários deste vídeo com análise completa e estatísticas detalhadas.",
+    "features": {
+      "comments": "Comentários e respostas",
+      "analytics": "Estatísticas completas",
+      "export": "Exportação em JSON"
+    }
+  },
+  "progress": {
+    "starting": "Iniciando extração...",
+    "completed": "Extração concluída!",
+    "detecting_platform": "Detectando plataforma...",
+    "platform_detected": "Plataforma detectada: {{platform}}",
+    "comments_section_loaded": "Seção de comentários carregada",
+    "sorting": "Ordenando por mais recentes...",
+    "all_loaded": "Todos os comentários carregados",
+    "replies_expanded": "Respostas expandidas",
+    "comments_extracted": "Comentários extraídos",
+    "metadata_extracted": "Metadados extraídos",
+    "bulk_starting": "Iniciando extração em lote...",
+    "bulk_completed": "Extração em lote concluída!",
+    "saving": "Salvando resultados...",
+    "loading_comments": "Carregando comentários...",
+    "loading_comments_single": "Carregando {{count}} comentários...",
+    "loading_comments_count": "Carregando comentários... ({{current}}/{{total}})",
+    "expanding_replies": "Expandindo respostas...",
+    "expanding_replies_count": "Expandindo respostas... ({{current}}/{{total}})",
+    "extracting_data": "Extraindo dados dos comentários...",
+    "extracting_comments_count": "Extraindo comentários... ({{current}}/{{total}})",
+    "loading_with_target": "Carregando... ({{current}}/{{total}})",
+    "loading_items": "Carregando... ({{current}} itens)"
+  },
+  "results": {
+    "video_info": "Informações do Vídeo",
+    "title": "Título:",
+    "channel": "Canal:",
+    "views": "Views:",
+    "published": "Publicado:",
+    "statistics": "Estatísticas",
+    "total": "Total",
+    "main_comments": "Principais",
+    "replies": "Respostas",
+    "total_likes": "Likes Total",
+    "extracted_comments": "Comentários Extraídos",
+    "more_comments": "+ {{count}} comentários não mostrados"
+  },
+  "comment": {
+    "author": "Autor",
+    "badge_owner": "DONO",
+    "badge_pinned": "FIXADO"
+  },
+  "buttons": {
+    "extract": "Extrair",
+    "resync": "Re-sincronizar",
+    "resync_anyway": "Re-sincronizar mesmo assim",
+    "resync_now": "Re-sincronizar agora",
+    "view_saved": "Ver dados salvos",
+    "view_history": "Ver histórico",
+    "export_json": "Exportar JSON",
+    "back": "Voltar",
+    "clear_history": "Limpar histórico",
+    "open_video": "Abrir vídeo no YouTube",
+    "view_details": "Ver detalhes",
+    "save": "Salvar"
+  },
+  "history": {
+    "title": "Histórico de Extrações",
+    "empty": "Nenhuma extração salva",
+    "confirm_clear": "Tem certeza que deseja limpar todo o histórico? Esta ação não pode ser desfeita.",
+    "extracted_at": "Extraído em"
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Configure o comportamento da extensão de extração de comentários",
+    "language_selector": "Idioma",
+    "extraction_mode": "Modo de Extração",
+    "extraction_mode_description": "Escolha como a extensão deve extrair os comentários do YouTube.",
+    "mode_incremental": "Incremental",
+    "mode_incremental_description": "Extrai os comentários enquanto carrega a página. Mais rápido para poucos comentários.",
+    "mode_bulk": "Em Lote (Recomendado)",
+    "mode_bulk_description": "Carrega todos os comentários primeiro, depois extrai. Mais preciso e confiável para vídeos com muitos comentários.",
+    "advanced": "Configurações Avançadas",
+    "advanced_description": "Ajustes finos para otimizar a extração.",
+    "scroll_delay": "Delay base de scroll (ms):",
+    "scroll_delay_hint": "Tempo de espera entre cada scroll. O sistema aumenta automaticamente se necessário.",
+    "current_value": "{{value}}ms",
+    "save": "Salvar Configurações",
+    "saving": "Salvando...",
+    "save_success": "✓ Configurações salvas com sucesso!",
+    "save_error": "✗ Erro ao salvar configurações",
+    "restore_defaults": "Restaurar Padrões",
+    "restore_message": "Configurações resetadas. Clique em \"Salvar\" para confirmar.",
+    "version": "Seryon Extension v1.0.0",
+    "github": "GitHub"
+  },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "hi": "हिन्दी",
+    "es": "Español",
+    "fr": "Français",
+    "ar": "العربية",
+    "bn": "বাংলা",
+    "pt": "Português",
+    "ru": "Русский"
+  },
+  "errors": {
+    "connection": "Erro ao conectar com a página. Recarregue a página do YouTube.",
+    "extraction": "Erro na extração: {{message}}",
+    "history_load": "Erro ao carregar histórico",
+    "history_clear": "Erro ao limpar histórico",
+    "already_extracting": "Extração já em andamento",
+    "page_not_supported": "Página atual não é suportada. Por favor, navegue até um vídeo do YouTube.",
+    "no_active_tab": "Nenhuma aba ativa encontrada",
+    "content_script_failed": "Falha ao comunicar com o script de conteúdo. Por favor, recarregue a página.",
+    "max_retries": "Número máximo de tentativas atingido",
+    "invalid_response": "Resposta inválida do script de conteúdo"
+  },
+  "tooltips": {
+    "youtube_active": "YouTube ativo",
+    "sync_now": "Sincronizar agora",
+    "time_since_sync": "Tempo desde a última sincronização"
+  }
+}

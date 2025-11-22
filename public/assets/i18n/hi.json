@@ -1,0 +1,157 @@
+{
+  "header": {
+    "logo_alt": "Seryon",
+    "history_button": "निष्कर्षण इतिहास देखें",
+    "mode_label": "निष्कर्षण मोड"
+  },
+  "mode": {
+    "incremental": "वृद्धिशील",
+    "bulk": "बैच"
+  },
+  "fallback": {
+    "title": "उफ़, कृपया बाद में पुनः प्रयास करें...",
+    "not_video": "YouTube वीडियो पर जाएं",
+    "not_supported": "प्लेटफ़ॉर्म समर्थित नहीं",
+    "detecting": "प्लेटफ़ॉर्म का पता लगाया जा रहा है..."
+  },
+  "platform": {
+    "detected": "{{platform}} का पता चला",
+    "youtube_active": "YouTube सक्रिय"
+  },
+  "sync_card": {
+    "resync_needed": "पुनः सिंक करने की सिफारिश",
+    "video_extracted": "वीडियो निकाला गया",
+    "last_extraction": "अंतिम निष्कर्षण",
+    "comments_count": "{{count}} टिप्पणियां",
+    "currently_in_video": "वर्तमान में वीडियो में",
+    "message_synced": "✓ {{hours}}घंटे पहले सिंक किया गया - डेटा अद्यतन",
+    "message_synced_no_hours": "✓ सिंक किया गया - डेटा अद्यतन",
+    "hours_suffix": "घंटे",
+    "days_suffix": "दिन",
+    "less_than_hour": "< 1 घंटे"
+  },
+  "welcome": {
+    "title": "टिप्पणियां निकालें",
+    "description": "पूर्ण विश्लेषण और विस्तृत सांख्यिकी के साथ इस वीडियो की सभी टिप्पणियों को कैप्चर करने के लिए नीचे दिए गए बटन पर क्लिक करें।",
+    "features": {
+      "comments": "टिप्पणियां और उत्तर",
+      "analytics": "पूर्ण सांख्यिकी",
+      "export": "JSON निर्यात"
+    }
+  },
+  "progress": {
+    "starting": "निष्कर्षण शुरू हो रहा है...",
+    "completed": "निष्कर्षण पूर्ण!",
+    "detecting_platform": "प्लेटफ़ॉर्म का पता लगाया जा रहा है...",
+    "platform_detected": "प्लेटफ़ॉर्म का पता चला: {{platform}}",
+    "comments_section_loaded": "टिप्पणी अनुभाग लोड हो गया",
+    "sorting": "नवीनतम के अनुसार क्रमबद्ध कर रहे हैं...",
+    "all_loaded": "सभी टिप्पणियां लोड हो गई",
+    "replies_expanded": "उत्तर विस्तारित",
+    "comments_extracted": "टिप्पणियां निकाली गई",
+    "metadata_extracted": "मेटाडेटा निकाला गया",
+    "bulk_starting": "बैच निष्कर्षण शुरू हो रहा है...",
+    "bulk_completed": "बैच निष्कर्षण पूर्ण!",
+    "saving": "परिणाम सहेजे जा रहे हैं...",
+    "loading_comments": "टिप्पणियां लोड हो रही हैं...",
+    "loading_comments_single": "{{count}} टिप्पणियां लोड हो रही हैं...",
+    "loading_comments_count": "टिप्पणियां लोड हो रही हैं... ({{current}}/{{total}})",
+    "expanding_replies": "उत्तर विस्तारित हो रहे हैं...",
+    "expanding_replies_count": "उत्तर विस्तारित हो रहे हैं... ({{current}}/{{total}})",
+    "extracting_data": "टिप्पणी डेटा निकाला जा रहा है...",
+    "extracting_comments_count": "टिप्पणियां निकाली जा रही हैं... ({{current}}/{{total}})",
+    "loading_with_target": "लोड हो रहा है... ({{current}}/{{total}})",
+    "loading_items": "लोड हो रहा है... ({{current}} आइटम)"
+  },
+  "results": {
+    "video_info": "वीडियो जानकारी",
+    "title": "शीर्षक:",
+    "channel": "चैनल:",
+    "views": "दृश्य:",
+    "published": "प्रकाशित:",
+    "statistics": "सांख्यिकी",
+    "total": "कुल",
+    "main_comments": "मुख्य",
+    "replies": "उत्तर",
+    "total_likes": "कुल पसंद",
+    "extracted_comments": "निकाली गई टिप्पणियां",
+    "more_comments": "+ {{count}} टिप्पणियां नहीं दिखाई गई"
+  },
+  "comment": {
+    "author": "लेखक",
+    "badge_owner": "स्वामी",
+    "badge_pinned": "पिन किया गया"
+  },
+  "buttons": {
+    "extract": "निकालें",
+    "resync": "पुनः सिंक करें",
+    "resync_anyway": "फिर भी पुनः सिंक करें",
+    "resync_now": "अभी पुनः सिंक करें",
+    "view_saved": "सहेजा गया डेटा देखें",
+    "view_history": "इतिहास देखें",
+    "export_json": "JSON निर्यात करें",
+    "back": "वापस",
+    "clear_history": "इतिहास साफ़ करें",
+    "open_video": "YouTube पर वीडियो खोलें",
+    "view_details": "विवरण देखें",
+    "save": "सहेजें"
+  },
+  "history": {
+    "title": "निष्कर्षण इतिहास",
+    "empty": "कोई सहेजा गया निष्कर्षण नहीं",
+    "confirm_clear": "क्या आप वाकई सभी इतिहास को साफ़ करना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
+    "extracted_at": "निकाला गया"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "subtitle": "टिप्पणी निष्कर्षण एक्सटेंशन व्यवहार कॉन्फ़िगर करें",
+    "language_selector": "भाषा",
+    "extraction_mode": "निष्कर्षण मोड",
+    "extraction_mode_description": "चुनें कि एक्सटेंशन को YouTube टिप्पणियों को कैसे निकालना चाहिए।",
+    "mode_incremental": "वृद्धिशील",
+    "mode_incremental_description": "पेज लोड करते समय टिप्पणियां निकालता है। कम टिप्पणियों के लिए तेज़।",
+    "mode_bulk": "बैच (अनुशंसित)",
+    "mode_bulk_description": "पहले सभी टिप्पणियां लोड करता है, फिर निकालता है। कई टिप्पणियों वाले वीडियो के लिए अधिक सटीक और विश्वसनीय।",
+    "advanced": "उन्नत सेटिंग्स",
+    "advanced_description": "निष्कर्षण को अनुकूलित करने के लिए सूक्ष्म समायोजन।",
+    "scroll_delay": "आधार स्क्रॉल विलंब (ms):",
+    "scroll_delay_hint": "प्रत्येक स्क्रॉल के बीच प्रतीक्षा समय। यदि आवश्यक हो तो सिस्टम स्वचालित रूप से बढ़ता है।",
+    "current_value": "{{value}}ms",
+    "save": "सेटिंग्स सहेजें",
+    "saving": "सहेजा जा रहा है...",
+    "save_success": "✓ सेटिंग्स सफलतापूर्वक सहेजी गईं!",
+    "save_error": "✗ सेटिंग्स सहेजने में त्रुटि",
+    "restore_defaults": "डिफ़ॉल्ट पुनर्स्थापित करें",
+    "restore_message": "सेटिंग्स रीसेट। पुष्टि करने के लिए \"सहेजें\" पर क्लिक करें।",
+    "version": "Seryon एक्सटेंशन v1.0.0",
+    "github": "GitHub"
+  },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "hi": "हिन्दी",
+    "es": "Español",
+    "fr": "Français",
+    "ar": "العربية",
+    "bn": "বাংলা",
+    "pt": "Português",
+    "ru": "Русский"
+  },
+  "errors": {
+    "connection": "पेज से कनेक्ट करने में त्रुटि। YouTube पेज को पुनः लोड करें।",
+    "extraction": "निष्कर्षण त्रुटि: {{message}}",
+    "history_load": "इतिहास लोड करने में त्रुटि",
+    "history_clear": "इतिहास साफ़ करने में त्रुटि",
+    "already_extracting": "निष्कर्षण पहले से प्रगति में है",
+    "page_not_supported": "वर्तमान पेज समर्थित नहीं है। कृपया YouTube वीडियो पर जाएं।",
+    "no_active_tab": "कोई सक्रिय टैब नहीं मिला",
+    "content_script_failed": "कंटेंट स्क्रिप्ट के साथ संचार विफल। कृपया पेज पुनः लोड करें।",
+    "max_retries": "अधिकतम पुनः प्रयास सीमा पहुंच गई",
+    "invalid_response": "कंटेंट स्क्रिप्ट से अमान्य प्रतिक्रिया"
+  },
+  "tooltips": {
+    "youtube_active": "YouTube सक्रिय",
+    "sync_now": "अभी सिंक करें",
+    "time_since_sync": "अंतिम सिंक के बाद से समय"
+  }
+}

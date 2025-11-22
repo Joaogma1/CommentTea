@@ -110,6 +110,71 @@ Intelligent detection of previously extracted videos:
 
 See [Sync Status](docs/features/sync-status.md) for details.
 
+## Internationalization (i18n)
+
+Seryon supports **9 languages** with runtime language switching, automatic browser language detection, and full RTL support for Arabic.
+
+### Supported Languages
+
+- 🇬🇧 **English** (en) - Default
+- 🇨🇳 **Mandarin Chinese** (zh) - 中文
+- 🇮🇳 **Hindi** (hi) - हिन्दी
+- 🇪🇸 **Spanish** (es) - Español
+- 🇫🇷 **French** (fr) - Français
+- 🇸🇦 **Arabic** (ar) - العربية (RTL)
+- 🇧🇩 **Bengali** (bn) - বাংলা
+- 🇵🇹 **Portuguese** (pt) - Português
+- 🇷🇺 **Russian** (ru) - Русский
+
+### Features
+
+- **Automatic Language Detection**: Detects browser language on first use
+- **User-Controlled Selection**: Change language via settings page
+- **Persistent Preference**: Syncs across devices via chrome.storage.sync
+- **RTL Support**: Full right-to-left layout for Arabic
+- **Runtime Switching**: No rebuild required to change languages
+
+### How It Works
+
+1. **First Launch**: Automatically detects browser language (e.g., `pt-BR` → `pt`)
+2. **Fallback**: Uses English if detected language is not supported
+3. **User Choice**: User can change language in options page
+4. **Persistence**: Language preference is saved and syncs across devices
+
+### Changing Language
+
+1. Click the extension icon
+2. Navigate to the settings/options page
+3. Select your preferred language from the dropdown
+4. Interface immediately updates to the selected language
+
+### Project Rule: Always Use i18n
+
+**CRITICAL**: All user-facing text in Seryon **MUST** use the i18n system. No hardcoded strings are allowed in templates or components.
+
+#### ✅ Correct
+
+```html
+<h1>{{ 'welcome.title' | translate }}</h1>
+<button>{{ 'buttons.save' | translate }}</button>
+```
+
+#### ❌ Incorrect
+
+```html
+<h1>Extract Comments</h1>
+<button>Save Data</button>
+```
+
+### For Developers
+
+- **Translation Files**: Located in `public/assets/i18n/*.json`
+- **Adding Translations**: Update all 9 language files with new keys
+- **Guidelines**: See [I18n Guidelines](docs/i18n-guidelines.md) for complete documentation
+- **Architecture**: Uses `@ngx-translate/core` for runtime translation management
+
+**Before adding any UI text**, read the [I18n Guidelines](docs/i18n-guidelines.md).
+
 ## Documentation
 
 ### Setup & Installation

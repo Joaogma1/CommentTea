@@ -89,3 +89,9 @@ export interface ChromeMessageResponse<T = any> {
   history?: T[];
   status?: T;
 }
+
+export interface ProgressUpdate {
+  message: string;
+  progress: number;
+  params?: Record<string, any>;
+}

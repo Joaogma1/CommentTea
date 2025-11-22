@@ -1,25 +1,25 @@
 <!-- Seryon Popup - Liquid Glass Dark Theme -->
-<div class="popup">
+<div class="popup" appRtlSupport>
 
   <!-- Header -->
   <header class="header">
     <div class="header-left">
-      <img src="/icons/new-icon.png" alt="Seryon" class="header-logo" />
+      <img src="/icons/new-icon.png" [alt]="'header.logo_alt' | translate" class="header-logo" />
     </div>
 
     <div class="header-right">
       <!-- History button -->
-      <button class="header-icon-button" type="button" (click)="onViewHistory()" title="Ver histórico de extrações"
-        aria-label="Ver histórico">
+      <button class="header-icon-button" type="button" (click)="onViewHistory()"
+        [title]="'header.history_button' | translate" [attr.aria-label]="'buttons.view_history' | translate">
         <mat-icon>history</mat-icon>
       </button>
 
       <!-- Mode selector (top-right pill) -->
-      <div class="header-mode" title="Modo de extração">
+      <div class="header-mode" [title]="'header.mode_label' | translate">
         <select class="header-mode-select" [value]="selectedMode()" (change)="onModeChange($any($event.target).value)"
-          aria-label="Modo de extração">
-          <option value="incremental">Incremental</option>
-          <option value="bulk">Lote</option>
+          [attr.aria-label]="'header.mode_label' | translate">
+          <option value="incremental">{{ 'mode.incremental' | translate }}</option>
+          <option value="bulk">{{ 'mode.bulk' | translate }}</option>
         </select>
         <span class="header-mode-arrow">▾</span>
       </div>
@@ -33,8 +33,8 @@
     @if (platformInfo() && !isSupported()) {
     <div class="fallback-message">
       <mat-icon>warning</mat-icon>
-      <p>Oops, tente novamente mais tarde...</p>
-      <small>{{ platformStatusText() }}</small>
+      <p>{{ 'fallback.title' | translate }}</p>
+      <small>{{ getPlatformStatusText() | translate: {platform: platformInfo()?.platform?.toUpperCase()} }}</small>
     </div>
     }
 
@@ -45,25 +45,29 @@
       <div class="card-header">
         <div class="card-header-left">
           <mat-icon class="card-icon">{{ syncStatus()!.needsResync ? 'sync_problem' : 'check_circle' }}</mat-icon>
-          <div class="card-title">{{ syncStatus()!.needsResync ? 'Re-sincronização Recomendada' : 'Vídeo Extraído' }}
+          <div class="card-title">{{ (syncStatus()!.needsResync ? 'sync_card.resync_needed' :
+            'sync_card.video_extracted') | translate }}
           </div>
         </div>
-        <div class="card-chip" title="Tempo desde a última sincronização">
+        <div class="card-chip" [title]="'tooltips.time_since_sync' | translate">
           @if (syncStatus()!.hoursSinceExtraction !== undefined) {
-          @if (syncStatus()!.hoursSinceExtraction! < 1) { < 1 h } @else if (syncStatus()!.hoursSinceExtraction! < 24) {
-            {{ syncStatus()!.hoursSinceExtraction }} h } @else { {{ (syncStatus()!.hoursSinceExtraction! / 24) |
-            number:'1.0-0' }} d } } </div>
+          @if (syncStatus()!.hoursSinceExtraction! < 1) { {{ 'sync_card.less_than_hour' | translate }} } @else if
+            (syncStatus()!.hoursSinceExtraction! < 24) { {{ syncStatus()!.hoursSinceExtraction }}
+            {{ 'sync_card.hours_suffix' | translate }} } @else { {{ (syncStatus()!.hoursSinceExtraction! / 24) |
+            number:'1.0-0' }} {{ 'sync_card.days_suffix' | translate }} } } </div>
         </div>
 
         <div class="card-stats">
           <div class="card-stat-item">
-            <span class="card-stat-label">Última extração</span>
-            <span class="card-stat-value">{{ syncStatus()!.extractedCount ?? 0 }} comentários</span>
+            <span class="card-stat-label">{{ 'sync_card.last_extraction' | translate }}</span>
+            <span class="card-stat-value">{{ 'sync_card.comments_count' | translate: {count:
+              syncStatus()!.extractedCount ?? 0} }}</span>
           </div>
           @if (syncStatus()!.needsResync && syncStatus()!.currentCommentCount) {
           <div class="card-stat-item">
-            <span class="card-stat-label">Atualmente no vídeo</span>
-            <span class="card-stat-value">~{{ syncStatus()!.currentCommentCount }} comentários</span>
+            <span class="card-stat-label">{{ 'sync_card.currently_in_video' | translate }}</span>
+            <span class="card-stat-value">~{{ 'sync_card.comments_count' | translate: {count:
+              syncStatus()!.currentCommentCount} }}</span>
           </div>
           }
         </div>
@@ -75,26 +79,26 @@
         } @else {
         <div class="card-note card-note-success">
           @if (syncStatus()!.hoursSinceExtraction !== undefined) {
-          ✓ Sincronizado há {{ syncStatus()!.hoursSinceExtraction }}h - Dados atualizados
+          {{ 'sync_card.message_synced' | translate: {hours: syncStatus()!.hoursSinceExtraction} }}
           } @else {
-          ✓ Sincronizado - Dados atualizados
+          {{ 'sync_card.message_synced_no_hours' | translate }}
           }
         </div>
         }
 
         <div class="card-actions">
-          <button class="icon-button" type="button" title="Ver dados salvos" aria-label="Ver dados salvos"
-            (click)="onViewSavedData()">
+          <button class="icon-button" type="button" [title]="'buttons.view_saved' | translate"
+            [attr.aria-label]="'buttons.view_saved' | translate" (click)="onViewSavedData()">
             <mat-icon>visibility</mat-icon>
           </button>
           @if (syncStatus()!.needsResync) {
-          <button class="icon-button icon-button-primary" type="button" title="Re-sincronizar agora"
-            aria-label="Re-sincronizar agora" (click)="onResync()">
+          <button class="icon-button icon-button-primary" type="button" [title]="'buttons.resync_now' | translate"
+            [attr.aria-label]="'buttons.resync_now' | translate" (click)="onResync()">
             <mat-icon>refresh</mat-icon>
           </button>
           } @else {
-          <button class="icon-button" type="button" title="Re-sincronizar mesmo assim" aria-label="Re-sincronizar"
-            (click)="onResync()">
+          <button class="icon-button" type="button" [title]="'buttons.resync_anyway' | translate"
+            [attr.aria-label]="'buttons.resync' | translate" (click)="onResync()">
             <mat-icon>refresh</mat-icon>
           </button>
           }
@@ -109,22 +113,21 @@
         <mat-icon>download_for_offline</mat-icon>
       </div>
       <div class="welcome-message">
-        <h3 class="welcome-title">Extraia os Comentários</h3>
-        <p class="welcome-text">Clique no botão abaixo para capturar todos os comentários deste vídeo com análise
-          completa e estatísticas detalhadas.</p>
+        <h3 class="welcome-title">{{ 'welcome.title' | translate }}</h3>
+        <p class="welcome-text">{{ 'welcome.description' | translate }}</p>
       </div>
       <div class="welcome-features">
         <div class="welcome-feature">
           <mat-icon>comment</mat-icon>
-          <span>Comentários e respostas</span>
+          <span>{{ 'welcome.features.comments' | translate }}</span>
         </div>
         <div class="welcome-feature">
           <mat-icon>analytics</mat-icon>
-          <span>Estatísticas completas</span>
+          <span>{{ 'welcome.features.analytics' | translate }}</span>
         </div>
         <div class="welcome-feature">
           <mat-icon>save</mat-icon>
-          <span>Exportação em JSON</span>
+          <span>{{ 'welcome.features.export' | translate }}</span>
         </div>
       </div>
     </div>
@@ -148,23 +151,23 @@
       <!-- Video Info Card -->
       <section class="card">
         <div class="card-header">
-          <div class="card-title">Informações do Vídeo</div>
+          <div class="card-title">{{ 'results.video_info' | translate }}</div>
         </div>
         <div class="info-grid">
           <div class="info-row">
-            <strong>Título:</strong>
+            <strong>{{ 'results.title' | translate }}</strong>
             <span>{{ currentExtraction()!.metadata.title }}</span>
           </div>
           <div class="info-row">
-            <strong>Canal:</strong>
+            <strong>{{ 'results.channel' | translate }}</strong>
             <span>{{ currentExtraction()!.metadata.channelName }}</span>
           </div>
           <div class="info-row">
-            <strong>Views:</strong>
+            <strong>{{ 'results.views' | translate }}</strong>
             <span>{{ currentExtraction()!.metadata.viewCount }}</span>
           </div>
           <div class="info-row">
-            <strong>Publicado:</strong>
+            <strong>{{ 'results.published' | translate }}</strong>
             <span>{{ currentExtraction()!.metadata.uploadDate }}</span>
           </div>
         </div>
@@ -174,24 +177,24 @@
       <!-- Statistics Card -->
       <section class="card">
         <div class="card-header">
-          <div class="card-title">Estatísticas</div>
+          <div class="card-title">{{ 'results.statistics' | translate }}</div>
         </div>
         <div class="stats-grid">
           <div class="stat-item">
             <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.totalComments) }}</span>
-            <span class="stat-label">Total</span>
+            <span class="stat-label">{{ 'results.total' | translate }}</span>
           </div>
           <div class="stat-item">
             <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.topLevelComments) }}</span>
-            <span class="stat-label">Principais</span>
+            <span class="stat-label">{{ 'results.main_comments' | translate }}</span>
           </div>
           <div class="stat-item">
             <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.totalReplies) }}</span>
-            <span class="stat-label">Respostas</span>
+            <span class="stat-label">{{ 'results.replies' | translate }}</span>
           </div>
           <div class="stat-item">
             <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.totalLikes) }}</span>
-            <span class="stat-label">Likes Total</span>
+            <span class="stat-label">{{ 'results.total_likes' | translate }}</span>
           </div>
         </div>
       </section>
@@ -199,7 +202,7 @@
       <!-- Comments Preview Card -->
       <section class="card">
         <div class="card-header">
-          <div class="card-title">Comentários Extraídos</div>
+          <div class="card-title">{{ 'results.extracted_comments' | translate }}</div>
         </div>
         <div class="comments-list">
           @for (comment of previewComments(); track comment.id) {
@@ -207,10 +210,10 @@
             <div class="comment-author">
               <span class="author-name">{{ comment.author }}</span>
               @if (comment.isChannelOwner) {
-              <span class="badge badge-owner">OWNER</span>
+              <span class="badge badge-owner">{{ 'comment.badge_owner' | translate }}</span>
               }
               @if (comment.isPinned) {
-              <span class="badge badge-pinned">PINNED</span>
+              <span class="badge badge-pinned">{{ 'comment.badge_pinned' | translate }}</span>
               }
             </div>
             <div class="comment-text">{{ comment.text }}</div>
@@ -226,22 +229,23 @@
         </div>
         @if (currentExtraction()!.statistics.topLevelComments > 10) {
         <p class="more-comments">
-          + {{ currentExtraction()!.statistics.topLevelComments - 10 }} comentários não mostrados
+          {{ 'results.more_comments' | translate: {count: currentExtraction()!.statistics.topLevelComments - 10} }}
         </p>
         }
       </section>
 
       <!-- Actions Row -->
       <div class="actions-row">
-        <button class="icon-button" type="button" (click)="showResults.set(false)" title="Voltar" aria-label="Voltar">
+        <button class="icon-button" type="button" (click)="showResults.set(false)" [title]="'buttons.back' | translate"
+          [attr.aria-label]="'buttons.back' | translate">
           <mat-icon>arrow_back</mat-icon>
         </button>
-        <button class="icon-button" type="button" (click)="onViewHistory()" title="Ver histórico"
-          aria-label="Ver histórico">
+        <button class="icon-button" type="button" (click)="onViewHistory()" [title]="'buttons.view_history' | translate"
+          [attr.aria-label]="'buttons.view_history' | translate">
           <mat-icon>history</mat-icon>
         </button>
-        <button class="icon-button icon-button-primary" type="button" (click)="onExportJson()" title="Exportar JSON"
-          aria-label="Exportar JSON">
+        <button class="icon-button icon-button-primary" type="button" (click)="onExportJson()"
+          [title]="'buttons.export_json' | translate" [attr.aria-label]="'buttons.export_json' | translate">
           <mat-icon>save</mat-icon>
         </button>
       </div>
@@ -252,8 +256,9 @@
     @if (showHistory()) {
     <div class="history-section fade-in">
       <div class="history-header">
-        <h3>Histórico de Extrações</h3>
-        <button class="icon-button" type="button" (click)="onBackToResults()" aria-label="Voltar">
+        <h3>{{ 'history.title' | translate }}</h3>
+        <button class="icon-button" type="button" (click)="onBackToResults()"
+          [attr.aria-label]="'buttons.back' | translate">
           <mat-icon>arrow_back</mat-icon>
         </button>
       </div>
@@ -266,33 +271,34 @@
               <div class="history-card-title">{{ item.metadata.title }}</div>
               <div class="history-card-channel">{{ item.metadata.channelName }}</div>
               <div class="history-card-meta">
-                <span><mat-icon>comment</mat-icon>{{ item.statistics.totalComments }} comentários</span>
+                <span><mat-icon>comment</mat-icon>{{ 'sync_card.comments_count' | translate: {count:
+                  item.statistics.totalComments} }}</span>
                 <span><mat-icon>schedule</mat-icon>{{ item.extractedAt | date:'dd/MM/yyyy HH:mm' }}</span>
               </div>
             </div>
           </div>
           <div class="history-card-actions">
             <button class="icon-button" type="button" (click)="onOpenVideo(item.metadata.videoId)"
-              title="Abrir vídeo no YouTube" aria-label="Abrir vídeo">
+              [title]="'buttons.open_video' | translate" [attr.aria-label]="'buttons.open_video' | translate">
               <mat-icon>open_in_new</mat-icon>
             </button>
-            <button class="icon-button" type="button" (click)="onExportExtraction(item)" title="Exportar JSON"
-              aria-label="Exportar JSON">
+            <button class="icon-button" type="button" (click)="onExportExtraction(item)"
+              [title]="'buttons.export_json' | translate" [attr.aria-label]="'buttons.export_json' | translate">
               <mat-icon>save_alt</mat-icon>
             </button>
             <button class="icon-button icon-button-primary" type="button" (click)="onSelectHistoryItem(item)"
-              title="Ver detalhes" aria-label="Ver detalhes">
+              [title]="'buttons.view_details' | translate" [attr.aria-label]="'buttons.view_details' | translate">
               <mat-icon>visibility</mat-icon>
             </button>
           </div>
         </div>
         } @empty {
-        <p class="empty-message">Nenhuma extração salva</p>
+        <p class="empty-message">{{ 'history.empty' | translate }}</p>
         }
       </div>
 
-      <button class="icon-button" type="button" (click)="onClearHistory()" title="Limpar histórico"
-        aria-label="Limpar histórico" style="margin-top: var(--s-4);">
+      <button class="icon-button" type="button" (click)="onClearHistory()" [title]="'buttons.clear_history' | translate"
+        [attr.aria-label]="'buttons.clear_history' | translate" style="margin-top: var(--s-4);">
         <mat-icon>delete</mat-icon>
       </button>
     </div>
@@ -337,11 +343,11 @@
   <!-- Bottom CTA Button -->
   @if (canExtract() && !showResults() && !showHistory()) {
   <div class="bottom-cta" (click)="onExtractComments()"
-    [title]="hasExtractedBefore() ? 'Re-sincronizar comentários' : 'Extrair comentários desta página'"
-    [attr.aria-label]="hasExtractedBefore() ? 'Re-sincronizar comentários' : 'Extrair comentários'">
+    [title]="(hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate"
+    [attr.aria-label]="(hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate">
     <div class="bottom-cta-inner">
       <mat-icon class="bottom-cta-icon">{{ hasExtractedBefore() ? 'sync' : 'arrow_downward' }}</mat-icon>
-      <span>{{ hasExtractedBefore() ? 'Re-sincronizar' : 'Extrair' }}</span>
+      <span>{{ (hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate }}</span>
     </div>
   </div>
   }

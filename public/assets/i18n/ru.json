@@ -1,0 +1,157 @@
+{
+  "header": {
+    "logo_alt": "Seryon",
+    "history_button": "Просмотр истории извлечений",
+    "mode_label": "Режим извлечения"
+  },
+  "mode": {
+    "incremental": "Инкрементный",
+    "bulk": "Пакетный"
+  },
+  "fallback": {
+    "title": "Упс, попробуйте позже...",
+    "not_video": "Перейдите к видео YouTube",
+    "not_supported": "Платформа не поддерживается",
+    "detecting": "Обнаружение платформы..."
+  },
+  "platform": {
+    "detected": "Обнаружен {{platform}}",
+    "youtube_active": "YouTube активен"
+  },
+  "sync_card": {
+    "resync_needed": "Рекомендуется повторная синхронизация",
+    "video_extracted": "Видео извлечено",
+    "last_extraction": "Последнее извлечение",
+    "comments_count": "{{count}} комментариев",
+    "currently_in_video": "В настоящее время в видео",
+    "message_synced": "✓ Синхронизировано {{hours}} ч назад - Данные обновлены",
+    "message_synced_no_hours": "✓ Синхронизировано - Данные обновлены",
+    "hours_suffix": "ч",
+    "days_suffix": "д",
+    "less_than_hour": "< 1 ч"
+  },
+  "welcome": {
+    "title": "Извлечь комментарии",
+    "description": "Нажмите кнопку ниже, чтобы захватить все комментарии к этому видео с полным анализом и подробной статистикой.",
+    "features": {
+      "comments": "Комментарии и ответы",
+      "analytics": "Полная статистика",
+      "export": "Экспорт JSON"
+    }
+  },
+  "progress": {
+    "starting": "Начало извлечения...",
+    "completed": "Извлечение завершено!",
+    "detecting_platform": "Обнаружение платформы...",
+    "platform_detected": "Обнаружена платформа: {{platform}}",
+    "comments_section_loaded": "Раздел комментариев загружен",
+    "sorting": "Сортировка по новым...",
+    "all_loaded": "Все комментарии загружены",
+    "replies_expanded": "Ответы развернуты",
+    "comments_extracted": "Комментарии извлечены",
+    "metadata_extracted": "Метаданные извлечены",
+    "bulk_starting": "Начало пакетного извлечения...",
+    "bulk_completed": "Пакетное извлечение завершено!",
+    "saving": "Сохранение результатов...",
+    "loading_comments": "Загрузка комментариев...",
+    "loading_comments_single": "Загрузка {{count}} комментариев...",
+    "loading_comments_count": "Загрузка комментариев... ({{current}}/{{total}})",
+    "expanding_replies": "Разворачивание ответов...",
+    "expanding_replies_count": "Разворачивание ответов... ({{current}}/{{total}})",
+    "extracting_data": "Извлечение данных комментариев...",
+    "extracting_comments_count": "Извлечение комментариев... ({{current}}/{{total}})",
+    "loading_with_target": "Загрузка... ({{current}}/{{total}})",
+    "loading_items": "Загрузка... ({{current}} элементов)"
+  },
+  "results": {
+    "video_info": "Информация о видео",
+    "title": "Название:",
+    "channel": "Канал:",
+    "views": "Просмотры:",
+    "published": "Опубликовано:",
+    "statistics": "Статистика",
+    "total": "Всего",
+    "main_comments": "Основные",
+    "replies": "Ответы",
+    "total_likes": "Всего лайков",
+    "extracted_comments": "Извлеченные комментарии",
+    "more_comments": "+ {{count}} комментариев не показано"
+  },
+  "comment": {
+    "author": "Автор",
+    "badge_owner": "ВЛАДЕЛЕЦ",
+    "badge_pinned": "ЗАКРЕПЛЕНО"
+  },
+  "buttons": {
+    "extract": "Извлечь",
+    "resync": "Повторить синхронизацию",
+    "resync_anyway": "Все равно повторить синхронизацию",
+    "resync_now": "Синхронизировать сейчас",
+    "view_saved": "Просмотреть сохраненные данные",
+    "view_history": "Просмотреть историю",
+    "export_json": "Экспортировать JSON",
+    "back": "Назад",
+    "clear_history": "Очистить историю",
+    "open_video": "Открыть видео на YouTube",
+    "view_details": "Просмотреть детали",
+    "save": "Сохранить"
+  },
+  "history": {
+    "title": "История извлечений",
+    "empty": "Нет сохраненных извлечений",
+    "confirm_clear": "Вы уверены, что хотите очистить всю историю? Это действие нельзя отменить.",
+    "extracted_at": "Извлечено"
+  },
+  "settings": {
+    "title": "Настройки",
+    "subtitle": "Настройка поведения расширения для извлечения комментариев",
+    "language_selector": "Язык",
+    "extraction_mode": "Режим извлечения",
+    "extraction_mode_description": "Выберите, как расширение должно извлекать комментарии YouTube.",
+    "mode_incremental": "Инкрементный",
+    "mode_incremental_description": "Извлекает комментарии во время загрузки страницы. Быстрее для небольшого количества комментариев.",
+    "mode_bulk": "Пакетный (Рекомендуется)",
+    "mode_bulk_description": "Сначала загружает все комментарии, затем извлекает. Более точный и надежный для видео с большим количеством комментариев.",
+    "advanced": "Расширенные настройки",
+    "advanced_description": "Точная настройка для оптимизации извлечения.",
+    "scroll_delay": "Базовая задержка прокрутки (мс):",
+    "scroll_delay_hint": "Время ожидания между каждой прокруткой. Система автоматически увеличивает при необходимости.",
+    "current_value": "{{value}}мс",
+    "save": "Сохранить настройки",
+    "saving": "Сохранение...",
+    "save_success": "✓ Настройки успешно сохранены!",
+    "save_error": "✗ Ошибка сохранения настроек",
+    "restore_defaults": "Восстановить по умолчанию",
+    "restore_message": "Настройки сброшены. Нажмите \"Сохранить\" для подтверждения.",
+    "version": "Расширение Seryon v1.0.0",
+    "github": "GitHub"
+  },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "hi": "हिन्दी",
+    "es": "Español",
+    "fr": "Français",
+    "ar": "العربية",
+    "bn": "বাংলা",
+    "pt": "Português",
+    "ru": "Русский"
+  },
+  "errors": {
+    "connection": "Ошибка подключения к странице. Перезагрузите страницу YouTube.",
+    "extraction": "Ошибка извлечения: {{message}}",
+    "history_load": "Ошибка загрузки истории",
+    "history_clear": "Ошибка очистки истории",
+    "already_extracting": "Извлечение уже выполняется",
+    "page_not_supported": "Текущая страница не поддерживается. Пожалуйста, перейдите к видео YouTube.",
+    "no_active_tab": "Активная вкладка не найдена",
+    "content_script_failed": "Не удалось связаться со скриптом содержимого. Пожалуйста, перезагрузите страницу.",
+    "max_retries": "Достигнуто максимальное количество попыток",
+    "invalid_response": "Неверный ответ от скрипта содержимого"
+  },
+  "tooltips": {
+    "youtube_active": "YouTube активен",
+    "sync_now": "Синхронизировать сейчас",
+    "time_since_sync": "Время с последней синхронизации"
+  }
+}

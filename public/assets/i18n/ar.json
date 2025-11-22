@@ -1,0 +1,157 @@
+{
+  "header": {
+    "logo_alt": "Seryon",
+    "history_button": "عرض سجل الاستخراجات",
+    "mode_label": "وضع الاستخراج"
+  },
+  "mode": {
+    "incremental": "تدريجي",
+    "bulk": "دفعة"
+  },
+  "fallback": {
+    "title": "عفواً، يرجى المحاولة مرة أخرى لاحقاً...",
+    "not_video": "انتقل إلى فيديو يوتيوب",
+    "not_supported": "المنصة غير مدعومة",
+    "detecting": "جاري الكشف عن المنصة..."
+  },
+  "platform": {
+    "detected": "تم اكتشاف {{platform}}",
+    "youtube_active": "يوتيوب نشط"
+  },
+  "sync_card": {
+    "resync_needed": "يُوصى بإعادة المزامنة",
+    "video_extracted": "تم استخراج الفيديو",
+    "last_extraction": "آخر استخراج",
+    "comments_count": "{{count}} تعليق",
+    "currently_in_video": "حالياً في الفيديو",
+    "message_synced": "✓ تمت المزامنة منذ {{hours}} ساعة - البيانات محدثة",
+    "message_synced_no_hours": "✓ تمت المزامنة - البيانات محدثة",
+    "hours_suffix": "س",
+    "days_suffix": "ي",
+    "less_than_hour": "< 1 س"
+  },
+  "welcome": {
+    "title": "استخراج التعليقات",
+    "description": "انقر على الزر أدناه لالتقاط جميع تعليقات هذا الفيديو مع تحليل كامل وإحصائيات مفصلة.",
+    "features": {
+      "comments": "التعليقات والردود",
+      "analytics": "إحصائيات كاملة",
+      "export": "تصدير JSON"
+    }
+  },
+  "progress": {
+    "starting": "بدء الاستخراج...",
+    "completed": "اكتمل الاستخراج!",
+    "detecting_platform": "جاري الكشف عن المنصة...",
+    "platform_detected": "تم اكتشاف المنصة: {{platform}}",
+    "comments_section_loaded": "تم تحميل قسم التعليقات",
+    "sorting": "الترتيب حسب الأحدث...",
+    "all_loaded": "تم تحميل جميع التعليقات",
+    "replies_expanded": "تم توسيع الردود",
+    "comments_extracted": "تم استخراج التعليقات",
+    "metadata_extracted": "تم استخراج البيانات الوصفية",
+    "bulk_starting": "بدء الاستخراج المجمع...",
+    "bulk_completed": "اكتمل الاستخراج المجمع!",
+    "saving": "جاري حفظ النتائج...",
+    "loading_comments": "جاري تحميل التعليقات...",
+    "loading_comments_single": "جاري تحميل {{count}} تعليق...",
+    "loading_comments_count": "جاري تحميل التعليقات... ({{current}}/{{total}})",
+    "expanding_replies": "جاري توسيع الردود...",
+    "expanding_replies_count": "جاري توسيع الردود... ({{current}}/{{total}})",
+    "extracting_data": "جاري استخراج بيانات التعليقات...",
+    "extracting_comments_count": "جاري استخراج التعليقات... ({{current}}/{{total}})",
+    "loading_with_target": "جاري التحميل... ({{current}}/{{total}})",
+    "loading_items": "جاري التحميل... ({{current}} عنصر)"
+  },
+  "results": {
+    "video_info": "معلومات الفيديو",
+    "title": "العنوان:",
+    "channel": "القناة:",
+    "views": "المشاهدات:",
+    "published": "تاريخ النشر:",
+    "statistics": "الإحصائيات",
+    "total": "المجموع",
+    "main_comments": "الرئيسية",
+    "replies": "الردود",
+    "total_likes": "إجمالي الإعجابات",
+    "extracted_comments": "التعليقات المستخرجة",
+    "more_comments": "+ {{count}} تعليق غير معروض"
+  },
+  "comment": {
+    "author": "المؤلف",
+    "badge_owner": "المالك",
+    "badge_pinned": "مثبت"
+  },
+  "buttons": {
+    "extract": "استخراج",
+    "resync": "إعادة المزامنة",
+    "resync_anyway": "إعادة المزامنة على أي حال",
+    "resync_now": "إعادة المزامنة الآن",
+    "view_saved": "عرض البيانات المحفوظة",
+    "view_history": "عرض السجل",
+    "export_json": "تصدير JSON",
+    "back": "رجوع",
+    "clear_history": "مسح السجل",
+    "open_video": "فتح الفيديو على يوتيوب",
+    "view_details": "عرض التفاصيل",
+    "save": "حفظ"
+  },
+  "history": {
+    "title": "سجل الاستخراجات",
+    "empty": "لا توجد استخراجات محفوظة",
+    "confirm_clear": "هل أنت متأكد من رغبتك في مسح كل السجل؟ لا يمكن التراجع عن هذا الإجراء.",
+    "extracted_at": "تم الاستخراج في"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "تكوين سلوك إضافة استخراج التعليقات",
+    "language_selector": "اللغة",
+    "extraction_mode": "وضع الاستخراج",
+    "extraction_mode_description": "اختر كيف يجب على الإضافة استخراج تعليقات يوتيوب.",
+    "mode_incremental": "تدريجي",
+    "mode_incremental_description": "يستخرج التعليقات أثناء تحميل الصفحة. أسرع لعدد قليل من التعليقات.",
+    "mode_bulk": "دفعة (موصى به)",
+    "mode_bulk_description": "يحمل جميع التعليقات أولاً، ثم يستخرج. أكثر دقة وموثوقية لمقاطع الفيديو ذات التعليقات الكثيرة.",
+    "advanced": "الإعدادات المتقدمة",
+    "advanced_description": "ضبط دقيق لتحسين الاستخراج.",
+    "scroll_delay": "تأخير التمرير الأساسي (مللي ثانية):",
+    "scroll_delay_hint": "وقت الانتظار بين كل تمرير. يزيد النظام تلقائياً إذا لزم الأمر.",
+    "current_value": "{{value}} مللي ثانية",
+    "save": "حفظ الإعدادات",
+    "saving": "جاري الحفظ...",
+    "save_success": "✓ تم حفظ الإعدادات بنجاح!",
+    "save_error": "✗ خطأ في حفظ الإعدادات",
+    "restore_defaults": "استعادة الافتراضيات",
+    "restore_message": "تم إعادة تعيين الإعدادات. انقر على \"حفظ\" للتأكيد.",
+    "version": "إضافة Seryon الإصدار 1.0.0",
+    "github": "GitHub"
+  },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "hi": "हिन्दी",
+    "es": "Español",
+    "fr": "Français",
+    "ar": "العربية",
+    "bn": "বাংলা",
+    "pt": "Português",
+    "ru": "Русский"
+  },
+  "errors": {
+    "connection": "خطأ في الاتصال بالصفحة. أعد تحميل صفحة يوتيوب.",
+    "extraction": "خطأ في الاستخراج: {{message}}",
+    "history_load": "خطأ في تحميل السجل",
+    "history_clear": "خطأ في مسح السجل",
+    "already_extracting": "الاستخراج قيد التقدم بالفعل",
+    "page_not_supported": "الصفحة الحالية غير مدعومة. يرجى الانتقال إلى فيديو يوتيوب.",
+    "no_active_tab": "لم يتم العثور على علامة تبويب نشطة",
+    "content_script_failed": "فشل الاتصال بسكريبت المحتوى. يرجى إعادة تحميل الصفحة.",
+    "max_retries": "تم الوصول إلى الحد الأقصى لعدد المحاولات",
+    "invalid_response": "استجابة غير صالحة من سكريبت المحتوى"
+  },
+  "tooltips": {
+    "youtube_active": "يوتيوب نشط",
+    "sync_now": "المزامنة الآن",
+    "time_since_sync": "الوقت منذ آخر مزامنة"
+  }
+}

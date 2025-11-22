@@ -3,26 +3,29 @@
  * Componente raiz da aplicação popup com Material Design
  */
 
-import { CommonModule } from '@angular/common';
-import { Component, computed, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatToolbarModule } from '@angular/material/toolbar';
+import {CommonModule} from '@angular/common';
+import {Component, computed, OnInit, signal} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {MatButtonModule} from '@angular/material/button';
+import {MatCardModule} from '@angular/material/card';
+import {MatChipsModule} from '@angular/material/chips';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatIconModule} from '@angular/material/icon';
+import {MatListModule} from '@angular/material/list';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
-import { ChromeMessageService } from './services/chrome-message.service';
+import {LanguageService} from '../../shared/i18n/language.service';
+import {RtlDirective} from '../../shared/i18n/rtl.directive';
+import {ChromeMessageService} from './services/chrome-message.service';
 import {
-    ExtractionResult,
-    PlatformInfo,
-    StorageInfo,
-    SyncStatus
+  ExtractionResult,
+  PlatformInfo,
+  StorageInfo,
+  SyncStatus
 } from './types';
 
 @Component({
@@ -41,6 +44,8 @@ import {
     MatListModule,
     MatChipsModule,
     MatExpansionModule,
+    TranslateModule,
+    RtlDirective,
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
@@ -69,10 +74,11 @@ export class AppComponent implements OnInit {
   readonly platformStatusColor = computed(() => this.isSupported() ? 'primary' : 'warn');
   readonly platformStatusText = computed(() => {
     const info = this.platformInfo();
-    if (!info) return 'Detectando plataforma...';
-    if (info.isSupported) return `${info.platform?.toUpperCase()} detectado`;
-    if (!info.isVideo) return 'Navegue até um vídeo do YouTube';
-    return 'Plataforma não suportada';
+    if (!info) return this.languageService.getCurrentLanguage() ? '' : 'Detecting...';
+    // Texto será traduzido no template via chaves i18n
+    if (!info.isVideo) return '';
+    if (!info.isSupported) return '';
+    return info.platform?.toUpperCase() || '';
   });
 
   // Computed: Deve mostrar mensagem de boas-vindas?
@@ -94,9 +100,24 @@ export class AppComponent implements OnInit {
       .slice(0, 10);
   });
 
-  constructor(private chromeMessageService: ChromeMessageService) {}
+  constructor(
+    private chromeMessageService: ChromeMessageService,
+    private languageService: LanguageService,
+    private translate: TranslateService
+  ) {
+    // Define idioma padrão imediatamente para evitar chaves de tradução cruas
+    this.translate.setDefaultLang('en');
+    this.translate.use('en');
+  }
 
   ngOnInit(): void {
+    // Inicializa o idioma antes de carregar o estado
+    this.languageService.initializeLanguage().then(() => {
+      console.log('[AppComponent] Language initialized');
+    }).catch(error => {
+      console.error('[AppComponent] Error initializing language:', error);
+    });
+
     // Pequeno delay para garantir que o popup está completamente carregado
     setTimeout(() => {
       this.loadInitialState();
@@ -168,29 +189,29 @@ export class AppComponent implements OnInit {
         error: (error) => {
           console.error('[AppComponent] Failed to load page info:', error);
           // Tenta novamente após 500ms
-          setTimeout(() => {
-            this.chromeMessageService.getPageInfo().subscribe({
-              next: (info) => {
-                this.platformInfo.set(info);
-                if (info.isSupported) {
-                  this.checkSyncStatus();
-                  this.loadStorageInfo();
-                } else {
+            setTimeout(() => {
+              this.chromeMessageService.getPageInfo().subscribe({
+                next: (info) => {
+                  this.platformInfo.set(info);
+                  if (info.isSupported) {
+                    this.checkSyncStatus();
+                    this.loadStorageInfo();
+                  } else {
+                    this.isLoadingState.set(false);
+                  }
+                },
+                error: (retryError) => {
+                  console.error('[AppComponent] Retry failed:', retryError);
+                  this.showError(this.translate.instant('errors.connection'));
                   this.isLoadingState.set(false);
                 }
-              },
-              error: (retryError) => {
-                console.error('[AppComponent] Retry failed:', retryError);
-                this.showError('Erro ao conectar com a página. Recarregue a página do YouTube.');
-                this.isLoadingState.set(false);
-              }
-            });
-          }, 500);
+              });
+            }, 500);
         }
       });
     } catch (error) {
       console.error('[AppComponent] Initialization failed:', error);
-      this.showError('Erro ao inicializar aplicação');
+      this.showError(this.translate.instant('errors.connection'));
     }
   }
 
@@ -200,10 +221,86 @@ export class AppComponent implements OnInit {
   private setupProgressListener(): void {
     this.chromeMessageService.progress$.subscribe({
       next: (update) => {
-        this.progressMessage.set(update.message);
+        // Traduz a mensagem de progresso se for uma chave de tradução
+        const translatedMessage = this.translateProgressMessage(update.message, update.params);
+        this.progressMessage.set(translatedMessage);
         this.progressValue.set(update.progress * 100);
       }
     });
+  }
+
+  /**
+   * Traduz mensagens de progresso que podem vir como chaves ou texto
+   * Mapeia mensagens antigas em português para chaves de tradução
+   */
+  private translateProgressMessage(message: string, params?: any): string {
+    // Mapa de mensagens antigas para chaves de tradução
+    const messageKeyMap: Record<string, string> = {
+      'Iniciando extração...': 'progress.starting',
+      'Seção de comentários carregada': 'progress.comments_section_loaded',
+      'Ordenando por mais recentes...': 'progress.sorting',
+      'Todos os comentários carregados': 'progress.all_loaded',
+      'Respostas expandidas': 'progress.replies_expanded',
+      'Comentários extraídos': 'progress.comments_extracted',
+      'Metadados extraídos': 'progress.metadata_extracted',
+      'Extração concluída!': 'progress.completed',
+      'Iniciando extração em lote...': 'progress.bulk_starting',
+      'Salvando resultados...': 'progress.saving',
+      'Concluído!': 'progress.completed',
+      'Expandindo respostas...': 'progress.expanding_replies',
+      'Extraindo dados dos comentários...': 'progress.extracting_data',
+      'Extração em lote concluída!': 'progress.bulk_completed',
+      'Detectando plataforma...': 'progress.detecting_platform'
+    };
+
+    // Se a mensagem é uma chave de tradução (começa com progress., errors., etc.)
+    if (message.includes('.')) {
+      return this.translate.instant(message, params);
+    }
+
+    // Verifica se é uma mensagem conhecida
+    if (messageKeyMap[message]) {
+      return this.translate.instant(messageKeyMap[message], params);
+    }
+
+    // Detecta padrões dinâmicos comuns
+    if (message.includes('Carregando') && message.includes('comentários')) {
+      // Ex: "Carregando 150 comentários..." ou "Carregando comentários... (50/150)"
+      const match = message.match(/(\d+)/g);
+      if (match && match.length >= 2) {
+        return this.translate.instant('progress.loading_comments_count', { current: match[0], total: match[1] });
+      } else if (match && match.length === 1) {
+        return this.translate.instant('progress.loading_comments_single', { count: match[0] });
+      }
+      return this.translate.instant('progress.loading_comments');
+    }
+
+    if (message.includes('Expandindo respostas') && message.includes('/')) {
+      const match = message.match(/(\d+)\/(\d+)/);
+      if (match) {
+        return this.translate.instant('progress.expanding_replies_count', { current: match[1], total: match[2] });
+      }
+    }
+
+    if (message.includes('Extraindo comentários') && message.includes('/')) {
+      const match = message.match(/(\d+)\/(\d+)/);
+      if (match) {
+        return this.translate.instant('progress.extracting_comments_count', { current: match[1], total: match[2] });
+      }
+    }
+
+    if (message.startsWith('Erro:')) {
+      return this.translate.instant('errors.extraction', { message: message.replace('Erro: ', '') });
+    }
+
+    if (message.includes('Plataforma detectada:')) {
+      const platform = message.replace('Plataforma detectada: ', '');
+      return this.translate.instant('progress.platform_detected', { platform });
+    }
+
+    // Se não encontrou mapeamento, retorna a mensagem original
+    // (pode ser uma chave de tradução já ou texto em inglês)
+    return message;
   }
 
   /**
@@ -297,7 +394,7 @@ export class AppComponent implements OnInit {
     this.isExtracting.set(true);
     this.errorMessage.set('');
     this.showResults.set(false);
-    this.progressMessage.set('Iniciando extração...');
+    this.progressMessage.set(this.translate.instant('progress.starting'));
     this.progressValue.set(5);
 
     // Marca que o usuário realizou pelo menos uma extração
@@ -308,7 +405,7 @@ export class AppComponent implements OnInit {
     this.chromeMessageService.extractComments(mode).subscribe({
       next: (result) => {
         this.currentExtraction.set(result);
-        this.progressMessage.set('Extração concluída!');
+        this.progressMessage.set(this.translate.instant('progress.completed'));
         this.progressValue.set(100);
 
         setTimeout(() => {
@@ -318,7 +415,7 @@ export class AppComponent implements OnInit {
       },
       error: (error) => {
         console.error('[AppComponent] Extraction failed:', error);
-        this.showError(`Erro na extração: ${error.message}`);
+        this.showError(this.translate.instant('errors.extraction', { message: error.message }));
         this.isExtracting.set(false);
       }
     });
@@ -356,7 +453,7 @@ export class AppComponent implements OnInit {
       },
       error: (error) => {
         console.error('[AppComponent] Failed to load history:', error);
-        this.showError('Erro ao carregar histórico');
+        this.showError(this.translate.instant('errors.history_load'));
       }
     });
   }
@@ -426,7 +523,8 @@ export class AppComponent implements OnInit {
    * Limpa histórico
    */
   onClearHistory(): void {
-    if (!confirm('Tem certeza que deseja limpar todo o histórico? Esta ação não pode ser desfeita.')) {
+    const confirmMessage = this.translate.instant('history.confirm_clear');
+    if (!confirm(confirmMessage)) {
       return;
     }
 
@@ -437,17 +535,33 @@ export class AppComponent implements OnInit {
       },
       error: (error) => {
         console.error('[AppComponent] Failed to clear history:', error);
-        this.showError('Erro ao limpar histórico');
+        this.showError(this.translate.instant('errors.history_clear'));
       }
     });
   }
 
   /**
    * Mostra mensagem de erro
+   * Traduz a mensagem se for uma chave de tradução
    */
   private showError(message: string): void {
-    this.errorMessage.set(message);
+    // Se a mensagem parece ser uma chave de tradução, traduz
+    const translatedMessage = message.startsWith('errors.') || message.startsWith('progress.')
+      ? this.translate.instant(message)
+      : message;
+    this.errorMessage.set(translatedMessage);
     setTimeout(() => this.errorMessage.set(''), 5000);
+  }
+
+  /**
+   * Obtém texto de status da plataforma traduzido
+   */
+  getPlatformStatusText(): string {
+    const info = this.platformInfo();
+    if (!info) return 'fallback.detecting';
+    if (!info.isVideo) return 'fallback.not_video';
+    if (!info.isSupported) return 'fallback.not_supported';
+    return 'platform.detected';
   }
 
   /**

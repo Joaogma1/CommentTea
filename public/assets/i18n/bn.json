@@ -1,0 +1,157 @@
+{
+  "header": {
+    "logo_alt": "Seryon",
+    "history_button": "নিষ্কাশন ইতিহাস দেখুন",
+    "mode_label": "নিষ্কাশন মোড"
+  },
+  "mode": {
+    "incremental": "ক্রমবর্ধমান",
+    "bulk": "ব্যাচ"
+  },
+  "fallback": {
+    "title": "উফ, অনুগ্রহ করে পরে আবার চেষ্টা করুন...",
+    "not_video": "একটি YouTube ভিডিওতে নেভিগেট করুন",
+    "not_supported": "প্ল্যাটফর্ম সমর্থিত নয়",
+    "detecting": "প্ল্যাটফর্ম সনাক্ত করা হচ্ছে..."
+  },
+  "platform": {
+    "detected": "{{platform}} সনাক্ত করা হয়েছে",
+    "youtube_active": "YouTube সক্রিয়"
+  },
+  "sync_card": {
+    "resync_needed": "পুনঃসিঙ্ক সুপারিশ করা হয়",
+    "video_extracted": "ভিডিও নিষ্কাশন করা হয়েছে",
+    "last_extraction": "শেষ নিষ্কাশন",
+    "comments_count": "{{count}} মন্তব্য",
+    "currently_in_video": "বর্তমানে ভিডিওতে",
+    "message_synced": "✓ {{hours}}ঘণ্টা আগে সিঙ্ক করা হয়েছে - ডেটা আপডেট করা হয়েছে",
+    "message_synced_no_hours": "✓ সিঙ্ক করা হয়েছে - ডেটা আপডেট করা হয়েছে",
+    "hours_suffix": "ঘণ্টা",
+    "days_suffix": "দিন",
+    "less_than_hour": "< ১ ঘণ্টা"
+  },
+  "welcome": {
+    "title": "মন্তব্য নিষ্কাশন করুন",
+    "description": "সম্পূর্ণ বিশ্লেষণ এবং বিস্তারিত পরিসংখ্যান সহ এই ভিডিওর সমস্ত মন্তব্য ক্যাপচার করতে নীচের বোতামে ক্লিক করুন।",
+    "features": {
+      "comments": "মন্তব্য এবং উত্তর",
+      "analytics": "সম্পূর্ণ পরিসংখ্যান",
+      "export": "JSON এক্সপোর্ট"
+    }
+  },
+  "progress": {
+    "starting": "নিষ্কাশন শুরু হচ্ছে...",
+    "completed": "নিষ্কাশন সম্পন্ন!",
+    "detecting_platform": "প্ল্যাটফর্ম সনাক্ত করা হচ্ছে...",
+    "platform_detected": "প্ল্যাটফর্ম সনাক্ত করা হয়েছে: {{platform}}",
+    "comments_section_loaded": "মন্তব্য বিভাগ লোড করা হয়েছে",
+    "sorting": "সবচেয়ে নতুন অনুযায়ী সাজানো হচ্ছে...",
+    "all_loaded": "সমস্ত মন্তব্য লোড হয়েছে",
+    "replies_expanded": "উত্তর প্রসারিত হয়েছে",
+    "comments_extracted": "মন্তব্য নিষ্কাশন করা হয়েছে",
+    "metadata_extracted": "মেটাডেটা নিষ্কাশন করা হয়েছে",
+    "bulk_starting": "ব্যাচ নিষ্কাশন শুরু হচ্ছে...",
+    "bulk_completed": "ব্যাচ নিষ্কাশন সম্পন্ন!",
+    "saving": "ফলাফল সংরক্ষণ করা হচ্ছে...",
+    "loading_comments": "মন্তব্য লোড হচ্ছে...",
+    "loading_comments_single": "{{count}} মন্তব্য লোড হচ্ছে...",
+    "loading_comments_count": "মন্তব্য লোড হচ্ছে... ({{current}}/{{total}})",
+    "expanding_replies": "উত্তর প্রসারিত হচ্ছে...",
+    "expanding_replies_count": "উত্তর প্রসারিত হচ্ছে... ({{current}}/{{total}})",
+    "extracting_data": "মন্তব্য ডেটা নিষ্কাশন করা হচ্ছে...",
+    "extracting_comments_count": "মন্তব্য নিষ্কাশন করা হচ্ছে... ({{current}}/{{total}})",
+    "loading_with_target": "লোড হচ্ছে... ({{current}}/{{total}})",
+    "loading_items": "লোড হচ্ছে... ({{current}} আইটেম)"
+  },
+  "results": {
+    "video_info": "ভিডিও তথ্য",
+    "title": "শিরোনাম:",
+    "channel": "চ্যানেল:",
+    "views": "ভিউ:",
+    "published": "প্রকাশিত:",
+    "statistics": "পরিসংখ্যান",
+    "total": "মোট",
+    "main_comments": "প্রধান",
+    "replies": "উত্তর",
+    "total_likes": "মোট লাইক",
+    "extracted_comments": "নিষ্কাশিত মন্তব্য",
+    "more_comments": "+ {{count}} মন্তব্য দেখানো হয়নি"
+  },
+  "comment": {
+    "author": "লেখক",
+    "badge_owner": "মালিক",
+    "badge_pinned": "পিন করা"
+  },
+  "buttons": {
+    "extract": "নিষ্কাশন করুন",
+    "resync": "পুনঃসিঙ্ক করুন",
+    "resync_anyway": "যাইহোক পুনঃসিঙ্ক করুন",
+    "resync_now": "এখনই পুনঃসিঙ্ক করুন",
+    "view_saved": "সংরক্ষিত ডেটা দেখুন",
+    "view_history": "ইতিহাস দেখুন",
+    "export_json": "JSON এক্সপোর্ট করুন",
+    "back": "ফিরে যান",
+    "clear_history": "ইতিহাস সাফ করুন",
+    "open_video": "YouTube-এ ভিডিও খুলুন",
+    "view_details": "বিস্তারিত দেখুন",
+    "save": "সংরক্ষণ করুন"
+  },
+  "history": {
+    "title": "নিষ্কাশন ইতিহাস",
+    "empty": "কোন সংরক্ষিত নিষ্কাশন নেই",
+    "confirm_clear": "আপনি কি নিশ্চিত যে আপনি সমস্ত ইতিহাস সাফ করতে চান? এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না।",
+    "extracted_at": "নিষ্কাশন করা হয়েছে"
+  },
+  "settings": {
+    "title": "সেটিংস",
+    "subtitle": "মন্তব্য নিষ্কাশন এক্সটেনশন আচরণ কনফিগার করুন",
+    "language_selector": "ভাষা",
+    "extraction_mode": "নিষ্কাশন মোড",
+    "extraction_mode_description": "এক্সটেনশনটি কীভাবে YouTube মন্তব্য নিষ্কাশন করবে তা চয়ন করুন।",
+    "mode_incremental": "ক্রমবর্ধমান",
+    "mode_incremental_description": "পৃষ্ঠা লোড করার সময় মন্তব্য নিষ্কাশন করে। কম মন্তব্যের জন্য দ্রুত।",
+    "mode_bulk": "ব্যাচ (সুপারিশকৃত)",
+    "mode_bulk_description": "প্রথমে সমস্ত মন্তব্য লোড করে, তারপর নিষ্কাশন করে। অনেক মন্তব্য সহ ভিডিওর জন্য আরও সঠিক এবং নির্ভরযোগ্য।",
+    "advanced": "উন্নত সেটিংস",
+    "advanced_description": "নিষ্কাশন অপ্টিমাইজ করার জন্য সূক্ষ্ম সমন্বয়।",
+    "scroll_delay": "বেস স্ক্রল বিলম্ব (ms):",
+    "scroll_delay_hint": "প্রতিটি স্ক্রলের মধ্যে অপেক্ষার সময়। প্রয়োজনে সিস্টেম স্বয়ংক্রিয়ভাবে বৃদ্ধি পায়।",
+    "current_value": "{{value}}ms",
+    "save": "সেটিংস সংরক্ষণ করুন",
+    "saving": "সংরক্ষণ করা হচ্ছে...",
+    "save_success": "✓ সেটিংস সফলভাবে সংরক্ষিত হয়েছে!",
+    "save_error": "✗ সেটিংস সংরক্ষণে ত্রুটি",
+    "restore_defaults": "ডিফল্ট পুনরুদ্ধার করুন",
+    "restore_message": "সেটিংস রিসেট করা হয়েছে। নিশ্চিত করতে \"সংরক্ষণ করুন\" ক্লিক করুন।",
+    "version": "Seryon এক্সটেনশন v1.0.0",
+    "github": "GitHub"
+  },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "hi": "हिन्दी",
+    "es": "Español",
+    "fr": "Français",
+    "ar": "العربية",
+    "bn": "বাংলা",
+    "pt": "Português",
+    "ru": "Русский"
+  },
+  "errors": {
+    "connection": "পৃষ্ঠার সাথে সংযোগ করতে ত্রুটি। YouTube পৃষ্ঠা পুনরায় লোড করুন।",
+    "extraction": "নিষ্কাশন ত্রুটি: {{message}}",
+    "history_load": "ইতিহাস লোড করতে ত্রুটি",
+    "history_clear": "ইতিহাস সাফ করতে ত্রুটি",
+    "already_extracting": "নিষ্কাশন ইতিমধ্যে চলছে",
+    "page_not_supported": "বর্তমান পৃষ্ঠা সমর্থিত নয়। অনুগ্রহ করে YouTube ভিডিওতে নেভিগেট করুন।",
+    "no_active_tab": "কোন সক্রিয় ট্যাব পাওয়া যায়নি",
+    "content_script_failed": "কন্টেন্ট স্ক্রিপ্টের সাথে যোগাযোগ ব্যর্থ। অনুগ্রহ করে পৃষ্ঠা পুনরায় লোড করুন।",
+    "max_retries": "সর্বোচ্চ পুনঃপ্রচেষ্টা সীমা পৌঁছেছে",
+    "invalid_response": "কন্টেন্ট স্ক্রিপ্ট থেকে অবৈধ প্রতিক্রিয়া"
+  },
+  "tooltips": {
+    "youtube_active": "YouTube সক্রিয়",
+    "sync_now": "এখনই সিঙ্ক করুন",
+    "time_since_sync": "শেষ সিঙ্কের পর থেকে সময়"
+  }
+}
