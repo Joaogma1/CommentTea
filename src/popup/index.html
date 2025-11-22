@@ -1,111 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Seryon - Comment Extractor</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div id="app" class="container">
-      <!-- Header -->
-      <header class="header">
-        <h1 class="title">Seryon</h1>
-        <p class="subtitle">YouTube Comment Extractor</p>
-      </header>
-
-      <!-- Platform Status -->
-      <div id="platformStatus" class="status-section">
-        <div id="platformInfo" class="platform-info">
-          <span class="status-icon">⏳</span>
-          <span id="platformText">Detectando plataforma...</span>
-        </div>
-      </div>
-
-      <!-- Extraction Controls -->
-      <div id="controlsSection" class="controls-section">
-        <button id="extractBtn" class="btn btn-primary" disabled>
-          <span class="btn-icon">📥</span>
-          <span>Extrair Comentários</span>
-        </button>
-
-        <div id="progressSection" class="progress-section hidden">
-          <div class="progress-bar-container">
-            <div id="progressBar" class="progress-bar"></div>
-          </div>
-          <p id="progressText" class="progress-text">Preparando...</p>
-        </div>
-      </div>
-
-      <!-- Results Section -->
-      <div id="resultsSection" class="results-section hidden">
-        <!-- Video Info -->
-        <div id="videoInfo" class="video-info">
-          <h3 class="section-title">Informações do Vídeo</h3>
-          <div id="videoDetails" class="video-details"></div>
-        </div>
-
-        <!-- Statistics -->
-        <div id="statisticsInfo" class="statistics-info">
-          <h3 class="section-title">Estatísticas</h3>
-          <div id="statistics" class="statistics-grid"></div>
-        </div>
-
-        <!-- Comments Preview -->
-        <div id="commentsPreview" class="comments-preview">
-          <h3 class="section-title">Comentários Extraídos</h3>
-          <div id="commentsList" class="comments-list"></div>
-        </div>
-
-        <!-- Actions -->
-        <div class="actions-section">
-          <button id="viewHistoryBtn" class="btn btn-secondary">
-            <span class="btn-icon">📜</span>
-            <span>Ver Histórico</span>
-          </button>
-          <button id="exportBtn" class="btn btn-secondary">
-            <span class="btn-icon">💾</span>
-            <span>Exportar JSON</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- History Section -->
-      <div id="historySection" class="history-section hidden">
-        <div class="history-header">
-          <h3 class="section-title">Histórico de Extrações</h3>
-          <button id="backToResultsBtn" class="btn btn-text">← Voltar</button>
-        </div>
-        <div id="historyList" class="history-list"></div>
-        <div class="history-actions">
-          <button id="clearHistoryBtn" class="btn btn-danger-text">
-            🗑️ Limpar Histórico
-          </button>
-        </div>
-      </div>
-
-      <!-- Storage Info -->
-      <div id="storageInfo" class="storage-info">
-        <details>
-          <summary class="storage-summary">Informações de Armazenamento</summary>
-          <div id="storageDetails" class="storage-details"></div>
-        </details>
-      </div>
-
-      <!-- Error Display -->
-      <div id="errorSection" class="error-section hidden">
-        <div class="error-message">
-          <span class="error-icon">⚠️</span>
-          <p id="errorText"></p>
-        </div>
-      </div>
-
-      <!-- Footer -->
-      <footer class="footer">
-        <p class="footer-text">v1.0.0 | by Seryon</p>
-      </footer>
-    </div>
-
-    <script type="module" src="./index.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seryon - Comment Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+  <app-root></app-root>
+</body>
 </html>

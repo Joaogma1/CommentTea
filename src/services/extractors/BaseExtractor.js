@@ -4,7 +4,7 @@ import { IExtractor } from './IExtractor.js';
  * @class BaseExtractor
  * @extends IExtractor
  * @description Abstract base class providing common functionality for all extractors
- * 
+ *
  * Design Decision: Provides shared utilities like progress notification and delay,
  * reducing code duplication across platform-specific extractors (DRY principle)
  */
@@ -30,7 +30,7 @@ export class BaseExtractor extends IExtractor {
    */
   notifyProgress(message, progress) {
     console.log(`[Extractor Progress] ${message} (${Math.round(progress * 100)}%)`);
-    
+
     if (this.progressCallback) {
       this.progressCallback(message, progress);
     }
@@ -68,7 +68,7 @@ export class BaseExtractor extends IExtractor {
    */
   async waitForElement(selector, timeout = 10000) {
     const startTime = Date.now();
-    
+
     while (Date.now() - startTime < timeout) {
       const element = document.querySelector(selector);
       if (element) {
@@ -76,7 +76,7 @@ export class BaseExtractor extends IExtractor {
       }
       await this.delay(100);
     }
-    
+
     throw new Error(`Element not found: ${selector} (timeout after ${timeout}ms)`);
   }
 
@@ -117,4 +117,3 @@ export class BaseExtractor extends IExtractor {
     }
   }
 }
-

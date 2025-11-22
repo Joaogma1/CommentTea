@@ -1,0 +1,107 @@
+<!-- Seryon Options Page Template -->
+<div class="options-container">
+  <header class="options-header">
+    <img src="icons/icon-48.png" alt="Seryon" class="logo">
+    <h1>Seryon - Configurações</h1>
+    <p class="subtitle">Configure o comportamento da extensão de extração de comentários</p>
+  </header>
+
+  <main class="options-content">
+    <!-- Modo de Extração -->
+    <section class="settings-section">
+      <h2>Modo de Extração</h2>
+      <p class="section-description">
+        Escolha como a extensão deve extrair os comentários do YouTube.
+      </p>
+
+      <mat-card class="mode-card">
+        <mat-card-content>
+          <mat-radio-group
+            [value]="settings().extractionMode"
+            (change)="onModeChange($event.value)"
+            class="mode-options">
+
+            <mat-radio-button value="incremental" class="mode-option">
+              <div class="mode-content">
+                <strong>Incremental</strong>
+                <p>Extrai os comentários enquanto carrega a página. Mais rápido para poucos comentários.</p>
+              </div>
+            </mat-radio-button>
+
+            <mat-radio-button value="bulk" class="mode-option">
+              <div class="mode-content">
+                <strong>Em Lote (Recomendado)</strong>
+                <p>Carrega todos os comentários primeiro, depois extrai. Mais preciso e confiável para vídeos com muitos comentários.</p>
+              </div>
+            </mat-radio-button>
+          </mat-radio-group>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <!-- Configurações Avançadas -->
+    <section class="settings-section advanced">
+      <h2>Configurações Avançadas</h2>
+      <p class="section-description">
+        Ajustes finos para otimizar a extração.
+      </p>
+
+      <mat-card class="advanced-card">
+        <mat-card-content>
+          <div class="setting-item">
+            <label class="setting-label">
+              <strong>Delay base de scroll (ms):</strong>
+              <span class="setting-hint">Tempo de espera entre cada scroll. O sistema aumenta automaticamente se necessário.</span>
+            </label>
+
+            <div class="input-row">
+              <input
+                type="number"
+                [value]="settings().scrollDelay"
+                (input)="onDelayChange(+$any($event.target).value)"
+                min="1000"
+                max="5000"
+                step="500"
+                class="number-input"
+              />
+              <span class="current-value">{{ settings().scrollDelay }}ms</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <!-- Botões de Ação -->
+    <div class="actions-row">
+      <button
+        mat-stroked-button
+        (click)="resetToDefaults()"
+        [disabled]="isSaving()"
+        class="btn-secondary">
+        Restaurar Padrões
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="saveSettings()"
+        [disabled]="isSaving()">
+        {{ isSaving() ? 'Salvando...' : 'Salvar Configurações' }}
+      </button>
+    </div>
+
+    <!-- Mensagem de Status -->
+    @if (saveMessage()) {
+      <div class="save-message" [class.success]="saveMessage().includes('✓')" [class.error]="saveMessage().includes('✗')">
+        {{ saveMessage() }}
+      </div>
+    }
+  </main>
+
+  <footer class="options-footer">
+    <p>Seryon Extension v1.0.0</p>
+    <p>
+      <a href="https://github.com/seryon" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+  </footer>
+</div>

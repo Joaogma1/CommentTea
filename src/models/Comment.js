@@ -1,7 +1,7 @@
 /**
  * @class Comment
  * @description Represents a single comment with full metadata
- * 
+ *
  * Design Decision: Separate model class encapsulates comment data and provides
  * validation, transformation, and serialization logic. This follows the
  * Single Responsibility Principle - the model is responsible only for comment data.
@@ -86,7 +86,7 @@ export class Comment {
     }
 
     const likesStr = String(likes).trim().toUpperCase();
-    
+
     // Retorna 0 se vazio
     if (!likesStr || likesStr === '0') {
       return 0;
@@ -158,4 +158,3 @@ export class Comment {
     return this.likes >= threshold;
   }
 }
-

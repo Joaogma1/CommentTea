@@ -1,7 +1,7 @@
 /**
  * @class DOMHelpers
  * @description Utility class for DOM manipulation and extraction
- * 
+ *
  * Design Decision: Centralized DOM helpers reduce code duplication and provide
  * consistent error handling across extractors. Static methods allow easy usage
  * without instantiation.
@@ -88,12 +88,12 @@ export class DOMHelpers {
       const element = typeof elementOrSelector === 'string'
         ? document.querySelector(elementOrSelector)
         : elementOrSelector;
-      
+
       if (!element) return false;
-      
+
       const style = window.getComputedStyle(element);
-      return style.display !== 'none' 
-        && style.visibility !== 'hidden' 
+      return style.display !== 'none'
+        && style.visibility !== 'hidden'
         && style.opacity !== '0';
     } catch (error) {
       return false;
@@ -110,7 +110,7 @@ export class DOMHelpers {
    */
   static async waitForElement(selector, timeout = 10000) {
     const startTime = Date.now();
-    
+
     while (Date.now() - startTime < timeout) {
       const element = document.querySelector(selector);
       if (element) {
@@ -118,7 +118,7 @@ export class DOMHelpers {
       }
       await this.delay(100);
     }
-    
+
     throw new Error(`Element not found: ${selector} (timeout after ${timeout}ms)`);
   }
 
@@ -133,7 +133,7 @@ export class DOMHelpers {
    */
   static async waitForElements(selector, minCount = 1, timeout = 10000) {
     const startTime = Date.now();
-    
+
     while (Date.now() - startTime < timeout) {
       const elements = document.querySelectorAll(selector);
       if (elements.length >= minCount) {
@@ -141,7 +141,7 @@ export class DOMHelpers {
       }
       await this.delay(100);
     }
-    
+
     throw new Error(`Elements not found: ${selector} (min: ${minCount}, timeout after ${timeout}ms)`);
   }
 
@@ -166,7 +166,7 @@ export class DOMHelpers {
       const element = typeof elementOrSelector === 'string'
         ? document.querySelector(elementOrSelector)
         : elementOrSelector;
-      
+
       if (element) {
         element.click();
         return true;
@@ -187,17 +187,17 @@ export class DOMHelpers {
   static extractYouTubeVideoId(url) {
     try {
       const urlObj = new URL(url);
-      
+
       // Format: youtube.com/watch?v=VIDEO_ID
       if (urlObj.hostname.includes('youtube.com') && urlObj.pathname === '/watch') {
         return urlObj.searchParams.get('v');
       }
-      
+
       // Format: youtu.be/VIDEO_ID
       if (urlObj.hostname === 'youtu.be') {
         return urlObj.pathname.substring(1);
       }
-      
+
       return null;
     } catch (error) {
       console.debug('Failed to extract video ID:', error);
@@ -215,7 +215,7 @@ export class DOMHelpers {
       const element = typeof elementOrSelector === 'string'
         ? document.querySelector(elementOrSelector)
         : elementOrSelector;
-      
+
       if (element) {
         while (element.firstChild) {
           element.removeChild(element.firstChild);
@@ -269,13 +269,13 @@ export class DOMHelpers {
   static async observeUntil(targetElement, conditionFn, timeout = 10000) {
     return new Promise((resolve) => {
       const startTime = Date.now();
-      
+
       // Checa se já está satisfeito
       if (conditionFn()) {
         resolve(true);
         return;
       }
-      
+
       const observer = new MutationObserver(() => {
         if (conditionFn()) {
           observer.disconnect();
@@ -285,12 +285,12 @@ export class DOMHelpers {
           resolve(false);
         }
       });
-      
+
       observer.observe(targetElement, {
         childList: true,
         subtree: true
       });
-      
+
       // Timeout de segurança
       setTimeout(() => {
         observer.disconnect();
@@ -299,4 +299,3 @@ export class DOMHelpers {
     });
   }
 }
-

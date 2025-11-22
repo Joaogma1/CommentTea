@@ -1,0 +1,188 @@
+/**
+ * Mixins - Seryon Liquid Glass
+ * Mixins reutilizáveis para efeitos glass, botões e componentes
+ */
+
+// Mixin: Glass Card
+// Cria um card com efeito liquid glass
+@mixin glass-card($border-color: var(--border-soft)) {
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid $border-color;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+// Mixin: Glass Card Warning
+// Variante de card glass com border amber para warnings
+@mixin glass-card-warning {
+  @include glass-card(var(--amber-border));
+  background: var(--bg-card);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--amber-bg-tint);
+    border-radius: var(--radius-md);
+    pointer-events: none;
+  }
+}
+
+// Mixin: Glass Pill
+// Cria uma pill com formato capsular e efeito glass
+@mixin glass-pill {
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+}
+
+// Mixin: Icon Button
+// Botão circular com ícone
+@mixin icon-button {
+  width: var(--s-6);
+  height: var(--s-6);
+  min-width: var(--s-6);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card-darker);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 120ms ease;
+  padding: 0;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 13px rgba(15, 23, 42, 0.5);
+    background: var(--bg-card-darker);
+    color: var(--text-secondary);
+    border-color: var(--border-highlight);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Mixin: Icon Button Primary
+// Botão circular com gradiente red
+@mixin icon-button-primary {
+  @include icon-button;
+  background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
+  border-color: rgba(248, 113, 113, 0.8);
+  color: #ffffff;
+  box-shadow: var(--shadow-button);
+
+  &:hover:not(:disabled) {
+    box-shadow: var(--shadow-button-hover);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+}
+
+// Mixin: Gradient Button
+// Botão com gradiente red e glow effect
+@mixin gradient-button {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 150ms ease;
+
+  // Inner glow effect
+  &::before {
+    content: '';
+    position: absolute;
+    width: 55%;
+    height: 180%;
+    top: -70%;
+    left: -10%;
+    background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.35), transparent 60%);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  &:hover:not(:disabled) {
+    box-shadow: var(--shadow-button-hover);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Mixin: Fade In Animation
+// Animação de entrada com fade e slide up
+@mixin fade-in {
+  animation: fadeIn 300ms ease-out forwards;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+// Mixin: Status Pill
+// Pill circular para status (ex: YouTube detectado)
+@mixin status-pill($bg-color, $border-color, $icon-color) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--s-6);
+  height: var(--s-6);
+  border-radius: var(--radius-lg);
+  background: $bg-color;
+  border: 1px solid $border-color;
+  backdrop-filter: blur(8px);
+  color: $icon-color;
+  cursor: default;
+}
+
+// Mixin: Scrollbar Dark
+// Estilização de scrollbar para tema dark
+@mixin scrollbar-dark {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--bg-shell);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-soft);
+    border-radius: 4px;
+
+    &:hover {
+      background: var(--border-highlight);
+    }
+  }
+}

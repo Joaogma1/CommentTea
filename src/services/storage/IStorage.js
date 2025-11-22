@@ -1,7 +1,7 @@
 /**
  * @interface IStorage
  * @description Contract for storage adapters
- * 
+ *
  * Design Decision: Abstraction allows switching from chrome.storage.local to
  * IndexedDB, Firebase, or any other storage backend without changing business logic.
  * This follows the Dependency Inversion Principle - high-level modules depend on
@@ -62,4 +62,3 @@ export class IStorage {
     throw new Error('IStorage.clear() must be implemented by subclass');
   }
 }
-

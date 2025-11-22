@@ -1,7 +1,7 @@
 /**
  * @interface IExtractor
  * @description Contract for platform-specific comment extractors
- * 
+ *
  * Design Decision: Interface ensures all extractors have consistent API,
  * allowing the system to support multiple platforms (YouTube, Twitter, Reddit, etc.)
  * without modifying the core extraction service (Open/Closed Principle)
@@ -47,4 +47,3 @@ export class IExtractor {
     throw new Error('IExtractor.onProgress() must be implemented by subclass');
   }
 }
-

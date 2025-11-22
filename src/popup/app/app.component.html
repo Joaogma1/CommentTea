@@ -1,0 +1,349 @@
+<!-- Seryon Popup - Liquid Glass Dark Theme -->
+<div class="popup">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <img src="/icons/new-icon.png" alt="Seryon" class="header-logo" />
+    </div>
+
+    <div class="header-right">
+      <!-- History button -->
+      <button class="header-icon-button" type="button" (click)="onViewHistory()" title="Ver histórico de extrações"
+        aria-label="Ver histórico">
+        <mat-icon>history</mat-icon>
+      </button>
+
+      <!-- Mode selector (top-right pill) -->
+      <div class="header-mode" title="Modo de extração">
+        <select class="header-mode-select" [value]="selectedMode()" (change)="onModeChange($any($event.target).value)"
+          aria-label="Modo de extração">
+          <option value="incremental">Incremental</option>
+          <option value="bulk">Lote</option>
+        </select>
+        <span class="header-mode-arrow">▾</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <main class="body">
+
+    <!-- Fallback message when not supported -->
+    @if (platformInfo() && !isSupported()) {
+    <div class="fallback-message">
+      <mat-icon>warning</mat-icon>
+      <p>Oops, tente novamente mais tarde...</p>
+      <small>{{ platformStatusText() }}</small>
+    </div>
+    }
+
+    <!-- Video Status Card - Only show if video has been extracted before -->
+    @if (syncStatus() && syncStatus()!.isSynced && !showResults() && !showHistory()) {
+    <section class="card fade-in" [class.card-success]="!syncStatus()!.needsResync"
+      [class.card-warning]="syncStatus()!.needsResync">
+      <div class="card-header">
+        <div class="card-header-left">
+          <mat-icon class="card-icon">{{ syncStatus()!.needsResync ? 'sync_problem' : 'check_circle' }}</mat-icon>
+          <div class="card-title">{{ syncStatus()!.needsResync ? 'Re-sincronização Recomendada' : 'Vídeo Extraído' }}
+          </div>
+        </div>
+        <div class="card-chip" title="Tempo desde a última sincronização">
+          @if (syncStatus()!.hoursSinceExtraction !== undefined) {
+          @if (syncStatus()!.hoursSinceExtraction! < 1) { < 1 h } @else if (syncStatus()!.hoursSinceExtraction! < 24) {
+            {{ syncStatus()!.hoursSinceExtraction }} h } @else { {{ (syncStatus()!.hoursSinceExtraction! / 24) |
+            number:'1.0-0' }} d } } </div>
+        </div>
+
+        <div class="card-stats">
+          <div class="card-stat-item">
+            <span class="card-stat-label">Última extração</span>
+            <span class="card-stat-value">{{ syncStatus()!.extractedCount ?? 0 }} comentários</span>
+          </div>
+          @if (syncStatus()!.needsResync && syncStatus()!.currentCommentCount) {
+          <div class="card-stat-item">
+            <span class="card-stat-label">Atualmente no vídeo</span>
+            <span class="card-stat-value">~{{ syncStatus()!.currentCommentCount }} comentários</span>
+          </div>
+          }
+        </div>
+
+        @if (syncStatus()!.needsResync) {
+        <div class="card-note">
+          {{ syncStatus()!.message }}
+        </div>
+        } @else {
+        <div class="card-note card-note-success">
+          @if (syncStatus()!.hoursSinceExtraction !== undefined) {
+          ✓ Sincronizado há {{ syncStatus()!.hoursSinceExtraction }}h - Dados atualizados
+          } @else {
+          ✓ Sincronizado - Dados atualizados
+          }
+        </div>
+        }
+
+        <div class="card-actions">
+          <button class="icon-button" type="button" title="Ver dados salvos" aria-label="Ver dados salvos"
+            (click)="onViewSavedData()">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          @if (syncStatus()!.needsResync) {
+          <button class="icon-button icon-button-primary" type="button" title="Re-sincronizar agora"
+            aria-label="Re-sincronizar agora" (click)="onResync()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+          } @else {
+          <button class="icon-button" type="button" title="Re-sincronizar mesmo assim" aria-label="Re-sincronizar"
+            (click)="onResync()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+          }
+        </div>
+    </section>
+    }
+
+    <!-- Welcome Message (when not extracting/showing results and no previous extraction) -->
+    @if (shouldShowWelcome()) {
+    <div class="welcome-section fade-in">
+      <div class="welcome-icon">
+        <mat-icon>download_for_offline</mat-icon>
+      </div>
+      <div class="welcome-message">
+        <h3 class="welcome-title">Extraia os Comentários</h3>
+        <p class="welcome-text">Clique no botão abaixo para capturar todos os comentários deste vídeo com análise
+          completa e estatísticas detalhadas.</p>
+      </div>
+      <div class="welcome-features">
+        <div class="welcome-feature">
+          <mat-icon>comment</mat-icon>
+          <span>Comentários e respostas</span>
+        </div>
+        <div class="welcome-feature">
+          <mat-icon>analytics</mat-icon>
+          <span>Estatísticas completas</span>
+        </div>
+        <div class="welcome-feature">
+          <mat-icon>save</mat-icon>
+          <span>Exportação em JSON</span>
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- Progress Bar -->
+    @if (isExtracting()) {
+    <div class="progress-section fade-in">
+      <div class="progress-animation">
+        <mat-spinner diameter="55" color="primary"></mat-spinner>
+      </div>
+      <mat-progress-bar mode="determinate" [value]="progressValue()" color="primary"></mat-progress-bar>
+      <p class="progress-text">{{ progressMessage() }}</p>
+    </div>
+    }
+
+    <!-- Results Section -->
+    @if (showResults() && currentExtraction()) {
+    <div class="results-section fade-in">
+
+      <!-- Video Info Card -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Informações do Vídeo</div>
+        </div>
+        <div class="info-grid">
+          <div class="info-row">
+            <strong>Título:</strong>
+            <span>{{ currentExtraction()!.metadata.title }}</span>
+          </div>
+          <div class="info-row">
+            <strong>Canal:</strong>
+            <span>{{ currentExtraction()!.metadata.channelName }}</span>
+          </div>
+          <div class="info-row">
+            <strong>Views:</strong>
+            <span>{{ currentExtraction()!.metadata.viewCount }}</span>
+          </div>
+          <div class="info-row">
+            <strong>Publicado:</strong>
+            <span>{{ currentExtraction()!.metadata.uploadDate }}</span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Statistics Card -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Estatísticas</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.totalComments) }}</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.topLevelComments) }}</span>
+            <span class="stat-label">Principais</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.totalReplies) }}</span>
+            <span class="stat-label">Respostas</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ formatNumber(currentExtraction()!.statistics.totalLikes) }}</span>
+            <span class="stat-label">Likes Total</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comments Preview Card -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Comentários Extraídos</div>
+        </div>
+        <div class="comments-list">
+          @for (comment of previewComments(); track comment.id) {
+          <div class="comment-item">
+            <div class="comment-author">
+              <span class="author-name">{{ comment.author }}</span>
+              @if (comment.isChannelOwner) {
+              <span class="badge badge-owner">OWNER</span>
+              }
+              @if (comment.isPinned) {
+              <span class="badge badge-pinned">PINNED</span>
+              }
+            </div>
+            <div class="comment-text">{{ comment.text }}</div>
+            <div class="comment-meta">
+              <span><mat-icon>thumb_up</mat-icon> {{ comment.likes }}</span>
+              @if (comment.replyCount > 0) {
+              <span><mat-icon>comment</mat-icon> {{ comment.replyCount }}</span>
+              }
+              <span>{{ comment.publishedTime }}</span>
+            </div>
+          </div>
+          }
+        </div>
+        @if (currentExtraction()!.statistics.topLevelComments > 10) {
+        <p class="more-comments">
+          + {{ currentExtraction()!.statistics.topLevelComments - 10 }} comentários não mostrados
+        </p>
+        }
+      </section>
+
+      <!-- Actions Row -->
+      <div class="actions-row">
+        <button class="icon-button" type="button" (click)="showResults.set(false)" title="Voltar" aria-label="Voltar">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <button class="icon-button" type="button" (click)="onViewHistory()" title="Ver histórico"
+          aria-label="Ver histórico">
+          <mat-icon>history</mat-icon>
+        </button>
+        <button class="icon-button icon-button-primary" type="button" (click)="onExportJson()" title="Exportar JSON"
+          aria-label="Exportar JSON">
+          <mat-icon>save</mat-icon>
+        </button>
+      </div>
+    </div>
+    }
+
+    <!-- History Section -->
+    @if (showHistory()) {
+    <div class="history-section fade-in">
+      <div class="history-header">
+        <h3>Histórico de Extrações</h3>
+        <button class="icon-button" type="button" (click)="onBackToResults()" aria-label="Voltar">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+      </div>
+
+      <div class="history-list">
+        @for (item of extractionHistory(); track item.storageKey) {
+        <div class="history-card">
+          <div class="history-card-header" (click)="onSelectHistoryItem(item)">
+            <div class="history-card-info">
+              <div class="history-card-title">{{ item.metadata.title }}</div>
+              <div class="history-card-channel">{{ item.metadata.channelName }}</div>
+              <div class="history-card-meta">
+                <span><mat-icon>comment</mat-icon>{{ item.statistics.totalComments }} comentários</span>
+                <span><mat-icon>schedule</mat-icon>{{ item.extractedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="history-card-actions">
+            <button class="icon-button" type="button" (click)="onOpenVideo(item.metadata.videoId)"
+              title="Abrir vídeo no YouTube" aria-label="Abrir vídeo">
+              <mat-icon>open_in_new</mat-icon>
+            </button>
+            <button class="icon-button" type="button" (click)="onExportExtraction(item)" title="Exportar JSON"
+              aria-label="Exportar JSON">
+              <mat-icon>save_alt</mat-icon>
+            </button>
+            <button class="icon-button icon-button-primary" type="button" (click)="onSelectHistoryItem(item)"
+              title="Ver detalhes" aria-label="Ver detalhes">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </div>
+        </div>
+        } @empty {
+        <p class="empty-message">Nenhuma extração salva</p>
+        }
+      </div>
+
+      <button class="icon-button" type="button" (click)="onClearHistory()" title="Limpar histórico"
+        aria-label="Limpar histórico" style="margin-top: var(--s-4);">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+    }
+
+    <!-- Storage Info (Hidden by default - can be shown if needed) -->
+    <!-- Commented out to keep UI minimal
+    @if (!isExtracting() && storageInfo()) {
+      <details class="storage-details">
+        <summary class="storage-summary">
+          <mat-icon>info</mat-icon>
+          <span>Armazenamento</span>
+        </summary>
+        <div class="storage-content">
+          <div class="storage-row">
+            <strong>Uso:</strong>
+            <span>{{ storageInfo()!.bytesInUseMB }} MB / {{ storageInfo()!.quotaMB }} MB</span>
+          </div>
+          <div class="storage-row">
+            <strong>Percentual:</strong>
+            <span>{{ storageInfo()!.percentUsed }}%</span>
+          </div>
+          <div class="storage-row">
+            <strong>Extrações:</strong>
+            <span>{{ storageInfo()!.extractionCount }}</span>
+          </div>
+        </div>
+      </details>
+    }
+    -->
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="error-card shake">
+      <mat-icon>error</mat-icon>
+      <span>{{ errorMessage() }}</span>
+    </div>
+    }
+
+  </main>
+
+  <!-- Bottom CTA Button -->
+  @if (canExtract() && !showResults() && !showHistory()) {
+  <div class="bottom-cta" (click)="onExtractComments()"
+    [title]="hasExtractedBefore() ? 'Re-sincronizar comentários' : 'Extrair comentários desta página'"
+    [attr.aria-label]="hasExtractedBefore() ? 'Re-sincronizar comentários' : 'Extrair comentários'">
+    <div class="bottom-cta-inner">
+      <mat-icon class="bottom-cta-icon">{{ hasExtractedBefore() ? 'sync' : 'arrow_downward' }}</mat-icon>
+      <span>{{ hasExtractedBefore() ? 'Re-sincronizar' : 'Extrair' }}</span>
+    </div>
+  </div>
+  }
+
+</div>

@@ -1,0 +1,161 @@
+/**
+ * Global Styles - Seryon Popup
+ * Estilos globais com tema dark liquid glass e YouTube red
+ */
+
+@use '@angular/material' as mat;
+@use './styles/variables';
+@use './styles/mixins';
+@use './styles/theme';
+
+// Incluir Material Design core e theme
+@include mat.core();
+@include mat.all-component-themes(theme.$seryon-theme);
+
+/* Reset & Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-family);
+}
+
+html {
+  height: 610px;
+  width: 377px;
+  background: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 377px;
+  height: 610px;
+  min-height: 377px;
+  max-height: 610px;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text-main);
+}
+
+/* Scrollbar Dark Theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-shell);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-soft);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-highlight);
+}
+
+/* Material Component Overrides para Dark Theme */
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-flat-button,
+.mat-mdc-stroked-button {
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+}
+
+.mat-mdc-card {
+  @include mixins.glass-card;
+}
+
+/* Utility classes */
+.hidden {
+  display: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.glass-card {
+  @include mixins.glass-card;
+}
+
+.glass-pill {
+  @include mixins.glass-pill;
+}
+
+.icon-button {
+  @include mixins.icon-button;
+}
+
+.icon-button-primary {
+  @include mixins.icon-button-primary;
+}
+
+/* Custom animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-5px);
+  }
+
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 300ms ease-out;
+}
+
+.shake {
+  animation: shake 500ms ease;
+}
+
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}

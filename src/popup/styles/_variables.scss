@@ -1,0 +1,75 @@
+/**
+ * Design Tokens - Seryon Liquid Glass
+ * Sistema de tokens baseado em escala Fibonacci e visual liquid glass
+ */
+
+:root {
+  // Fibonacci spacing scale
+  --s-1: 3px;
+  --s-2: 5px;
+  --s-3: 8px;
+  --s-4: 13px;
+  --s-5: 21px;
+  --s-6: 34px;
+  --s-7: 55px;
+
+  // Border radii
+  --radius-sm: 8px;
+  --radius-md: 21px;
+  --radius-lg: 34px;
+  --radius-pill: 999px;
+
+  // Colors - YouTube Red Primary
+  --accent-red: #ff0000;
+  --accent-red-dark: #cc0000;
+  --accent-red-light: #ff7676;
+
+  // Background colors - Dark theme
+  --bg-page: radial-gradient(circle at top, #111111 0%, #000000 70%);
+  --bg-shell: #050509;
+  --bg-card: rgba(15, 23, 42, 0.92);
+  --bg-card-darker: #020617;
+  --bg-header: #050509;
+  --bg-input: rgba(15, 23, 42, 0.85);
+
+  // Border colors
+  --border-soft: #27272f;
+  --border-highlight: #18181f;
+  --border-amber: #f4b654;
+  --border-green: rgba(22, 163, 74, 0.7);
+
+  // Text colors
+  --text-main: #f9fafb;
+  --text-secondary: #e5e7eb;
+  --text-muted: #9ca3af;
+  --text-disabled: #606060;
+
+  // Semantic colors
+  --color-success: #22c55e;
+  --color-warning: #f4b654;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  // Glass effects
+  --glass-blur: 13px;
+  --glass-opacity: 0.92;
+  --glass-border: rgba(255, 255, 255, 0.1);
+
+  // Success/Status pill
+  --green-pill-bg: rgba(22, 163, 74, 0.12);
+  --green-pill-border: rgba(22, 163, 74, 0.7);
+  --green-pill-color: #22c55e;
+
+  // Warning card
+  --amber-bg-tint: rgba(244, 182, 84, 0.05);
+  --amber-border: #f4b654;
+
+  // Shadows
+  --shadow-soft: 0 13px 34px rgba(0, 0, 0, 0.55);
+  --shadow-strong: 0 21px 55px rgba(0, 0, 0, 0.65);
+  --shadow-button: 0 13px 34px rgba(248, 113, 113, 0.5);
+  --shadow-button-hover: 0 21px 55px rgba(248, 113, 113, 0.8);
+
+  // Typography
+  --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}

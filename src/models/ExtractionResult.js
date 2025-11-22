@@ -4,7 +4,7 @@ import { VideoMetadata } from './VideoMetadata.js';
 /**
  * @class ExtractionResult
  * @description Represents the complete result of a comment extraction operation
- * 
+ *
  * Design Decision: Wraps extraction results with metadata and statistics.
  * Provides a consistent structure for all extraction results regardless of platform.
  * This acts as a Data Transfer Object (DTO) pattern.
@@ -21,6 +21,15 @@ export class ExtractionResult {
    * @param {string} [data.storageKey] - Storage key where this result was saved
    * @param {string} [data.status] - Extraction status (success, partial, error)
    * @param {string} [data.error] - Error message if extraction failed
+   * @param {string} [data.extractionMethod] - Extraction method used ('incremental' or 'bulk')
+   * @param {number} [data.expectedCount] - Expected comment count from UI (bulk only)
+   * @param {number} [data.extractedCount] - Actual extracted comment count (bulk only)
+   * @param {number} [data.extractedTopLevelCount] - Count of top-level comments extracted
+   * @param {number} [data.extractedReplyCount] - Count of reply comments extracted
+   * @param {number} [data.missingCount] - Number of missing comments (expected - extracted)
+   * @param {boolean} [data.countMismatch] - Whether extracted count matches expected (bulk only)
+   * @param {string[]} [data.extractedCommentIds] - Array of extracted comment IDs for tracking
+   * @param {number} [data.retryAttempt] - Retry attempt number (0 = first attempt)
    */
   constructor({
     platform,
@@ -30,7 +39,16 @@ export class ExtractionResult {
     statistics = null,
     storageKey = null,
     status = 'success',
-    error = null
+    error = null,
+    extractionMethod = 'incremental',
+    expectedCount = null,
+    extractedCount = null,
+    extractedTopLevelCount = null,
+    extractedReplyCount = null,
+    missingCount = null,
+    countMismatch = false,
+    extractedCommentIds = [],
+    retryAttempt = 0
   }) {
     // Validação dos campos obrigatórios
     if (!platform) {
@@ -44,10 +62,23 @@ export class ExtractionResult {
     this.metadata = metadata instanceof VideoMetadata ? metadata : new VideoMetadata(metadata);
     this.comments = comments.map(c => c instanceof Comment ? c : new Comment(c));
     this.extractedAt = extractedAt;
-    this.statistics = statistics || this._calculateStatistics();
     this.storageKey = storageKey;
     this.status = status;
     this.error = error;
+
+    // Bulk extraction metadata - MUST be set before _calculateStatistics()
+    this.extractionMethod = extractionMethod;
+    this.expectedCount = expectedCount;
+    this.extractedCount = extractedCount;
+    this.extractedTopLevelCount = extractedTopLevelCount;
+    this.extractedReplyCount = extractedReplyCount;
+    this.missingCount = missingCount;
+    this.countMismatch = countMismatch;
+    this.extractedCommentIds = Array.isArray(extractedCommentIds) ? extractedCommentIds : [];
+    this.retryAttempt = retryAttempt;
+
+    // Calculate statistics AFTER all properties are set
+    this.statistics = statistics || this._calculateStatistics();
   }
 
   /**
@@ -58,17 +89,24 @@ export class ExtractionResult {
   _calculateStatistics() {
     const topLevelComments = this.comments.filter(c => !c.isReply);
     const allReplies = this.comments.filter(c => c.isReply);
-    
+
     const totalLikes = this.comments.reduce((sum, c) => sum + (c.likes || 0), 0);
     const pinnedComments = this.comments.filter(c => c.isPinned);
     const channelOwnerComments = this.comments.filter(c => c.isChannelOwner);
-    
+
     const commentsWithReplies = topLevelComments.filter(c => c.hasReplies && c.replyCount > 0);
-    
+
     // Comentário com mais likes
-    const mostLikedComment = this.comments.reduce((max, c) => 
+    const mostLikedComment = this.comments.reduce((max, c) =>
       (c.likes || 0) > (max.likes || 0) ? c : max
     , this.comments[0] || null);
+
+    // Estatísticas de contagem e correspondência
+    const expectedCount = this.expectedCount || 0;
+    const actualCount = this.comments.length;
+    const missingCount = expectedCount > 0 ? Math.max(0, expectedCount - actualCount) : 0;
+    const matchPercentage = expectedCount > 0 ? Math.round((actualCount / expectedCount) * 100) : 100;
+    const hasAllComments = expectedCount > 0 ? actualCount >= expectedCount : true;
 
     return {
       totalComments: this.comments.length,
@@ -84,7 +122,14 @@ export class ExtractionResult {
         author: mostLikedComment.author,
         text: mostLikedComment.text.substring(0, 100),
         likes: mostLikedComment.likes
-      } : null
+      } : null,
+      // Estatísticas de extração e correspondência
+      extractedTopLevelCount: this.extractedTopLevelCount || topLevelComments.length,
+      extractedReplyCount: this.extractedReplyCount || allReplies.length,
+      expectedCount: expectedCount,
+      missingCount: this.missingCount !== null ? this.missingCount : missingCount,
+      matchPercentage: matchPercentage,
+      hasAllComments: hasAllComments
     };
   }
 
@@ -101,7 +146,16 @@ export class ExtractionResult {
       statistics: this.statistics,
       storageKey: this.storageKey,
       status: this.status,
-      error: this.error
+      error: this.error,
+      extractionMethod: this.extractionMethod,
+      expectedCount: this.expectedCount,
+      extractedCount: this.extractedCount,
+      extractedTopLevelCount: this.extractedTopLevelCount,
+      extractedReplyCount: this.extractedReplyCount,
+      missingCount: this.missingCount,
+      countMismatch: this.countMismatch,
+      extractedCommentIds: this.extractedCommentIds,
+      retryAttempt: this.retryAttempt
     };
   }
 
@@ -114,7 +168,7 @@ export class ExtractionResult {
   static fromJSON(data) {
     const metadata = data.metadata ? VideoMetadata.fromJSON(data.metadata) : null;
     const comments = (data.comments || []).map(c => Comment.fromJSON(c));
-    
+
     return new ExtractionResult({
       ...data,
       metadata,
@@ -140,7 +194,7 @@ export class ExtractionResult {
    * @returns {Comment[]} Comments by author
    */
   getCommentsByAuthor(authorName) {
-    return this.comments.filter(c => 
+    return this.comments.filter(c =>
       c.author.toLowerCase().includes(authorName.toLowerCase())
     );
   }
@@ -152,7 +206,7 @@ export class ExtractionResult {
    */
   searchComments(searchTerm) {
     const term = searchTerm.toLowerCase();
-    return this.comments.filter(c => 
+    return this.comments.filter(c =>
       c.text.toLowerCase().includes(term) ||
       c.author.toLowerCase().includes(term)
     );
@@ -165,5 +219,55 @@ export class ExtractionResult {
   isSuccessful() {
     return this.status === 'success' && this.comments.length > 0;
   }
-}
 
+  /**
+   * @description Obtém estatísticas sobre comentários faltantes
+   * @returns {Object} Estatísticas de comentários faltantes
+   */
+  getMissingCommentStats() {
+    const expectedCount = this.expectedCount || 0;
+    const actualCount = this.comments.length;
+    const missingCount = this.missingCount !== null ? this.missingCount : Math.max(0, expectedCount - actualCount);
+    const matchPercentage = expectedCount > 0 ? Math.round((actualCount / expectedCount) * 100) : 100;
+
+    return {
+      expectedCount,
+      actualCount,
+      missingCount,
+      matchPercentage,
+      hasMissingComments: missingCount > 0,
+      needsRetry: this.countMismatch && this.retryAttempt < 2
+    };
+  }
+
+  /**
+   * @description Obtém IDs dos comentários extraídos
+   * @returns {string[]} Array de IDs dos comentários
+   */
+  getExtractedCommentIds() {
+    // Usa a lista armazenada se disponível, senão extrai dos comentários
+    if (this.extractedCommentIds && this.extractedCommentIds.length > 0) {
+      return this.extractedCommentIds;
+    }
+    return this.comments.map(c => c.id);
+  }
+
+  /**
+   * @description Verifica se há lacunas nos comentários extraídos
+   * @returns {boolean} True se há comentários faltantes
+   */
+  hasCommentGaps() {
+    if (!this.expectedCount || this.expectedCount === 0) {
+      return false;
+    }
+    return this.comments.length < this.expectedCount;
+  }
+
+  /**
+   * @description Verifica se a extração precisa de retry
+   * @returns {boolean} True se precisa tentar novamente
+   */
+  needsRetry() {
+    return this.countMismatch && this.retryAttempt < 2 && this.hasCommentGaps();
+  }
+}

@@ -4,13 +4,13 @@ import { IStorage } from './IStorage.js';
  * @class LocalStorageAdapter
  * @implements {IStorage}
  * @description Wraps chrome.storage.local with IStorage interface
- * 
+ *
  * Design Decision: Uses chrome.storage.local instead of localStorage because:
  * 1. Higher quota (10MB vs 5MB for localStorage)
  * 2. Async API (non-blocking)
  * 3. Accessible from all extension contexts (popup, content, background)
  * 4. Survives browser restarts
- * 
+ *
  * This adapter implements the IStorage interface, allowing easy swap to other
  * storage backends (IndexedDB, Firebase, API) without changing business logic.
  */
@@ -51,13 +51,13 @@ export class LocalStorageAdapter extends IStorage {
       const storageKey = this.prefix + key;
       const result = await chrome.storage.local.get(storageKey);
       const value = result[storageKey];
-      
+
       if (value === undefined) {
         console.log(`[Storage] Not found: ${storageKey}`);
       } else {
         console.log(`[Storage] Retrieved: ${storageKey}`);
       }
-      
+
       return value;
     } catch (error) {
       console.error('[Storage] Get failed:', error);
@@ -91,7 +91,7 @@ export class LocalStorageAdapter extends IStorage {
       const keys = Object.keys(allData)
         .filter(key => key.startsWith(this.prefix))
         .map(key => key.replace(this.prefix, ''));
-      
+
       console.log(`[Storage] Found ${keys.length} keys`);
       return keys;
     } catch (error) {
@@ -108,7 +108,7 @@ export class LocalStorageAdapter extends IStorage {
     try {
       const keys = await this.getAllKeys();
       const storageKeys = keys.map(key => this.prefix + key);
-      
+
       if (storageKeys.length > 0) {
         await chrome.storage.local.remove(storageKeys);
         console.log(`[Storage] Cleared ${storageKeys.length} items`);
@@ -131,9 +131,9 @@ export class LocalStorageAdapter extends IStorage {
       const videoId = result.metadata.videoId;
       const timestamp = Date.now();
       const key = `extraction_${videoId}_${timestamp}`;
-      
+
       await this.save(key, result.toJSON());
-      
+
       console.log(`[Storage] Saved extraction: ${key} (${result.comments.length} comments)`);
       return key;
     } catch (error) {
@@ -165,13 +165,13 @@ export class LocalStorageAdapter extends IStorage {
     try {
       const keys = await this.getAllKeys();
       const extractionKeys = keys.filter(key => key.startsWith('extraction_'));
-      
+
       console.log(`[Storage] Found ${extractionKeys.length} extractions`);
-      
+
       if (extractionKeys.length === 0) {
         return [];
       }
-      
+
       // Carrega todas as extrações
       const extractions = await Promise.all(
         extractionKeys.map(async (key) => {
@@ -179,13 +179,13 @@ export class LocalStorageAdapter extends IStorage {
           return data ? { ...data, storageKey: key } : null;
         })
       );
-      
+
       // Filtra nulos e ordena por data (mais recente primeiro)
       const validExtractions = extractions.filter(e => e !== null);
-      validExtractions.sort((a, b) => 
+      validExtractions.sort((a, b) =>
         new Date(b.extractedAt) - new Date(a.extractedAt)
       );
-      
+
       console.log(`[Storage] Loaded ${validExtractions.length} valid extractions`);
       return validExtractions;
     } catch (error) {
@@ -202,10 +202,10 @@ export class LocalStorageAdapter extends IStorage {
   async getExtractionsByVideo(videoId) {
     try {
       const allExtractions = await this.getAllExtractions();
-      const filtered = allExtractions.filter(e => 
+      const filtered = allExtractions.filter(e =>
         e.metadata && e.metadata.videoId === videoId
       );
-      
+
       console.log(`[Storage] Found ${filtered.length} extractions for video ${videoId}`);
       return filtered;
     } catch (error) {
@@ -238,7 +238,7 @@ export class LocalStorageAdapter extends IStorage {
       const bytesInUse = await chrome.storage.local.getBytesInUse(null);
       const allKeys = await this.getAllKeys();
       const extractionKeys = allKeys.filter(k => k.startsWith('extraction_'));
-      
+
       const info = {
         bytesInUse: bytesInUse,
         bytesInUseMB: (bytesInUse / (1024 * 1024)).toFixed(2),
@@ -248,7 +248,7 @@ export class LocalStorageAdapter extends IStorage {
         quotaMB: 10,
         percentUsed: ((bytesInUse / 10485760) * 100).toFixed(2)
       };
-      
+
       console.log('[Storage] Storage info:', info);
       return info;
     } catch (error) {
@@ -267,19 +267,19 @@ export class LocalStorageAdapter extends IStorage {
   async cleanOldExtractions(keepCount = 10) {
     try {
       const allExtractions = await this.getAllExtractions();
-      
+
       if (allExtractions.length <= keepCount) {
         console.log(`[Storage] No cleanup needed (${allExtractions.length} <= ${keepCount})`);
         return 0;
       }
-      
+
       // Mantém os N mais recentes, deleta o resto
       const toDelete = allExtractions.slice(keepCount);
-      
+
       await Promise.all(
         toDelete.map(e => this.deleteExtraction(e.storageKey))
       );
-      
+
       console.log(`[Storage] Cleaned ${toDelete.length} old extractions`);
       return toDelete.length;
     } catch (error) {
@@ -288,4 +288,3 @@ export class LocalStorageAdapter extends IStorage {
     }
   }
 }
-

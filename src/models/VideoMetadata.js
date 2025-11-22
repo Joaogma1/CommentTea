@@ -1,7 +1,7 @@
 /**
  * @class VideoMetadata
  * @description Represents metadata about a video
- * 
+ *
  * Design Decision: Separate metadata model allows easy extension with additional
  * video properties without affecting comment extraction logic.
  */
@@ -111,4 +111,3 @@ export class VideoMetadata {
     return this.title.substring(0, maxLength - 3) + '...';
   }
 }
-

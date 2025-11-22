@@ -1,6 +1,6 @@
 /**
  * Content Script - Seryon Extension
- * 
+ *
  * Este script é injetado em páginas do YouTube e gerencia:
  * - Detecção de navegação (SPA)
  * - Extração de comentários via CommentExtractionService
@@ -10,7 +10,23 @@
 import { CommentExtractionService } from '../services/CommentExtractionService.js';
 import { LocalStorageAdapter } from '../services/storage/LocalStorageAdapter.js';
 
-console.log("[Seryon] Content script loaded on YouTube!");
+// Estilo para logs do Seryon
+const logStyle = 'background: #4CAF50; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;';
+const errorStyle = 'background: #f44336; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;';
+const warnStyle = 'background: #ff9800; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;';
+
+// Banner de inicialização
+console.log('%c╔══════════════════════════════════════╗', 'color: #4CAF50; font-weight: bold;');
+console.log('%c║   🚀 SERYON EXTENSION LOADED 🚀    ║', 'color: #4CAF50; font-weight: bold;');
+console.log('%c╚══════════════════════════════════════╝', 'color: #4CAF50; font-weight: bold;');
+console.log('%c💡 Tip: Filter console by "Seryon" to see only extension logs', 'color: #2196F3; font-style: italic;');
+console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'color: #4CAF50;');
+
+console.log('%c[Seryon]%c Content script loaded on YouTube!', logStyle, '');
+
+// Estado do content script
+let isInitialized = false;
+let initializationPromise = null;
 
 // Inicializa serviços
 const storage = new LocalStorageAdapter();
@@ -29,22 +45,63 @@ if (window.location.hostname.includes("youtube.com")) {
 }
 
 /**
+ * Aguarda até que o content script esteja inicializado
+ */
+async function waitForInitialization() {
+  if (isInitialized) {
+    return true;
+  }
+
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  // Aguarda até 5 segundos pela inicialização
+  initializationPromise = new Promise((resolve) => {
+    const maxWait = 5000;
+    const startTime = Date.now();
+
+    const checkInterval = setInterval(() => {
+      if (isInitialized) {
+        clearInterval(checkInterval);
+        resolve(true);
+      } else if (Date.now() - startTime > maxWait) {
+        clearInterval(checkInterval);
+        console.warn("[Seryon] Initialization timeout");
+        resolve(false);
+      }
+    }, 100);
+  });
+
+  return initializationPromise;
+}
+
+/**
  * Inicializa o Seryon na página
  */
 function initSeryon() {
-  console.log("[Seryon] Initializing on YouTube...");
+  console.log('%c[Seryon]%c Initializing on YouTube...', logStyle, '');
 
+  try {
   // Exemplo: detectar vídeo player
   const videoPlayer = document.querySelector("video");
   if (videoPlayer) {
-    console.log("[Seryon] YouTube video player found");
+      console.log('%c[Seryon]%c YouTube video player found', logStyle, '');
   }
 
   // Observer para mudanças de navegação do YouTube (SPA)
   observeYouTubeNavigation();
-  
+
+    // Marca como inicializado
+    isInitialized = true;
+    console.log('%c[Seryon]%c ✓ Initialization complete!', logStyle, 'color: green; font-weight: bold;');
+
   // Notifica que está pronto
   notifyReady();
+  } catch (error) {
+    console.error('%c[Seryon]%c Initialization failed:', errorStyle, '', error);
+    isInitialized = false;
+  }
 }
 
 /**
@@ -84,10 +141,22 @@ function handlePageChange() {
  */
 function notifyReady() {
   try {
+    const platform = extractionService.getDetectedPlatform();
+    const isSupported = extractionService.isSupportedPage();
+
+    console.log("[Seryon] Notifying ready - Platform:", platform, "Supported:", isSupported);
+
     chrome.runtime.sendMessage({
       type: 'content_ready',
-      platform: extractionService.getDetectedPlatform(),
-      isSupported: extractionService.isSupportedPage()
+      platform: platform,
+      isSupported: isSupported,
+      url: window.location.href
+    }, (response) => {
+      if (chrome.runtime.lastError) {
+        console.debug("[Seryon] Popup not open:", chrome.runtime.lastError.message);
+      } else {
+        console.log("[Seryon] Popup acknowledged ready message");
+      }
     });
   } catch (error) {
     console.debug("[Seryon] Could not notify popup:", error);
@@ -100,21 +169,62 @@ function notifyReady() {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   console.log("[Seryon] Content script received message:", message);
 
+  // Auto-scroll para seção de comentários
+  if (message.action === "scrollToComments") {
+    try {
+      const commentsSection = document.querySelector('ytd-comments#comments');
+      if (commentsSection) {
+        commentsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        console.log("[Seryon] Scrolled to comments section");
+        sendResponse({ success: true });
+      } else {
+        console.log("[Seryon] Comments section not found");
+        sendResponse({ success: false });
+      }
+    } catch (error) {
+      console.error("[Seryon] Error scrolling to comments:", error);
+      sendResponse({ success: false, error: error.message });
+    }
+    return true;
+  }
+
   // Informações básicas da página
   if (message.action === "getPageInfo") {
-    sendResponse({
+    // Aguarda a inicialização antes de responder
+    waitForInitialization().then((initialized) => {
+      if (!initialized) {
+        console.warn("[Seryon] Responding to getPageInfo before full initialization");
+      }
+
+      const pageInfo = {
       url: window.location.href,
       title: document.title,
       isVideo: location.pathname.includes("/watch"),
       platform: extractionService.getDetectedPlatform(),
-      isSupported: extractionService.isSupportedPage()
+        isSupported: extractionService.isSupportedPage(),
+        initialized: initialized
+      };
+
+      console.log("[Seryon] Sending page info:", pageInfo);
+      sendResponse(pageInfo);
+    }).catch((error) => {
+      console.error("[Seryon] Error getting page info:", error);
+      sendResponse({
+        url: window.location.href,
+        title: document.title,
+        isVideo: false,
+        platform: null,
+        isSupported: false,
+        error: error.message
+      });
     });
-    return true;
+
+    return true; // Indica resposta assíncrona
   }
 
   // Extração de comentários
   if (message.action === "extractComments") {
-    handleExtraction(sendResponse);
+    handleExtraction(message.mode || 'incremental', sendResponse);
     return true; // Indica resposta assíncrona
   }
 
@@ -148,17 +258,37 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  // Verificar status de sincronização
+  if (message.action === "checkSyncStatus") {
+    handleCheckSyncStatus(sendResponse);
+    return true;
+  }
+
   return true;
 });
 
 /**
  * Gerencia a extração de comentários
+ * @param {string} mode - Modo de extração: 'incremental' ou 'bulk'
  * @param {Function} sendResponse - Callback para resposta
  */
-async function handleExtraction(sendResponse) {
+async function handleExtraction(mode, sendResponse) {
   try {
-    console.log("[Seryon] Starting comment extraction...");
-    
+    // Se modo não foi fornecido, carrega do storage
+    let extractionMode = mode;
+    if (!extractionMode) {
+      try {
+        const result = await chrome.storage.sync.get(['extractionMode']);
+        extractionMode = result.extractionMode || 'incremental';
+        console.log(`[Seryon] Loaded extraction mode from storage: ${extractionMode}`);
+      } catch (error) {
+        console.warn('[Seryon] Failed to load extraction mode from storage, using default:', error);
+        extractionMode = 'incremental';
+      }
+    }
+
+    console.log(`[Seryon] Starting comment extraction (mode: ${extractionMode})...`);
+
     // Verifica se já está extraindo
     if (extractionService.isExtractionInProgress()) {
       sendResponse({
@@ -167,7 +297,7 @@ async function handleExtraction(sendResponse) {
       });
       return;
     }
-    
+
     // Verifica se página é suportada
     if (!extractionService.isSupportedPage()) {
       sendResponse({
@@ -176,15 +306,20 @@ async function handleExtraction(sendResponse) {
       });
       return;
     }
-    
-    // Executa extração
-    const result = await extractionService.extractComments();
-    
+
+    // Executa extração no modo apropriado
+    let result;
+    if (extractionMode === 'bulk') {
+      result = await extractionService.extractComments('bulk');
+    } else {
+      result = await extractionService.extractComments('incremental');
+    }
+
     sendResponse({
       success: true,
       result: result.toJSON()
     });
-    
+
   } catch (error) {
     console.error("[Seryon] Extraction failed:", error);
     sendResponse({
@@ -293,4 +428,24 @@ async function handleClearHistory(sendResponse) {
   }
 }
 
-console.log("[Seryon] Content script initialization complete!");
+/**
+ * Verifica status de sincronização
+ * @param {Function} sendResponse - Callback para resposta
+ */
+async function handleCheckSyncStatus(sendResponse) {
+  try {
+    const status = await extractionService.checkSyncStatus();
+    sendResponse({
+      success: true,
+      status
+    });
+  } catch (error) {
+    console.error("[Seryon] Failed to check sync status:", error);
+    sendResponse({
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+console.log('%c[Seryon]%c ━━━ Content script ready! ━━━', logStyle, 'color: green; font-weight: bold;');
