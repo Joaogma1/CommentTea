@@ -1,23 +1,20 @@
-<!-- Seryon Options Page Template -->
+<!-- Options Page Template -->
 <div class="options-container" appRtlSupport>
   <header class="options-header">
     <img src="icons/icon-48.png" [alt]="'header.logo_alt' | translate" class="logo">
-    <h1>Seryon - {{ 'settings.title' | translate }}</h1>
+    <h1>{{ 'settings.title' | translate }}</h1>
     <p class="subtitle">{{ 'settings.subtitle' | translate }}</p>
   </header>
 
   <main class="options-content">
-    <!-- Seletor de Idioma -->
+    <!-- Language Selector -->
     <section class="settings-section">
       <h2>{{ 'settings.language_selector' | translate }}</h2>
-      <p class="section-description">
-        {{ 'settings.language_selector' | translate }}
-      </p>
 
-      <mat-card class="language-card">
+      <mat-card class="setting-card">
         <mat-card-content>
           <select
-            class="language-select"
+            class="dropdown-select"
             [value]="currentLanguage()"
             (change)="onLanguageChange($any($event.target).value)"
             [attr.aria-label]="'settings.language_selector' | translate">
@@ -29,46 +26,29 @@
       </mat-card>
     </section>
 
-    <!-- Modo de Extração -->
+    <!-- Extraction Mode -->
     <section class="settings-section">
       <h2>{{ 'settings.extraction_mode' | translate }}</h2>
-      <p class="section-description">
-        {{ 'settings.extraction_mode_description' | translate }}
-      </p>
 
-      <mat-card class="mode-card">
+      <mat-card class="setting-card">
         <mat-card-content>
-          <mat-radio-group
+          <select
+            class="dropdown-select"
             [value]="settings().extractionMode"
-            (change)="onModeChange($event.value)"
-            class="mode-options">
-
-            <mat-radio-button value="incremental" class="mode-option">
-              <div class="mode-content">
-                <strong>{{ 'settings.mode_incremental' | translate }}</strong>
-                <p>{{ 'settings.mode_incremental_description' | translate }}</p>
-              </div>
-            </mat-radio-button>
-
-            <mat-radio-button value="bulk" class="mode-option">
-              <div class="mode-content">
-                <strong>{{ 'settings.mode_bulk' | translate }}</strong>
-                <p>{{ 'settings.mode_bulk_description' | translate }}</p>
-              </div>
-            </mat-radio-button>
-          </mat-radio-group>
+            (change)="onModeChange($any($event.target).value)"
+            [attr.aria-label]="'settings.extraction_mode' | translate">
+            <option value="incremental">{{ 'settings.mode_incremental' | translate }} - {{ 'settings.mode_incremental_description' | translate }}</option>
+            <option value="bulk">{{ 'settings.mode_bulk' | translate }} - {{ 'settings.mode_bulk_description' | translate }}</option>
+          </select>
         </mat-card-content>
       </mat-card>
     </section>
 
-    <!-- Configurações Avançadas -->
-    <section class="settings-section advanced">
+    <!-- Advanced Settings -->
+    <section class="settings-section">
       <h2>{{ 'settings.advanced' | translate }}</h2>
-      <p class="section-description">
-        {{ 'settings.advanced_description' | translate }}
-      </p>
 
-      <mat-card class="advanced-card">
+      <mat-card class="setting-card">
         <mat-card-content>
           <div class="setting-item">
             <label class="setting-label">
@@ -86,33 +66,14 @@
                 step="500"
                 class="number-input"
               />
-              <span class="current-value">{{ 'settings.current_value' | translate: {value: settings().scrollDelay} }}</span>
+              <span class="current-value">{{ settings().scrollDelay }}ms</span>
             </div>
           </div>
         </mat-card-content>
       </mat-card>
     </section>
 
-    <!-- Botões de Ação -->
-    <div class="actions-row">
-      <button
-        mat-stroked-button
-        (click)="resetToDefaults()"
-        [disabled]="isSaving()"
-        class="btn-secondary">
-        {{ 'settings.restore_defaults' | translate }}
-      </button>
-
-      <button
-        mat-flat-button
-        color="primary"
-        (click)="saveSettings()"
-        [disabled]="isSaving()">
-        {{ (isSaving() ? 'settings.saving' : 'settings.save') | translate }}
-      </button>
-    </div>
-
-    <!-- Mensagem de Status -->
+    <!-- Status Message -->
     @if (saveMessage()) {
       <div class="save-message" [class.success]="saveMessage().includes('success')" [class.error]="saveMessage().includes('error')">
         {{ saveMessage() | translate }}
@@ -121,9 +82,6 @@
   </main>
 
   <footer class="options-footer">
-    <p>{{ 'settings.version' | translate }}</p>
-    <p>
-      <a href="https://github.com/seryon" target="_blank" rel="noopener noreferrer">{{ 'settings.github' | translate }}</a>
-    </p>
+    <a href="https://github.com/seryon" target="_blank" rel="noopener noreferrer">{{ 'settings.github' | translate }}</a>
   </footer>
 </div>

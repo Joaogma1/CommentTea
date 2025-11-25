@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "निष्कर्षण इतिहास देखें",
+    "settings_button": "सेटिंग्स",
     "mode_label": "निष्कर्षण मोड"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ सिंक किया गया - डेटा अद्यतन",
     "hours_suffix": "घंटे",
     "days_suffix": "दिन",
-    "less_than_hour": "< 1 घंटे"
+    "less_than_hour": "< 1 घंटे",
+    "new_comments_detected": "{{count}} नई टिप्पणियां मिलीं",
+    "previous_incomplete": "पिछला निष्कर्षण अधूरा",
+    "resync_recommended_message": "पुनः सिंक करने की सिफारिश: {{reasons}}",
+    "synced_hours_ago": "{{hours}}घंटे पहले सिंक किया गया"
   },
   "welcome": {
     "title": "टिप्पणियां निकालें",
@@ -89,6 +94,7 @@
     "resync_now": "अभी पुनः सिंक करें",
     "view_saved": "सहेजा गया डेटा देखें",
     "view_history": "इतिहास देखें",
+    "open_settings": "सेटिंग्स खोलें",
     "export_json": "JSON निर्यात करें",
     "back": "वापस",
     "clear_history": "इतिहास साफ़ करें",
@@ -124,7 +130,33 @@
     "restore_defaults": "डिफ़ॉल्ट पुनर्स्थापित करें",
     "restore_message": "सेटिंग्स रीसेट। पुष्टि करने के लिए \"सहेजें\" पर क्लिक करें।",
     "version": "Seryon एक्सटेंशन v1.0.0",
-    "github": "GitHub"
+    "github": "GitHub",
+    "card_title": "टिप्पणी निष्कर्षण",
+    "card_subtitle": "नियंत्रित करें कि Seryon खुले वीडियो से टिप्पणियाँ कैसे पढ़ता है।",
+    "card_note": "ये सेटिंग्स प्रभावित करती हैं कि जब आप निष्कर्षण ट्रिगर करते हैं तो एक्सटेंशन कैसे स्क्रॉल करता है और टिप्पणियाँ एकत्र करता है।",
+    "language": "भाषा",
+    "mode_incremental_full": "वृद्धिशील – पेज लोड होते समय निष्कर्षण करता है",
+    "mode_batch": "बैच",
+    "mode_batch_full": "बैच – लंबे थ्रेड्स के लिए गहरा निष्कर्षण",
+    "status_saved": "सभी परिवर्तन इस ब्राउज़र प्रोफ़ाइल में सहेजे गए हैं।",
+    "status_unsaved": "आपके पास असहेजे परिवर्तन हैं।",
+    "save_button": "परिवर्तन सहेजें"
+  },
+  "nav": {
+    "home": "होम",
+    "timeline": "टाइमलाइन",
+    "analytics": "विश्लेषण",
+    "settings": "सेटिंग्स"
+  },
+  "tabs": {
+    "general": "सामान्य",
+    "extraction": "निष्कर्षण",
+    "appearance": "स्वरूप",
+    "about": "के बारे में"
+  },
+  "placeholder": {
+    "title": "निर्माणाधीन",
+    "coming_soon": "यह सुविधा जल्द ही आ रही है।"
   },
   "languages": {
     "en": "English",

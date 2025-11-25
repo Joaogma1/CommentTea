@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "عرض سجل الاستخراجات",
+    "settings_button": "الإعدادات",
     "mode_label": "وضع الاستخراج"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ تمت المزامنة - البيانات محدثة",
     "hours_suffix": "س",
     "days_suffix": "ي",
-    "less_than_hour": "< 1 س"
+    "less_than_hour": "< 1 س",
+    "new_comments_detected": "تم اكتشاف {{count}} تعليقات جديدة",
+    "previous_incomplete": "الاستخراج السابق غير مكتمل",
+    "resync_recommended_message": "يُوصى بإعادة المزامنة: {{reasons}}",
+    "synced_hours_ago": "تمت المزامنة منذ {{hours}} ساعة"
   },
   "welcome": {
     "title": "استخراج التعليقات",
@@ -89,6 +94,7 @@
     "resync_now": "إعادة المزامنة الآن",
     "view_saved": "عرض البيانات المحفوظة",
     "view_history": "عرض السجل",
+    "open_settings": "فتح الإعدادات",
     "export_json": "تصدير JSON",
     "back": "رجوع",
     "clear_history": "مسح السجل",
@@ -124,7 +130,33 @@
     "restore_defaults": "استعادة الافتراضيات",
     "restore_message": "تم إعادة تعيين الإعدادات. انقر على \"حفظ\" للتأكيد.",
     "version": "إضافة Seryon الإصدار 1.0.0",
-    "github": "GitHub"
+    "github": "GitHub",
+    "card_title": "استخراج التعليقات",
+    "card_subtitle": "تحكم في كيفية قراءة Seryon للتعليقات من مقاطع الفيديو المفتوحة.",
+    "card_note": "تؤثر هذه الإعدادات على كيفية تمرير الامتداد وجمع التعليقات عند تشغيل الاستخراج.",
+    "language": "اللغة",
+    "mode_incremental_full": "تدريجي - يستخرج أثناء تحميل الصفحة",
+    "mode_batch": "دفعة",
+    "mode_batch_full": "دفعة - استخراج أعمق للمواضيع الطويلة",
+    "status_saved": "تم حفظ جميع التغييرات في ملف تعريف المتصفح هذا.",
+    "status_unsaved": "لديك تغييرات غير محفوظة.",
+    "save_button": "حفظ التغييرات"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "timeline": "الجدول الزمني",
+    "analytics": "التحليلات",
+    "settings": "الإعدادات"
+  },
+  "tabs": {
+    "general": "عام",
+    "extraction": "الاستخراج",
+    "appearance": "المظهر",
+    "about": "حول"
+  },
+  "placeholder": {
+    "title": "قيد الإنشاء",
+    "coming_soon": "هذه الميزة قادمة قريباً."
   },
   "languages": {
     "en": "English",

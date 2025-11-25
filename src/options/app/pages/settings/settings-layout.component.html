@@ -1,0 +1,44 @@
+<!-- Settings Page Layout -->
+<header class="main-header">
+  <div class="main-title">{{ 'settings.title' | translate }}</div>
+  <div class="main-subtitle">{{ 'settings.subtitle' | translate }}</div>
+</header>
+
+<nav class="tabs">
+  <a
+    routerLink="/settings/general"
+    routerLinkActive="tab-active"
+    class="tab"
+    [attr.aria-label]="'tabs.general' | translate">
+    {{ 'tabs.general' | translate }}
+  </a>
+
+  <a
+    routerLink="/settings/extraction"
+    routerLinkActive="tab-active"
+    class="tab"
+    [attr.aria-label]="'tabs.extraction' | translate">
+    {{ 'tabs.extraction' | translate }}
+  </a>
+
+  <a
+    routerLink="/settings/appearance"
+    routerLinkActive="tab-active"
+    class="tab"
+    [attr.aria-label]="'tabs.appearance' | translate">
+    {{ 'tabs.appearance' | translate }}
+  </a>
+
+  <a
+    routerLink="/settings/about"
+    routerLinkActive="tab-active"
+    class="tab"
+    [attr.aria-label]="'tabs.about' | translate">
+    {{ 'tabs.about' | translate }}
+  </a>
+</nav>
+
+<section class="tab-content">
+  <router-outlet />
+</section>
+

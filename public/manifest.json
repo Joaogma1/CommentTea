@@ -17,6 +17,7 @@
     },
     "default_title": "Seryon - AI Powered YouTube Comment Extension"
   },
+  "options_page": "options/browser/index.html",
   "background": {
     "service_worker": "background/index.js",
     "type": "module"

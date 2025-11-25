@@ -25,7 +25,8 @@ import {
   ExtractionResult,
   PlatformInfo,
   StorageInfo,
-  SyncStatus
+  SyncStatus,
+  TranslationMessage
 } from './types';
 
 @Component({
@@ -230,42 +231,16 @@ export class AppComponent implements OnInit {
   }
 
   /**
-   * Traduz mensagens de progresso que podem vir como chaves ou texto
-   * Mapeia mensagens antigas em português para chaves de tradução
+   * Traduz mensagens de progresso (suporta chaves de tradução diretas)
    */
   private translateProgressMessage(message: string, params?: any): string {
-    // Mapa de mensagens antigas para chaves de tradução
-    const messageKeyMap: Record<string, string> = {
-      'Iniciando extração...': 'progress.starting',
-      'Seção de comentários carregada': 'progress.comments_section_loaded',
-      'Ordenando por mais recentes...': 'progress.sorting',
-      'Todos os comentários carregados': 'progress.all_loaded',
-      'Respostas expandidas': 'progress.replies_expanded',
-      'Comentários extraídos': 'progress.comments_extracted',
-      'Metadados extraídos': 'progress.metadata_extracted',
-      'Extração concluída!': 'progress.completed',
-      'Iniciando extração em lote...': 'progress.bulk_starting',
-      'Salvando resultados...': 'progress.saving',
-      'Concluído!': 'progress.completed',
-      'Expandindo respostas...': 'progress.expanding_replies',
-      'Extraindo dados dos comentários...': 'progress.extracting_data',
-      'Extração em lote concluída!': 'progress.bulk_completed',
-      'Detectando plataforma...': 'progress.detecting_platform'
-    };
-
     // Se a mensagem é uma chave de tradução (começa com progress., errors., etc.)
     if (message.includes('.')) {
       return this.translate.instant(message, params);
     }
 
-    // Verifica se é uma mensagem conhecida
-    if (messageKeyMap[message]) {
-      return this.translate.instant(messageKeyMap[message], params);
-    }
-
-    // Detecta padrões dinâmicos comuns
+    // Detecta padrões dinâmicos comuns (para retrocompatibilidade)
     if (message.includes('Carregando') && message.includes('comentários')) {
-      // Ex: "Carregando 150 comentários..." ou "Carregando comentários... (50/150)"
       const match = message.match(/(\d+)/g);
       if (match && match.length >= 2) {
         return this.translate.instant('progress.loading_comments_count', { current: match[0], total: match[1] });
@@ -299,7 +274,6 @@ export class AppComponent implements OnInit {
     }
 
     // Se não encontrou mapeamento, retorna a mensagem original
-    // (pode ser uma chave de tradução já ou texto em inglês)
     return message;
   }
 
@@ -334,20 +308,14 @@ export class AppComponent implements OnInit {
   }
 
   /**
-   * Callback quando modo de extração muda
+   * Abre a página de configurações (options page)
    */
-  onModeChange(mode: 'incremental' | 'bulk'): void {
-    this.selectedMode.set(mode);
-
-    // Salva no storage
-    this.chromeMessageService.setExtractionMode(mode).subscribe({
-      next: () => {
-        console.log('[AppComponent] Saved extraction mode:', mode);
-      },
-      error: (error) => {
-        console.error('[AppComponent] Failed to save extraction mode:', error);
-      }
-    });
+  openOptionsPage(): void {
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.openOptionsPage) {
+      chrome.runtime.openOptionsPage();
+    } else {
+      console.error('[AppComponent] chrome.runtime.openOptionsPage not available');
+    }
   }
 
   /**
@@ -578,5 +546,33 @@ export class AppComponent implements OnInit {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+  }
+
+  /**
+   * Traduz mensagem de sync status (suporta string ou objeto de tradução)
+   */
+  translateSyncMessage(message: string | TranslationMessage): string {
+    if (!message) return '';
+
+    // Se é uma string simples, retorna direto
+    if (typeof message === 'string') {
+      return message;
+    }
+
+    // Se é um objeto de tradução
+    if (message.key) {
+      // Se tem lista de razões, traduz cada uma e junta
+      if (message.hasReasons && message.reasonsList && message.reasonsList.length > 0) {
+        const translatedReasons = message.reasonsList.map(reason =>
+          this.translate.instant(reason.key, reason.params)
+        ).join(', ');
+        return this.translate.instant(message.key, { ...message.params, reasons: translatedReasons });
+      }
+
+      // Traduz normalmente
+      return this.translate.instant(message.key, message.params);
+    }
+
+    return '';
   }
 }

@@ -1,0 +1,48 @@
+<!-- Sidebar Navigation -->
+<aside class="sidebar">
+  <div class="sidebar-brand">SERYON</div>
+
+  <nav class="sidebar-nav">
+    <a
+      routerLink="/home"
+      routerLinkActive="nav-item-active"
+      class="nav-item"
+      [attr.aria-label]="'nav.home' | translate">
+      <mat-icon>home</mat-icon>
+      <span>{{ 'nav.home' | translate }}</span>
+    </a>
+
+    <a
+      routerLink="/timeline"
+      routerLinkActive="nav-item-active"
+      class="nav-item"
+      [attr.aria-label]="'nav.timeline' | translate">
+      <mat-icon>timeline</mat-icon>
+      <span>{{ 'nav.timeline' | translate }}</span>
+    </a>
+
+    <a
+      routerLink="/analytics"
+      routerLinkActive="nav-item-active"
+      class="nav-item"
+      [attr.aria-label]="'nav.analytics' | translate">
+      <mat-icon>bar_chart</mat-icon>
+      <span>{{ 'nav.analytics' | translate }}</span>
+    </a>
+
+    <a
+      routerLink="/settings"
+      routerLinkActive="nav-item-active"
+      class="nav-item"
+      [attr.aria-label]="'nav.settings' | translate">
+      <mat-icon>settings</mat-icon>
+      <span>{{ 'nav.settings' | translate }}</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    Seryon Comment Assistant<br />
+    v{{ version }} • Experimental
+  </div>
+</aside>
+

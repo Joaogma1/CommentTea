@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "Ver histórico de extrações",
+    "settings_button": "Configurações",
     "mode_label": "Modo de extração"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ Sincronizado - Dados atualizados",
     "hours_suffix": "h",
     "days_suffix": "d",
-    "less_than_hour": "< 1 h"
+    "less_than_hour": "< 1 h",
+    "new_comments_detected": "{{count}} novos comentários detectados",
+    "previous_incomplete": "Extração anterior incompleta",
+    "resync_recommended_message": "Re-sincronização recomendada: {{reasons}}",
+    "synced_hours_ago": "Sincronizado há {{hours}}h"
   },
   "welcome": {
     "title": "Extraia os Comentários",
@@ -89,6 +94,7 @@
     "resync_now": "Re-sincronizar agora",
     "view_saved": "Ver dados salvos",
     "view_history": "Ver histórico",
+    "open_settings": "Abrir Configurações",
     "export_json": "Exportar JSON",
     "back": "Voltar",
     "clear_history": "Limpar histórico",
@@ -104,19 +110,29 @@
   },
   "settings": {
     "title": "Configurações",
-    "subtitle": "Configure o comportamento da extensão de extração de comentários",
+    "subtitle": "Configure o comportamento da extensão de extração de comentários.",
+    "card_title": "Extração de Comentários",
+    "card_subtitle": "Controle como o Seryon lê os comentários de vídeos abertos.",
+    "card_note": "Estas configurações afetam como a extensão rola a página e coleta comentários quando você aciona uma extração.",
+    "language": "Idioma",
     "language_selector": "Idioma",
     "extraction_mode": "Modo de Extração",
     "extraction_mode_description": "Escolha como a extensão deve extrair os comentários do YouTube.",
     "mode_incremental": "Incremental",
     "mode_incremental_description": "Extrai os comentários enquanto carrega a página. Mais rápido para poucos comentários.",
+    "mode_incremental_full": "Incremental – extrai enquanto a página carrega",
+    "mode_batch": "Lote",
     "mode_bulk": "Em Lote (Recomendado)",
     "mode_bulk_description": "Carrega todos os comentários primeiro, depois extrai. Mais preciso e confiável para vídeos com muitos comentários.",
+    "mode_batch_full": "Lote – extração profunda para threads longas",
     "advanced": "Configurações Avançadas",
     "advanced_description": "Ajustes finos para otimizar a extração.",
-    "scroll_delay": "Delay base de scroll (ms):",
-    "scroll_delay_hint": "Tempo de espera entre cada scroll. O sistema aumenta automaticamente se necessário.",
+    "scroll_delay": "Delay base de scroll (ms)",
+    "scroll_delay_hint": "Tempo de espera entre cada scroll. O sistema aumenta automaticamente este delay se o YouTube carregar comentários lentamente.",
     "current_value": "{{value}}ms",
+    "status_saved": "Todas as alterações estão salvas neste perfil do navegador.",
+    "status_unsaved": "Você tem alterações não salvas.",
+    "save_button": "Salvar alterações",
     "save": "Salvar Configurações",
     "saving": "Salvando...",
     "save_success": "✓ Configurações salvas com sucesso!",
@@ -125,6 +141,22 @@
     "restore_message": "Configurações resetadas. Clique em \"Salvar\" para confirmar.",
     "version": "Seryon Extension v1.0.0",
     "github": "GitHub"
+  },
+  "nav": {
+    "home": "Início",
+    "timeline": "Linha do Tempo",
+    "analytics": "Análises",
+    "settings": "Configurações"
+  },
+  "tabs": {
+    "general": "Geral",
+    "extraction": "Extração",
+    "appearance": "Aparência",
+    "about": "Sobre"
+  },
+  "placeholder": {
+    "title": "Em Construção",
+    "coming_soon": "Este recurso está chegando em breve."
   },
   "languages": {
     "en": "English",

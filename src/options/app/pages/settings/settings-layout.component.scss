@@ -1,0 +1,84 @@
+/**
+ * Settings Layout Styles - Seryon Options Page
+ * Estilos do layout da página de configurações
+ */
+
+@use '../../../styles/variables';
+@use '../../../styles/mixins';
+
+.main-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.main-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.main-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #18181f;
+  margin-bottom: 4px;
+  overflow-x: auto;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+}
+
+.tab {
+  padding-bottom: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+  cursor: pointer;
+  position: relative;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease;
+
+  &:hover {
+    color: var(--text-secondary);
+  }
+}
+
+.tab-active {
+  color: #ffffff;
+  font-weight: 500;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 999px 999px 0 0;
+    background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
+  }
+}
+
+.tab-content {
+  margin-top: 20px;
+}
+
+// Responsive
+@include mixins.mobile {
+  .tabs {
+    gap: 16px;
+  }
+
+  .tab {
+    font-size: 13px;
+  }
+}
+

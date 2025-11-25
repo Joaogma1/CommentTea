@@ -1,0 +1,101 @@
+/**
+ * SCSS Mixins - Seryon Options Page
+ * Mixins reutilizáveis para componentes
+ */
+
+// Glass card effect
+@mixin glass-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+// Glass pill / chip effect
+@mixin glass-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+// Primary button with red gradient
+@mixin button-primary {
+  border: none;
+  padding: 7px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  color: #ffffff;
+  background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
+  box-shadow: var(--shadow-button);
+  transition: box-shadow 140ms ease, transform 140ms ease, background 140ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &:hover {
+    box-shadow: var(--shadow-button-hover);
+    transform: translateY(-1px);
+    background: radial-gradient(circle at 0 0, #ff9b9b 0%, #ff2626 40%, #d00000 100%);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Icon button
+@mixin icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    background: rgba(15, 23, 42, 1);
+    border-color: var(--border-highlight);
+  }
+}
+
+// Field control styling
+@mixin field-control {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  font-size: 13px;
+  color: var(--text-main);
+  background: #020617;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+
+  &:hover {
+    border-color: #4b5563;
+    background: #020818;
+  }
+
+  &:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.6);
+  }
+}
+
+// Responsive breakpoint
+@mixin mobile {
+  @media (max-width: 800px) {
+    @content;
+  }
+}
+

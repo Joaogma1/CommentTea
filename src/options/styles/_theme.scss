@@ -1,0 +1,28 @@
+/**
+ * Material Theme Configuration - Seryon Options Page
+ * Tema dark personalizado com cores do Seryon
+ */
+
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+// Define tema dark usando a nova API do Angular Material v18+
+$seryon-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: mat.$red-palette,
+  ),
+  typography: (
+    brand-family: 'Inter, system-ui, sans-serif',
+    plain-family: 'Inter, system-ui, sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// Mixin para aplicar o tema
+@mixin apply-theme($theme) {
+  @include mat.all-component-themes($theme);
+}

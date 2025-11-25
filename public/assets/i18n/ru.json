@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "Просмотр истории извлечений",
+    "settings_button": "Настройки",
     "mode_label": "Режим извлечения"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ Синхронизировано - Данные обновлены",
     "hours_suffix": "ч",
     "days_suffix": "д",
-    "less_than_hour": "< 1 ч"
+    "less_than_hour": "< 1 ч",
+    "new_comments_detected": "Обнаружено {{count}} новых комментариев",
+    "previous_incomplete": "Предыдущее извлечение неполное",
+    "resync_recommended_message": "Рекомендуется повторная синхронизация: {{reasons}}",
+    "synced_hours_ago": "Синхронизировано {{hours}} ч назад"
   },
   "welcome": {
     "title": "Извлечь комментарии",
@@ -89,6 +94,7 @@
     "resync_now": "Синхронизировать сейчас",
     "view_saved": "Просмотреть сохраненные данные",
     "view_history": "Просмотреть историю",
+    "open_settings": "Открыть Настройки",
     "export_json": "Экспортировать JSON",
     "back": "Назад",
     "clear_history": "Очистить историю",
@@ -124,7 +130,33 @@
     "restore_defaults": "Восстановить по умолчанию",
     "restore_message": "Настройки сброшены. Нажмите \"Сохранить\" для подтверждения.",
     "version": "Расширение Seryon v1.0.0",
-    "github": "GitHub"
+    "github": "GitHub",
+    "card_title": "Извлечение комментариев",
+    "card_subtitle": "Управляйте тем, как Seryon читает комментарии из открытых видео.",
+    "card_note": "Эти настройки влияют на то, как расширение прокручивает и собирает комментарии при запуске извлечения.",
+    "language": "Язык",
+    "mode_incremental_full": "Инкрементальный – извлекает во время загрузки страницы",
+    "mode_batch": "Пакет",
+    "mode_batch_full": "Пакет – глубокое извлечение для длинных веток",
+    "status_saved": "Все изменения сохранены в этом профиле браузера.",
+    "status_unsaved": "У вас есть несохраненные изменения.",
+    "save_button": "Сохранить изменения"
+  },
+  "nav": {
+    "home": "Главная",
+    "timeline": "Временная шкала",
+    "analytics": "Аналитика",
+    "settings": "Настройки"
+  },
+  "tabs": {
+    "general": "Общие",
+    "extraction": "Извлечение",
+    "appearance": "Внешний вид",
+    "about": "О программе"
+  },
+  "placeholder": {
+    "title": "В разработке",
+    "coming_soon": "Эта функция скоро появится."
   },
   "languages": {
     "en": "English",

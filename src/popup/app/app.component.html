@@ -14,15 +14,11 @@
         <mat-icon>history</mat-icon>
       </button>
 
-      <!-- Mode selector (top-right pill) -->
-      <div class="header-mode" [title]="'header.mode_label' | translate">
-        <select class="header-mode-select" [value]="selectedMode()" (change)="onModeChange($any($event.target).value)"
-          [attr.aria-label]="'header.mode_label' | translate">
-          <option value="incremental">{{ 'mode.incremental' | translate }}</option>
-          <option value="bulk">{{ 'mode.bulk' | translate }}</option>
-        </select>
-        <span class="header-mode-arrow">▾</span>
-      </div>
+      <!-- Settings button -->
+      <button class="header-icon-button" type="button" (click)="openOptionsPage()"
+        [title]="'header.settings_button' | translate" [attr.aria-label]="'buttons.open_settings' | translate">
+        <mat-icon>settings</mat-icon>
+      </button>
     </div>
   </header>
 
@@ -74,15 +70,11 @@
 
         @if (syncStatus()!.needsResync) {
         <div class="card-note">
-          {{ syncStatus()!.message }}
+          {{ translateSyncMessage(syncStatus()!.message) }}
         </div>
         } @else {
         <div class="card-note card-note-success">
-          @if (syncStatus()!.hoursSinceExtraction !== undefined) {
-          {{ 'sync_card.message_synced' | translate: {hours: syncStatus()!.hoursSinceExtraction} }}
-          } @else {
-          {{ 'sync_card.message_synced_no_hours' | translate }}
-          }
+          {{ translateSyncMessage(syncStatus()!.message) }}
         </div>
         }
 

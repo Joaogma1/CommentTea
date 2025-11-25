@@ -5,7 +5,7 @@
 
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
     DEFAULT_LANGUAGE,
@@ -123,19 +123,15 @@ export class LanguageService {
    * @returns Promise que resolve quando o idioma está ativo
    */
   async loadLanguage(lang: SupportedLanguage): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.translateService.use(lang).subscribe({
-        next: () => {
-          this.currentLanguageSubject.next(lang);
-          console.log('[LanguageService] Language loaded:', lang);
-          resolve();
-        },
-        error: (error) => {
-          console.error('[LanguageService] Error loading language:', error);
-          reject(error);
-        }
-      });
-    });
+    try {
+      // Usa firstValueFrom para automaticamente completar a subscription após o primeiro valor
+      await firstValueFrom(this.translateService.use(lang));
+      this.currentLanguageSubject.next(lang);
+      console.log('[LanguageService] Language loaded:', lang);
+    } catch (error) {
+      console.error('[LanguageService] Error loading language:', error);
+      throw error;
+    }
   }
 
   /**

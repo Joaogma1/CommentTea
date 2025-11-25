@@ -467,34 +467,34 @@ export class CommentExtractionService {
         const difference = currentCommentCount - extractedTopLevelCount;
         const percentageIncrease = (difference / extractedTopLevelCount) * 100;
 
-        // Se aumentou mais de 10% ou mais de 10 comentários
-        if (difference > 10 && percentageIncrease > 10) {
-          needsResync = true;
-          resyncReasons.push(`${difference} novos comentários detectados`);
-        }
-      }
-
-      // Razão 3: Extração anterior falhou ou foi parcial
-      if (latestExtraction.status !== 'success') {
+      // Se aumentou mais de 10% ou mais de 10 comentários
+      if (difference > 10 && percentageIncrease > 10) {
         needsResync = true;
-        resyncReasons.push('Extração anterior incompleta');
+        resyncReasons.push({ key: 'sync_card.new_comments_detected', params: { count: difference } });
       }
+    }
 
-      return {
-        isSynced: true,
-        needsResync,
-        latestExtraction,
-        extractedAt: latestExtraction.extractedAt,
-        extractedCount: latestExtraction.statistics.topLevelComments,
-        totalComments: latestExtraction.statistics.totalComments,
-        currentCommentCount,
-        hoursSinceExtraction: Math.floor(hoursSinceExtraction),
-        resyncReasons,
-        message: needsResync
-          ? `Re-sincronização recomendada: ${resyncReasons.join(', ')}`
-          : `Sincronizado há ${Math.floor(hoursSinceExtraction)}h`,
-        currentMetadata
-      };
+    // Razão 3: Extração anterior falhou ou foi parcial
+    if (latestExtraction.status !== 'success') {
+      needsResync = true;
+      resyncReasons.push({ key: 'sync_card.previous_incomplete', params: {} });
+    }
+
+    return {
+      isSynced: true,
+      needsResync,
+      latestExtraction,
+      extractedAt: latestExtraction.extractedAt,
+      extractedCount: latestExtraction.statistics.topLevelComments,
+      totalComments: latestExtraction.statistics.totalComments,
+      currentCommentCount,
+      hoursSinceExtraction: Math.floor(hoursSinceExtraction),
+      resyncReasons,
+      message: needsResync
+        ? { key: 'sync_card.resync_recommended_message', params: { reasons: '' }, hasReasons: true, reasonsList: resyncReasons }
+        : { key: 'sync_card.synced_hours_ago', params: { hours: Math.floor(hoursSinceExtraction) } },
+      currentMetadata
+    };
 
     } catch (error) {
       console.error('[ExtractionService] Failed to check sync status:', error);

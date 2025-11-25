@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "查看提取历史",
+    "settings_button": "设置",
     "mode_label": "提取模式"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ 已同步 - 数据已更新",
     "hours_suffix": "小时",
     "days_suffix": "天",
-    "less_than_hour": "< 1小时"
+    "less_than_hour": "< 1小时",
+    "new_comments_detected": "检测到{{count}}条新评论",
+    "previous_incomplete": "上次提取不完整",
+    "resync_recommended_message": "建议重新同步：{{reasons}}",
+    "synced_hours_ago": "{{hours}}小时前已同步"
   },
   "welcome": {
     "title": "提取评论",
@@ -89,6 +94,7 @@
     "resync_now": "立即重新同步",
     "view_saved": "查看已保存数据",
     "view_history": "查看历史",
+    "open_settings": "打开设置",
     "export_json": "导出JSON",
     "back": "返回",
     "clear_history": "清除历史",
@@ -122,9 +128,35 @@
     "save_success": "✓ 设置保存成功！",
     "save_error": "✗ 保存设置时出错",
     "restore_defaults": "恢复默认值",
-    "restore_message": "设置已重置。点击"保存"以确认。",
+    "restore_message": "设置已重置。点击\"保存\"以确认。",
     "version": "Seryon扩展 v1.0.0",
-    "github": "GitHub"
+    "github": "GitHub",
+    "card_title": "评论提取",
+    "card_subtitle": "控制 Seryon 如何从打开的视频中读取评论。",
+    "card_note": "这些设置会影响扩展程序在触发提取时如何滚动和收集评论。",
+    "language": "语言",
+    "mode_incremental_full": "增量 - 在页面加载时提取",
+    "mode_batch": "批量",
+    "mode_batch_full": "批量 - 更深入地提取长线程",
+    "status_saved": "所有更改都已保存到此浏览器配置文件。",
+    "status_unsaved": "您有未保存的更改。",
+    "save_button": "保存更改"
+  },
+  "nav": {
+    "home": "主页",
+    "timeline": "时间线",
+    "analytics": "分析",
+    "settings": "设置"
+  },
+  "tabs": {
+    "general": "常规",
+    "extraction": "提取",
+    "appearance": "外观",
+    "about": "关于"
+  },
+  "placeholder": {
+    "title": "建设中",
+    "coming_soon": "此功能即将推出。"
   },
   "languages": {
     "en": "English",

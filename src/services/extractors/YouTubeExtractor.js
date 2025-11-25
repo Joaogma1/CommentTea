@@ -93,15 +93,15 @@ export class YouTubeExtractor extends BaseExtractor {
    */
   async extract() {
     console.log('[YouTubeExtractor] Starting extraction...');
-    this.notifyProgress('Iniciando extração...', 0.05);
+    this.notifyProgress('progress.starting', 0.05);
 
     try {
       // 1. Aguarda seção de comentários carregar
       await this.waitForCommentsSection();
-      this.notifyProgress('Seção de comentários carregada', 0.1);
+      this.notifyProgress('progress.comments_section_loaded', 0.1);
 
       // 2. Ordena comentários por "Mais recentes primeiro" para consistência
-      this.notifyProgress('Ordenando por mais recentes...', 0.12);
+      this.notifyProgress('progress.sorting', 0.12);
       const sortSuccess = await this.sortByNewest();
       if (sortSuccess) {
         console.log('[YouTubeExtractor] Successfully sorted by newest');
@@ -111,19 +111,19 @@ export class YouTubeExtractor extends BaseExtractor {
 
       // 3. Auto-scroll para carregar todos os comentários
       await this.loadAllComments();
-      this.notifyProgress('Todos os comentários carregados', 0.4);
+      this.notifyProgress('progress.all_loaded', 0.4);
 
       // 4. Expande todos os threads de respostas
       await this.expandAllReplies();
-      this.notifyProgress('Respostas expandidas', 0.6);
+      this.notifyProgress('progress.replies_expanded', 0.6);
 
       // 5. Extrai todos os dados dos comentários
       const comments = await this.extractCommentData();
-      this.notifyProgress('Comentários extraídos', 0.8);
+      this.notifyProgress('progress.comments_extracted', 0.8);
 
       // 6. Extrai metadados do vídeo
       const metadata = await this.extractVideoMetadata();
-      this.notifyProgress('Metadados extraídos', 0.9);
+      this.notifyProgress('progress.metadata_extracted', 0.9);
 
       // 7. Cria resultado
       const result = new ExtractionResult({
@@ -134,7 +134,7 @@ export class YouTubeExtractor extends BaseExtractor {
         status: 'success'
       });
 
-      this.notifyProgress('Extração concluída!', 1.0);
+      this.notifyProgress('progress.completed', 1.0);
       console.log(`[YouTubeExtractor] Extraction complete: ${comments.length} comments`);
 
       return result;
@@ -160,15 +160,15 @@ export class YouTubeExtractor extends BaseExtractor {
    */
   async extractBulk() {
     console.log('[YouTubeExtractor] Starting BULK extraction...');
-    this.notifyProgress('Iniciando extração em lote...', 0.02);
+    this.notifyProgress('progress.bulk_starting', 0.02);
 
     try {
       // 1. Aguarda seção de comentários carregar
       await this.waitForCommentsSection();
-      this.notifyProgress('Seção de comentários carregada', 0.05);
+      this.notifyProgress('progress.comments_section_loaded', 0.05);
 
       // 2. Ordena comentários por "Mais recentes primeiro"
-      this.notifyProgress('Ordenando por mais recentes...', 0.08);
+      this.notifyProgress('progress.sorting', 0.08);
       const sortSuccess = await this.sortByNewest();
       if (sortSuccess) {
         console.log('[YouTubeExtractor] Successfully sorted by newest');
@@ -239,7 +239,7 @@ export class YouTubeExtractor extends BaseExtractor {
       } else {
         // Fallback: não conseguimos determinar a contagem, usa scroll padrão
         console.warn('[YouTubeExtractor] Could not determine comment count, using standard scroll');
-        this.notifyProgress('Carregando comentários (contagem desconhecida)...', 0.12);
+        this.notifyProgress('progress.loading_comments', 0.12);
 
         const scrollController = new ScrollController();
 
@@ -301,12 +301,12 @@ export class YouTubeExtractor extends BaseExtractor {
       }
 
       // 5. Expande todos os threads de respostas
-      this.notifyProgress('Expandindo respostas...', 0.55);
+      this.notifyProgress('progress.expanding_replies', 0.55);
       await this.expandAllReplies();
-      this.notifyProgress('Respostas expandidas', 0.70);
+      this.notifyProgress('progress.replies_expanded', 0.70);
 
       // 6. Extrai todos os dados dos comentários (em lote)
-      this.notifyProgress('Extraindo dados dos comentários...', 0.72);
+      this.notifyProgress('progress.extracting_data', 0.72);
       const comments = await this.extractCommentData();
 
       // Contagem detalhada: YouTube mostra o total (top-level + replies)
@@ -318,11 +318,11 @@ export class YouTubeExtractor extends BaseExtractor {
       const extractedCommentIds = comments.map(c => c.id);
 
       console.log(`[YouTubeExtractor] Extracted ${extractedCount} total comments (${topLevelCount} top-level + ${replyCount} replies)`);
-      this.notifyProgress('Comentários extraídos', 0.85);
+      this.notifyProgress('progress.comments_extracted', 0.85);
 
       // 7. Extrai metadados do vídeo
       const metadata = await this.extractVideoMetadata();
-      this.notifyProgress('Metadados extraídos', 0.92);
+      this.notifyProgress('progress.metadata_extracted', 0.92);
 
       // 8. Verifica se a contagem bate (compara com total de comentários)
       const countMismatch = expectedCount > 0 && extractedCount !== expectedCount;
@@ -352,7 +352,7 @@ export class YouTubeExtractor extends BaseExtractor {
         extractedCommentIds: extractedCommentIds
       });
 
-      this.notifyProgress('Extração em lote concluída!', 1.0);
+      this.notifyProgress('progress.bulk_completed', 1.0);
       console.log(`[YouTubeExtractor] Bulk extraction complete: ${extractedCount}/${expectedCount} comments (${topLevelCount} top-level + ${replyCount} replies)`);
 
       return result;

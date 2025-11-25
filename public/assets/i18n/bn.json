@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "নিষ্কাশন ইতিহাস দেখুন",
+    "settings_button": "সেটিংস",
     "mode_label": "নিষ্কাশন মোড"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ সিঙ্ক করা হয়েছে - ডেটা আপডেট করা হয়েছে",
     "hours_suffix": "ঘণ্টা",
     "days_suffix": "দিন",
-    "less_than_hour": "< ১ ঘণ্টা"
+    "less_than_hour": "< ১ ঘণ্টা",
+    "new_comments_detected": "{{count}} নতুন মন্তব্য সনাক্ত করা হয়েছে",
+    "previous_incomplete": "পূর্ববর্তী নিষ্কাশন অসম্পূর্ণ",
+    "resync_recommended_message": "পুনঃসিঙ্ক সুপারিশ করা হয়: {{reasons}}",
+    "synced_hours_ago": "{{hours}}ঘণ্টা আগে সিঙ্ক করা হয়েছে"
   },
   "welcome": {
     "title": "মন্তব্য নিষ্কাশন করুন",
@@ -89,6 +94,7 @@
     "resync_now": "এখনই পুনঃসিঙ্ক করুন",
     "view_saved": "সংরক্ষিত ডেটা দেখুন",
     "view_history": "ইতিহাস দেখুন",
+    "open_settings": "সেটিংস খুলুন",
     "export_json": "JSON এক্সপোর্ট করুন",
     "back": "ফিরে যান",
     "clear_history": "ইতিহাস সাফ করুন",
@@ -124,7 +130,33 @@
     "restore_defaults": "ডিফল্ট পুনরুদ্ধার করুন",
     "restore_message": "সেটিংস রিসেট করা হয়েছে। নিশ্চিত করতে \"সংরক্ষণ করুন\" ক্লিক করুন।",
     "version": "Seryon এক্সটেনশন v1.0.0",
-    "github": "GitHub"
+    "github": "GitHub",
+    "card_title": "মন্তব্য নিষ্কাশন",
+    "card_subtitle": "Seryon কীভাবে খোলা ভিডিও থেকে মন্তব্য পড়ে তা নিয়ন্ত্রণ করুন।",
+    "card_note": "এই সেটিংস প্রভাবিত করে কীভাবে এক্সটেনশন স্ক্রোল করে এবং মন্তব্য সংগ্রহ করে যখন আপনি একটি নিষ্কাশন ট্রিগার করেন।",
+    "language": "ভাষা",
+    "mode_incremental_full": "ক্রমবর্ধমান – পৃষ্ঠা লোড হওয়ার সময় নিষ্কাশন করে",
+    "mode_batch": "ব্যাচ",
+    "mode_batch_full": "ব্যাচ – দীর্ঘ থ্রেডের জন্য গভীর নিষ্কাশন",
+    "status_saved": "সমস্ত পরিবর্তন এই ব্রাউজার প্রোফাইলে সংরক্ষণ করা হয়েছে।",
+    "status_unsaved": "আপনার অসংরক্ষিত পরিবর্তন আছে।",
+    "save_button": "পরিবর্তনগুলি সংরক্ষণ করুন"
+  },
+  "nav": {
+    "home": "হোম",
+    "timeline": "টাইমলাইন",
+    "analytics": "বিশ্লেষণ",
+    "settings": "সেটিংস"
+  },
+  "tabs": {
+    "general": "সাধারণ",
+    "extraction": "নিষ্কাশন",
+    "appearance": "চেহারা",
+    "about": "সম্পর্কে"
+  },
+  "placeholder": {
+    "title": "নির্মাণাধীন",
+    "coming_soon": "এই বৈশিষ্ট্য শীঘ্রই আসছে।"
   },
   "languages": {
     "en": "English",

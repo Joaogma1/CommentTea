@@ -45,10 +45,17 @@ export interface ExtractionResult {
   storageKey: string;
 }
 
+export interface TranslationMessage {
+  key: string;
+  params?: Record<string, any>;
+  hasReasons?: boolean;
+  reasonsList?: Array<{ key: string; params: Record<string, any> }>;
+}
+
 export interface SyncStatus {
   isSynced: boolean;
   needsResync: boolean;
-  message: string;
+  message: string | TranslationMessage;
   hoursSinceExtraction?: number;
   extractedCount?: number;
   totalComments?: number;

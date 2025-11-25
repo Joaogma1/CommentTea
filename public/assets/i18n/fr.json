@@ -2,6 +2,7 @@
   "header": {
     "logo_alt": "Seryon",
     "history_button": "Voir l'historique des extractions",
+    "settings_button": "Paramètres",
     "mode_label": "Mode d'extraction"
   },
   "mode": {
@@ -28,7 +29,11 @@
     "message_synced_no_hours": "✓ Synchronisé - Données à jour",
     "hours_suffix": "h",
     "days_suffix": "j",
-    "less_than_hour": "< 1 h"
+    "less_than_hour": "< 1 h",
+    "new_comments_detected": "{{count}} nouveaux commentaires détectés",
+    "previous_incomplete": "Extraction précédente incomplète",
+    "resync_recommended_message": "Resynchronisation recommandée : {{reasons}}",
+    "synced_hours_ago": "Synchronisé il y a {{hours}}h"
   },
   "welcome": {
     "title": "Extraire les Commentaires",
@@ -89,6 +94,7 @@
     "resync_now": "Resynchroniser maintenant",
     "view_saved": "Voir les données sauvegardées",
     "view_history": "Voir l'historique",
+    "open_settings": "Ouvrir les Paramètres",
     "export_json": "Exporter JSON",
     "back": "Retour",
     "clear_history": "Effacer l'historique",
@@ -124,7 +130,33 @@
     "restore_defaults": "Restaurer les Valeurs par Défaut",
     "restore_message": "Paramètres réinitialisés. Cliquez sur \"Enregistrer\" pour confirmer.",
     "version": "Seryon Extension v1.0.0",
-    "github": "GitHub"
+    "github": "GitHub",
+    "card_title": "Extraction de Commentaires",
+    "card_subtitle": "Contrôlez comment Seryon lit les commentaires des vidéos ouvertes.",
+    "card_note": "Ces paramètres affectent la façon dont l'extension fait défiler et collecte les commentaires lors d'une extraction.",
+    "language": "Langue",
+    "mode_incremental_full": "Incrémentiel – extrait pendant le chargement de la page",
+    "mode_batch": "Lot",
+    "mode_batch_full": "Lot – extraction approfondie pour les longs fils",
+    "status_saved": "Tous les changements sont enregistrés dans ce profil de navigateur.",
+    "status_unsaved": "Vous avez des changements non enregistrés.",
+    "save_button": "Enregistrer les modifications"
+  },
+  "nav": {
+    "home": "Accueil",
+    "timeline": "Chronologie",
+    "analytics": "Analytique",
+    "settings": "Paramètres"
+  },
+  "tabs": {
+    "general": "Général",
+    "extraction": "Extraction",
+    "appearance": "Apparence",
+    "about": "À propos"
+  },
+  "placeholder": {
+    "title": "En Construction",
+    "coming_soon": "Cette fonctionnalité arrive bientôt."
   },
   "languages": {
     "en": "English",

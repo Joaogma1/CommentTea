@@ -1,92 +1,98 @@
 /**
- * Global styles for Options Page
+ * Global styles for Options Page - Seryon
  */
 
-@import '@angular/material/prebuilt-themes/indigo-pink.css';
+@use './styles/variables';
+@use './styles/mixins';
+@use './styles/theme';
 
+// Incluir Material Design theme
+@include theme.apply-theme(theme.$seryon-theme);
+
+// Google Fonts
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+/* Reset & Base */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: var(--font-family);
 }
 
 html, body {
   height: 100%;
+  width: 100%;
 }
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-family);
+}
+
+/* Scrollbar Dark Theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-shell);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-soft);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-highlight);
+}
+
+/* Material Component Overrides para Dark Theme */
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-flat-button,
+.mat-mdc-stroked-button {
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+}
+
+.mat-mdc-card {
+  @include mixins.glass-card;
+}
+
+/* Utility classes */
+.hidden {
+  display: none !important;
 }
 
 /* RTL Support - Right-to-Left Layout Overrides */
 [dir="rtl"], .rtl-layout {
   direction: rtl;
 
-  // Options container
-  .options-container {
-    text-align: right;
-  }
-
-  // Header
-  .options-header {
-    text-align: center; // Keep header centered
-
-    .logo {
-      // Logo remains centered
-    }
-  }
-
-  // Settings sections
-  .settings-section {
-    text-align: right;
-
-    .section-description {
-      text-align: right;
-    }
-
-    // Mode cards
-    .mode-card, .language-card, .advanced-card {
-      .mode-option, .setting-item {
-        flex-direction: row-reverse;
-        text-align: right;
-
-        .mode-content {
-          text-align: right;
-          margin-right: 0;
-          margin-left: var(--spacing-md, 12px);
-        }
-      }
-
-      .setting-label {
-        text-align: right;
-      }
-
-      .input-row {
-        flex-direction: row-reverse;
-      }
-    }
-
-    // Language selector
-    .language-select {
-      text-align: right;
-      padding-right: var(--spacing-md, 12px);
-      padding-left: var(--spacing-sm, 8px);
-    }
-  }
-
-  // Actions row
-  .actions-row {
+  .sidebar-nav, .nav-item {
     flex-direction: row-reverse;
   }
 
-  // Save message
-  .save-message {
-    text-align: center; // Keep centered
+  .card-header-left {
+    flex-direction: row-reverse;
   }
 
-  // Footer
-  .options-footer {
-    text-align: center; // Keep centered
+  .field-label-row {
+    flex-direction: row-reverse;
+  }
+
+  .card-footer {
+    flex-direction: row-reverse;
+  }
+
+  .tabs {
+    flex-direction: row-reverse;
   }
 }

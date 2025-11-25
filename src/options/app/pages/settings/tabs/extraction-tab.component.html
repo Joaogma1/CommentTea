@@ -1,0 +1,98 @@
+<!-- Extraction Settings Tab -->
+<section class="card">
+  <!-- Card Header -->
+  <div class="card-header">
+    <div class="card-header-left">
+      <div class="card-header-icon">
+        <mat-icon>tune</mat-icon>
+      </div>
+      <div class="card-header-title">
+        <div class="card-header-title-main">{{ 'settings.card_title' | translate }}</div>
+        <div class="card-header-title-sub">{{ 'settings.card_subtitle' | translate }}</div>
+      </div>
+    </div>
+    <div class="card-chip">Seryon • Web</div>
+  </div>
+
+  <!-- Card Note -->
+  <p class="card-note">{{ 'settings.card_note' | translate }}</p>
+
+  <!-- Form Fields -->
+  <form [formGroup]="formGroup">
+    <!-- Language -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <mat-icon>translate</mat-icon>
+        <div class="field-label">{{ 'settings.language' | translate }}</div>
+      </div>
+      <div class="field-control">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-select formControlName="language">
+            @for (lang of languages; track lang) {
+              <mat-option [value]="lang">{{ getLanguageName(lang) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Extraction Mode -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <mat-icon>auto_awesome_motion</mat-icon>
+        <div class="field-label">{{ 'settings.extraction_mode' | translate }}</div>
+      </div>
+      <div class="field-control">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-select formControlName="extractionMode">
+            <mat-option value="incremental">
+              {{ 'settings.mode_incremental_full' | translate }}
+            </mat-option>
+            <mat-option value="batch">
+              {{ 'settings.mode_batch_full' | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Base Scroll Delay -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <mat-icon>access_time</mat-icon>
+        <div class="field-label">{{ 'settings.scroll_delay' | translate }}</div>
+      </div>
+      <div class="field-control">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-select formControlName="scrollDelay">
+            @for (delay of scrollDelayOptions; track delay) {
+              <mat-option [value]="delay">{{ delay }}ms</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="field-helper">{{ 'settings.scroll_delay_hint' | translate }}</div>
+    </div>
+  </form>
+
+  <!-- Divider -->
+  <hr class="divider" />
+
+  <!-- Card Footer -->
+  <div class="card-footer">
+    <div class="footer-note">{{ statusMessage() | translate }}</div>
+
+    @if (hasUnsavedChanges()) {
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="onSave()"
+        [disabled]="isSaving()"
+        [attr.aria-label]="'settings.save_button' | translate">
+        <mat-icon>save</mat-icon>
+        <span>{{ 'settings.save_button' | translate }}</span>
+      </button>
+    }
+  </div>
+</section>
+
