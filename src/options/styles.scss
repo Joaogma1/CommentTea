@@ -1,13 +1,19 @@
 /**
  * Global styles for Options Page - Seryon
+ * Lemonade theme with liquid glass effects
  */
 
 @use './styles/variables';
 @use './styles/mixins';
 @use './styles/theme';
 
-// Incluir Material Design theme
+// Include Material Design theme - default to dark
 @include theme.apply-theme(theme.$seryon-theme);
+
+// Apply light theme when data-theme is set to lemonade-light
+[data-theme="lemonade-light"] {
+  @include theme.apply-theme(theme.$seryon-theme-light);
+}
 
 // Google Fonts
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -29,32 +35,32 @@ html, body {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg-page);
-  color: var(--text-main);
+  background: var(--app-gradient-page);
+  color: var(--app-text);
   font-family: var(--font-family);
 }
 
-/* Scrollbar Dark Theme */
+/* Scrollbar Theme-Aware */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-shell);
+  background: var(--color-base-100);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-soft);
+  background: var(--app-border);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-highlight);
+  background: var(--app-border-highlight);
 }
 
-/* Material Component Overrides para Dark Theme */
+/* Material Component Overrides for Theme */
 .mat-mdc-button,
 .mat-mdc-raised-button,
 .mat-mdc-flat-button,
@@ -65,6 +71,141 @@ body {
 
 .mat-mdc-card {
   @include mixins.glass-card;
+}
+
+/* Form Field & Input Theming */
+.mat-mdc-form-field {
+  // Text field wrapper background
+  .mat-mdc-text-field-wrapper {
+    background: var(--color-base-100) !important;
+    border-radius: var(--app-radius-sm) !important;
+  }
+
+  // Outlined variant borders
+  .mdc-text-field--outlined {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--app-border) !important;
+    }
+  }
+
+  &:hover .mdc-text-field--outlined {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--app-border-highlight) !important;
+    }
+  }
+
+  &.mat-focused .mdc-text-field--outlined {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--color-primary) !important;
+    }
+  }
+
+  // Input text
+  .mat-mdc-input-element {
+    color: var(--app-text) !important;
+    caret-color: var(--color-primary) !important;
+
+    &::placeholder {
+      color: var(--app-text-muted) !important;
+    }
+
+    &:disabled {
+      color: var(--app-text-muted) !important;
+    }
+  }
+
+  // Labels
+  .mdc-floating-label {
+    color: var(--app-text-muted) !important;
+  }
+
+  &.mat-focused .mdc-floating-label {
+    color: var(--color-primary) !important;
+  }
+}
+
+/* Select Component Theming */
+.mat-mdc-select {
+  .mat-mdc-select-value {
+    color: var(--app-text) !important;
+  }
+
+  .mat-mdc-select-arrow {
+    color: var(--app-text-muted) !important;
+  }
+}
+
+// Select Panel (dropdown)
+.mat-mdc-select-panel {
+  background: var(--color-base-200) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: var(--app-radius-sm) !important;
+
+  .mat-mdc-option {
+    color: var(--app-text) !important;
+
+    &:hover:not(.mdc-list-item--disabled) {
+      background: var(--color-base-300) !important;
+    }
+
+    &.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+      background: color-mix(in oklch, var(--color-primary) 20%, var(--color-base-200)) !important;
+      color: var(--color-primary) !important;
+    }
+
+    .mdc-list-item__primary-text {
+      color: inherit !important;
+    }
+  }
+}
+
+// Force dropdown panel to open below the trigger
+.dropdown-panel-below {
+  margin-top: 4px !important;
+  max-height: 256px !important;
+}
+
+/* Slider Component Theming */
+.mat-mdc-slider {
+  --mdc-slider-handle-color: var(--color-primary);
+  --mdc-slider-active-track-color: var(--color-primary);
+  --mdc-slider-inactive-track-color: var(--color-base-300);
+  --mdc-slider-with-tick-marks-active-container-color: var(--color-primary);
+  --mdc-slider-with-tick-marks-inactive-container-color: var(--color-base-300);
+}
+
+/* Checkbox & Radio Theming */
+.mat-mdc-checkbox,
+.mat-mdc-radio-button {
+  --mdc-checkbox-selected-checkmark-color: var(--color-primary-content);
+  --mdc-checkbox-selected-focus-icon-color: var(--color-primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--color-primary);
+  --mdc-checkbox-selected-icon-color: var(--color-primary);
+  --mdc-checkbox-unselected-icon-color: var(--app-text-muted);
+  --mdc-radio-selected-icon-color: var(--color-primary);
+  --mdc-radio-unselected-icon-color: var(--app-text-muted);
+}
+
+/* CDK Overlay Positioning Fix */
+/* Ensures dropdowns appear correctly in scrollable containers */
+.cdk-overlay-container {
+  position: fixed !important;
+  z-index: 1000 !important;
+  pointer-events: none;
+
+  .cdk-overlay-connected-position-bounding-box {
+    pointer-events: auto;
+  }
+
+  .cdk-overlay-pane {
+    pointer-events: auto;
+  }
 }
 
 /* Utility classes */

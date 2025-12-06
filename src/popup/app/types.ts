@@ -102,3 +102,11 @@ export interface ProgressUpdate {
   progress: number;
   params?: Record<string, any>;
 }
+
+export interface ExtractionState {
+  isExtracting: boolean;
+  progress: number;
+  message: string;
+  videoId?: string;
+  timestamp: number;
+}

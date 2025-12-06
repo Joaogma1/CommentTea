@@ -3,15 +3,16 @@
  * Serviço para comunicação com content scripts via Chrome Extension API
  */
 
-import {Injectable, signal} from '@angular/core';
-import {from, Observable, Subject} from 'rxjs';
+import { Injectable, signal } from '@angular/core';
+import { BehaviorSubject, from, Observable, Subject } from 'rxjs';
 import {
-  ChromeMessageRequest,
-  ExtractionResult,
-  PlatformInfo,
-  ProgressUpdate,
-  StorageInfo,
-  SyncStatus
+    ChromeMessageRequest,
+    ExtractionResult,
+    ExtractionState,
+    PlatformInfo,
+    ProgressUpdate,
+    StorageInfo,
+    SyncStatus
 } from '../types';
 
 @Injectable({
@@ -21,6 +22,7 @@ export class ChromeMessageService {
   // Signals para estado reativo
   readonly currentTab = signal<chrome.tabs.Tab | null>(null);
   readonly isConnected = signal<boolean>(false);
+  readonly isAnalyzing = signal<boolean>(false);
 
   // Subject para atualizações de progresso em tempo real
   private progressSubject = new Subject<ProgressUpdate>();
@@ -29,6 +31,10 @@ export class ChromeMessageService {
   // Subject para mudanças de configurações
   private storageChangesSubject = new Subject<any>();
   public storageChanges$ = this.storageChangesSubject.asObservable();
+
+  // BehaviorSubject para estado de analise AI
+  private isAnalyzingSubject = new BehaviorSubject<boolean>(false);
+  public isAnalyzing$ = this.isAnalyzingSubject.asObservable();
 
   constructor() {
     this.setupMessageListener();
@@ -44,7 +50,8 @@ export class ChromeMessageService {
       if (message.type === 'extraction_progress' || message.type === 'service_progress') {
         this.progressSubject.next({
           message: message.message,
-          progress: message.progress
+          progress: message.progress,
+          params: message.params
         });
       }
 
@@ -69,6 +76,12 @@ export class ChromeMessageService {
         if (this.currentTab()?.id === sender.tab.id) {
           this.isConnected.set(true);
         }
+      }
+
+      // Listen for AI analysis state changes from overlay
+      if (message.type === 'analysis_state_changed') {
+        this.isAnalyzing.set(message.isAnalyzing);
+        this.isAnalyzingSubject.next(message.isAnalyzing);
       }
     });
   }
@@ -120,6 +133,19 @@ export class ChromeMessageService {
     const tab = await this.getCurrentTab();
     if (!tab || !tab.id) {
       throw new Error('errors.no_active_tab');
+    }
+
+    // Fail fast for non-YouTube pages
+    if (tab.url && !tab.url.includes('youtube.com')) {
+      this.isConnected.set(true); // Consider connected to avoid retries
+      return {
+        url: tab.url,
+        title: tab.title || '',
+        isVideo: false,
+        platform: null,
+        isSupported: false,
+        error: 'Not a YouTube page'
+      };
     }
 
     // Content script returns PlatformInfo directly, not wrapped
@@ -307,6 +333,10 @@ export class ChromeMessageService {
       if (namespace === 'sync' && changes['extractionMode']) {
         this.storageChangesSubject.next(changes);
       }
+
+      if (namespace === 'local' && changes['seryon_current_extraction_state']) {
+        this.storageChangesSubject.next(changes);
+      }
     });
   }
 
@@ -349,6 +379,24 @@ export class ChromeMessageService {
    */
   watchStorageChanges(): Observable<any> {
     return this.storageChanges$;
+  }
+
+  /**
+   * Obtém o estado atual da extração (persistência)
+   */
+  getExtractionState(): Observable<ExtractionState | null> {
+    return from(this.executeGetExtractionState());
+  }
+
+  private async executeGetExtractionState(): Promise<ExtractionState | null> {
+    try {
+      const key = 'seryon_current_extraction_state';
+      const result = await chrome.storage.local.get([key]);
+      return result[key] || null;
+    } catch (error) {
+      console.error('[ChromeMessageService] Failed to get extraction state:', error);
+      return null;
+    }
   }
 
   /**

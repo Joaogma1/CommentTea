@@ -1,109 +1,139 @@
 /**
- * Angular Material Theme - Seryon
- * Custom dark theme com YouTube red primary e amber accent
+ * Angular Material Theme - Seryon Popup
+ * Lemonade theme integration with Material Design 3
  */
 
 @use '@angular/material' as mat;
 
-// Define YouTube Red Primary Palette
-// Baseado em #FF0000 com variações de tonalidade
-$seryon-red-palette: (
-  50: #ffebee,
-  100: #ffcdd2,
-  200: #ef9a9a,
-  300: #e57373,
-  400: #ef5350,
-  500: #ff0000,  // Main YouTube red
-  600: #e60000,
-  700: #cc0000,
-  800: #b30000,
-  900: #990000,
-  A100: #ff8a80,
-  A200: #ff5252,
-  A400: #ff1744,
-  A700: #d50000,
-  contrast: (
-    50: rgba(0, 0, 0, 0.87),
-    100: rgba(0, 0, 0, 0.87),
-    200: rgba(0, 0, 0, 0.87),
-    300: rgba(0, 0, 0, 0.87),
-    400: rgba(0, 0, 0, 0.87),
-    500: #ffffff,
-    600: #ffffff,
-    700: #ffffff,
-    800: #ffffff,
-    900: #ffffff,
-    A100: rgba(0, 0, 0, 0.87),
-    A200: #ffffff,
-    A400: #ffffff,
-    A700: #ffffff,
-  )
-);
+// ============================================================================
+// MATERIAL THEME CONFIGURATION
+// Using M3 API for modern theming with CSS variables
+// ============================================================================
 
-// Define Amber Accent Palette
-// Para warnings e estados de atenção
-$seryon-amber-palette: (
-  50: #fff8e1,
-  100: #ffecb3,
-  200: #ffe082,
-  300: #ffd54f,
-  400: #ffca28,
-  500: #f4b654,  // Main amber
-  600: #ffb300,
-  700: #ffa000,
-  800: #ff8f00,
-  900: #ff6f00,
-  A100: #ffe57f,
-  A200: #ffd740,
-  A400: #ffc400,
-  A700: #ffab00,
-  contrast: (
-    50: rgba(0, 0, 0, 0.87),
-    100: rgba(0, 0, 0, 0.87),
-    200: rgba(0, 0, 0, 0.87),
-    300: rgba(0, 0, 0, 0.87),
-    400: rgba(0, 0, 0, 0.87),
-    500: rgba(0, 0, 0, 0.87),
-    600: rgba(0, 0, 0, 0.87),
-    700: rgba(0, 0, 0, 0.87),
-    800: rgba(0, 0, 0, 0.87),
-    900: #ffffff,
-    A100: rgba(0, 0, 0, 0.87),
-    A200: rgba(0, 0, 0, 0.87),
-    A400: rgba(0, 0, 0, 0.87),
-    A700: rgba(0, 0, 0, 0.87),
-  )
-);
-
-// Define palettes
-$seryon-primary: mat.m2-define-palette($seryon-red-palette, 500);
-$seryon-accent: mat.m2-define-palette($seryon-amber-palette, 500);
-$seryon-warn: mat.m2-define-palette(mat.$m2-red-palette);
-
-// Define typography configuration with Inter font
-$seryon-typography: mat.m2-define-typography-config(
-  $font-family: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  $headline-1: mat.m2-define-typography-level(24px, 32px, 700),
-  $headline-2: mat.m2-define-typography-level(20px, 28px, 700),
-  $headline-3: mat.m2-define-typography-level(18px, 24px, 600),
-  $headline-4: mat.m2-define-typography-level(16px, 22px, 600),
-  $headline-5: mat.m2-define-typography-level(14px, 20px, 600),
-  $headline-6: mat.m2-define-typography-level(13px, 18px, 600),
-  $subtitle-1: mat.m2-define-typography-level(14px, 20px, 500),
-  $subtitle-2: mat.m2-define-typography-level(13px, 18px, 500),
-  $body-1: mat.m2-define-typography-level(13px, 18px, 400),
-  $body-2: mat.m2-define-typography-level(12px, 16px, 400),
-  $caption: mat.m2-define-typography-level(11px, 14px, 400),
-  $button: mat.m2-define-typography-level(13px, 13px, 600),
-);
-
-// Create the dark theme
-$seryon-theme: mat.m2-define-dark-theme((
+// Define a custom theme using green palette that matches lemonade primary
+$seryon-theme: mat.define-theme((
   color: (
-    primary: $seryon-primary,
-    accent: $seryon-accent,
-    warn: $seryon-warn,
+    theme-type: dark,
+    primary: mat.$green-palette,
+    tertiary: mat.$yellow-palette,
   ),
-  typography: $seryon-typography,
-  density: 0,
+  typography: (
+    brand-family: 'Inter, system-ui, sans-serif',
+    plain-family: 'Inter, system-ui, sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
 ));
+
+// Light theme variant
+$seryon-theme-light: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$green-palette,
+    tertiary: mat.$yellow-palette,
+  ),
+  typography: (
+    brand-family: 'Inter, system-ui, sans-serif',
+    plain-family: 'Inter, system-ui, sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// ============================================================================
+// THEME APPLICATION MIXINS
+// ============================================================================
+
+/**
+ * Apply Material theme to all components
+ */
+@mixin apply-theme($theme) {
+  @include mat.all-component-themes($theme);
+}
+
+/**
+ * Apply dark theme
+ */
+@mixin apply-dark-theme() {
+  @include apply-theme($seryon-theme);
+}
+
+/**
+ * Apply light theme
+ */
+@mixin apply-light-theme() {
+  @include apply-theme($seryon-theme-light);
+}
+
+// ============================================================================
+// CSS VARIABLE OVERRIDES FOR MATERIAL COMPONENTS
+// These ensure Material components use our lemonade theme colors
+// ============================================================================
+
+// Dark theme Material overrides
+:root[data-theme="lemonade-dark"],
+[data-theme="lemonade-dark"] {
+  // Primary color overrides
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-primary-content);
+  --mat-sys-primary-container: color-mix(in oklch, var(--color-primary) 20%, var(--color-base-100));
+  --mat-sys-on-primary-container: var(--color-primary);
+
+  // Secondary color overrides
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-on-secondary: var(--color-secondary-content);
+  --mat-sys-secondary-container: color-mix(in oklch, var(--color-secondary) 20%, var(--color-base-100));
+  --mat-sys-on-secondary-container: var(--color-secondary);
+
+  // Surface/background overrides
+  --mat-sys-surface: var(--color-base-200);
+  --mat-sys-on-surface: var(--color-base-content);
+  --mat-sys-surface-container: var(--color-base-200);
+  --mat-sys-surface-container-high: var(--color-base-300);
+  --mat-sys-surface-container-highest: var(--color-base-300);
+  --mat-sys-surface-container-low: var(--color-base-100);
+  --mat-sys-surface-container-lowest: var(--color-base-100);
+
+  // Outline
+  --mat-sys-outline: var(--app-border);
+  --mat-sys-outline-variant: var(--app-border-soft);
+
+  // Error colors
+  --mat-sys-error: var(--color-error);
+  --mat-sys-on-error: var(--color-error-content);
+}
+
+// Light theme Material overrides
+:root[data-theme="lemonade-light"],
+[data-theme="lemonade-light"] {
+  // Primary color overrides
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-primary-content);
+  --mat-sys-primary-container: color-mix(in oklch, var(--color-primary) 15%, var(--color-base-100));
+  --mat-sys-on-primary-container: var(--color-primary);
+
+  // Secondary color overrides
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-on-secondary: var(--color-secondary-content);
+  --mat-sys-secondary-container: color-mix(in oklch, var(--color-secondary) 15%, var(--color-base-100));
+  --mat-sys-on-secondary-container: var(--color-secondary);
+
+  // Surface/background overrides
+  --mat-sys-surface: var(--color-base-100);
+  --mat-sys-on-surface: var(--color-base-content);
+  --mat-sys-surface-container: var(--color-base-200);
+  --mat-sys-surface-container-high: var(--color-base-300);
+  --mat-sys-surface-container-highest: var(--color-base-300);
+  --mat-sys-surface-container-low: var(--color-base-100);
+  --mat-sys-surface-container-lowest: var(--color-base-100);
+
+  // Outline
+  --mat-sys-outline: var(--app-border);
+  --mat-sys-outline-variant: var(--app-border-soft);
+
+  // Error colors
+  --mat-sys-error: var(--color-error);
+  --mat-sys-on-error: var(--color-error-content);
+}

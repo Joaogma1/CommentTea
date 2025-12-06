@@ -8,6 +8,7 @@ import {RouterOutlet} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {LanguageService} from '../../shared/i18n/language.service';
 import {RtlDirective} from '../../shared/i18n/rtl.directive';
+import {ThemeService} from '../../shared/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -28,7 +29,8 @@ import {RtlDirective} from '../../shared/i18n/rtl.directive';
 export class AppComponent implements OnInit {
   constructor(
     private languageService: LanguageService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private themeService: ThemeService  // Inject to ensure early initialization
   ) {
     // Define idioma padrão imediatamente
     this.translate.setDefaultLang('en');

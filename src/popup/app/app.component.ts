@@ -3,30 +3,32 @@
  * Componente raiz da aplicação popup com Material Design
  */
 
-import {CommonModule} from '@angular/common';
-import {Component, computed, OnInit, signal} from '@angular/core';
-import {FormsModule} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatCardModule} from '@angular/material/card';
-import {MatChipsModule} from '@angular/material/chips';
-import {MatExpansionModule} from '@angular/material/expansion';
-import {MatIconModule} from '@angular/material/icon';
-import {MatListModule} from '@angular/material/list';
-import {MatProgressBarModule} from '@angular/material/progress-bar';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {MatRadioModule} from '@angular/material/radio';
-import {MatToolbarModule} from '@angular/material/toolbar';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import {LanguageService} from '../../shared/i18n/language.service';
-import {RtlDirective} from '../../shared/i18n/rtl.directive';
-import {ChromeMessageService} from './services/chrome-message.service';
+import { LanguageService } from '../../shared/i18n/language.service';
+import { RtlDirective } from '../../shared/i18n/rtl.directive';
+import { ThemeService } from '../../shared/services/theme.service';
+import { ChromeMessageService } from './services/chrome-message.service';
 import {
-  ExtractionResult,
-  PlatformInfo,
-  StorageInfo,
-  SyncStatus,
-  TranslationMessage
+    ExtractionResult,
+    ExtractionState,
+    PlatformInfo,
+    StorageInfo,
+    SyncStatus,
+    TranslationMessage
 } from './types';
 
 @Component({
@@ -59,6 +61,7 @@ export class AppComponent implements OnInit {
   readonly extractionHistory = signal<ExtractionResult[]>([]);
   readonly storageInfo = signal<StorageInfo | null>(null);
   readonly isExtracting = signal<boolean>(false);
+  readonly isAnalyzing = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
   readonly progressMessage = signal<string>('');
   readonly progressValue = signal<number>(0);
@@ -70,7 +73,7 @@ export class AppComponent implements OnInit {
 
   // Computed signals
   readonly isSupported = computed(() => this.platformInfo()?.isSupported ?? false);
-  readonly canExtract = computed(() => this.isSupported() && !this.isExtracting());
+  readonly canExtract = computed(() => this.isSupported() && !this.isExtracting() && !this.isAnalyzing());
   readonly platformStatusIcon = computed(() => this.isSupported() ? 'check_circle' : 'warning');
   readonly platformStatusColor = computed(() => this.isSupported() ? 'primary' : 'warn');
   readonly platformStatusText = computed(() => {
@@ -101,6 +104,9 @@ export class AppComponent implements OnInit {
       .slice(0, 10);
   });
 
+  // Theme service for toggle
+  readonly themeService = inject(ThemeService);
+
   constructor(
     private chromeMessageService: ChromeMessageService,
     private languageService: LanguageService,
@@ -109,6 +115,13 @@ export class AppComponent implements OnInit {
     // Define idioma padrão imediatamente para evitar chaves de tradução cruas
     this.translate.setDefaultLang('en');
     this.translate.use('en');
+  }
+
+  /**
+   * Cycle through theme options (system -> light -> dark -> system)
+   */
+  onCycleTheme(): void {
+    this.themeService.cycleTheme();
   }
 
   ngOnInit(): void {
@@ -127,7 +140,20 @@ export class AppComponent implements OnInit {
       this.setupStorageListener();
       this.checkExtractionHistory();
       this.autoScrollToComments();
+      this.setupAnalyzingListener();
     }, 100);
+  }
+
+  /**
+   * Configura listener para estado de analise AI
+   */
+  private setupAnalyzingListener(): void {
+    this.chromeMessageService.isAnalyzing$.subscribe({
+      next: (isAnalyzing) => {
+        this.isAnalyzing.set(isAnalyzing);
+        console.log('[AppComponent] AI Analysis state:', isAnalyzing);
+      }
+    });
   }
 
   /**
@@ -182,6 +208,7 @@ export class AppComponent implements OnInit {
           if (info.isSupported) {
             this.checkSyncStatus();
             this.loadStorageInfo();
+            this.checkActiveExtraction();
           } else {
             // Se não é suportado, marca loading como completo
             this.isLoadingState.set(false);
@@ -203,7 +230,14 @@ export class AppComponent implements OnInit {
                 },
                 error: (retryError) => {
                   console.error('[AppComponent] Retry failed:', retryError);
-                  this.showError(this.translate.instant('errors.connection'));
+                  // Set dummy platform info to trigger fallback UI for unsupported pages
+                  this.platformInfo.set({
+                    url: '',
+                    title: '',
+                    isVideo: false,
+                    platform: null,
+                    isSupported: false
+                  });
                   this.isLoadingState.set(false);
                 }
               });
@@ -212,7 +246,15 @@ export class AppComponent implements OnInit {
       });
     } catch (error) {
       console.error('[AppComponent] Initialization failed:', error);
-      this.showError(this.translate.instant('errors.connection'));
+      // Set dummy platform info to trigger fallback UI
+      this.platformInfo.set({
+        url: '',
+        title: '',
+        isVideo: false,
+        platform: null,
+        isSupported: false
+      });
+      this.isLoadingState.set(false);
     }
   }
 
@@ -303,8 +345,56 @@ export class AppComponent implements OnInit {
           this.selectedMode.set(newMode);
           console.log('[AppComponent] Extraction mode changed to:', newMode);
         }
+
+        // Listen for persistence state changes (e.g. from background/content)
+        if (changes['seryon_current_extraction_state']) {
+          const newState = changes['seryon_current_extraction_state'].newValue as ExtractionState;
+          if (newState && newState.isExtracting) {
+            this.restoreExtractionState(newState);
+          } else if (this.isExtracting() && newState && !newState.isExtracting) {
+            // If we are showing extracting UI but state says it finished/stopped,
+            // we rely on the message listener for success/error handling,
+            // but as a fallback we can stop the spinner if no message comes.
+            // However, usually 'extraction_progress' messages are faster/more detailed.
+          }
+        }
       }
     });
+  }
+
+  /**
+   * Verifica se há uma extração em andamento salva no storage
+   */
+  private checkActiveExtraction(): void {
+    this.chromeMessageService.getExtractionState().subscribe({
+      next: (state) => {
+        if (state && state.isExtracting) {
+          // Check for stale state (> 30 min)
+          const now = Date.now();
+          if (now - state.timestamp < 30 * 60 * 1000) {
+            console.log('[AppComponent] Restoring active extraction state');
+            this.restoreExtractionState(state);
+          } else {
+            console.log('[AppComponent] Found stale extraction state, ignoring');
+          }
+        }
+      },
+      error: (err) => console.error('[AppComponent] Failed to check active extraction:', err)
+    });
+  }
+
+  /**
+   * Restaura o estado da UI para refletir uma extração em andamento
+   */
+  private restoreExtractionState(state: ExtractionState): void {
+    this.isExtracting.set(true);
+    this.showResults.set(false);
+    this.errorMessage.set('');
+
+    // Restore progress
+    const translatedMessage = this.translateProgressMessage(state.message);
+    this.progressMessage.set(translatedMessage);
+    this.progressValue.set(state.progress * 100);
   }
 
   /**
@@ -466,6 +556,10 @@ export class AppComponent implements OnInit {
    * Abre vídeo do YouTube em nova aba
    */
   onOpenVideo(videoId: string): void {
+    if (!videoId) {
+      window.open('https://www.youtube.com', '_blank');
+      return;
+    }
     const url = `https://www.youtube.com/watch?v=${videoId}`;
     window.open(url, '_blank');
   }
@@ -527,8 +621,8 @@ export class AppComponent implements OnInit {
   getPlatformStatusText(): string {
     const info = this.platformInfo();
     if (!info) return 'fallback.detecting';
-    if (!info.isVideo) return 'fallback.not_video';
-    if (!info.isSupported) return 'fallback.not_supported';
+    if (!info.isVideo) return 'fallback.not_video'; // Valid YouTube but not watching a video
+    if (!info.isSupported) return 'fallback.not_supported'; // Not YouTube or supported platform
     return 'platform.detected';
   }
 

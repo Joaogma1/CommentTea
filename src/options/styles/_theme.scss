@@ -1,17 +1,23 @@
 /**
- * Material Theme Configuration - Seryon Options Page
- * Tema dark personalizado com cores do Seryon
+ * Angular Material Theme - Seryon Options Page
+ * Lemonade theme integration with Material Design 3
  */
 
 @use '@angular/material' as mat;
 
 @include mat.core();
 
-// Define tema dark usando a nova API do Angular Material v18+
+// ============================================================================
+// MATERIAL THEME CONFIGURATION
+// Using M3 API for modern theming
+// ============================================================================
+
+// Define dark theme using green palette that matches lemonade primary
 $seryon-theme: mat.define-theme((
   color: (
     theme-type: dark,
-    primary: mat.$red-palette,
+    primary: mat.$green-palette,
+    tertiary: mat.$yellow-palette,
   ),
   typography: (
     brand-family: 'Inter, system-ui, sans-serif',
@@ -22,7 +28,114 @@ $seryon-theme: mat.define-theme((
   )
 ));
 
-// Mixin para aplicar o tema
+// Light theme variant
+$seryon-theme-light: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$green-palette,
+    tertiary: mat.$yellow-palette,
+  ),
+  typography: (
+    brand-family: 'Inter, system-ui, sans-serif',
+    plain-family: 'Inter, system-ui, sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// ============================================================================
+// THEME APPLICATION MIXINS
+// ============================================================================
+
+/**
+ * Apply Material theme to all components
+ */
 @mixin apply-theme($theme) {
   @include mat.all-component-themes($theme);
+}
+
+/**
+ * Apply dark theme
+ */
+@mixin apply-dark-theme() {
+  @include apply-theme($seryon-theme);
+}
+
+/**
+ * Apply light theme
+ */
+@mixin apply-light-theme() {
+  @include apply-theme($seryon-theme-light);
+}
+
+// ============================================================================
+// CSS VARIABLE OVERRIDES FOR MATERIAL COMPONENTS
+// These ensure Material components use our lemonade theme colors
+// ============================================================================
+
+// Dark theme Material overrides
+:root[data-theme="lemonade-dark"],
+[data-theme="lemonade-dark"] {
+  // Primary color overrides
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-primary-content);
+  --mat-sys-primary-container: color-mix(in oklch, var(--color-primary) 20%, var(--color-base-100));
+  --mat-sys-on-primary-container: var(--color-primary);
+
+  // Secondary color overrides
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-on-secondary: var(--color-secondary-content);
+  --mat-sys-secondary-container: color-mix(in oklch, var(--color-secondary) 20%, var(--color-base-100));
+  --mat-sys-on-secondary-container: var(--color-secondary);
+
+  // Surface/background overrides
+  --mat-sys-surface: var(--color-base-200);
+  --mat-sys-on-surface: var(--color-base-content);
+  --mat-sys-surface-container: var(--color-base-200);
+  --mat-sys-surface-container-high: var(--color-base-300);
+  --mat-sys-surface-container-highest: var(--color-base-300);
+  --mat-sys-surface-container-low: var(--color-base-100);
+  --mat-sys-surface-container-lowest: var(--color-base-100);
+
+  // Outline
+  --mat-sys-outline: var(--app-border);
+  --mat-sys-outline-variant: var(--app-border-soft);
+
+  // Error colors
+  --mat-sys-error: var(--color-error);
+  --mat-sys-on-error: var(--color-error-content);
+}
+
+// Light theme Material overrides
+:root[data-theme="lemonade-light"],
+[data-theme="lemonade-light"] {
+  // Primary color overrides
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-primary-content);
+  --mat-sys-primary-container: color-mix(in oklch, var(--color-primary) 15%, var(--color-base-100));
+  --mat-sys-on-primary-container: var(--color-primary);
+
+  // Secondary color overrides
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-on-secondary: var(--color-secondary-content);
+  --mat-sys-secondary-container: color-mix(in oklch, var(--color-secondary) 15%, var(--color-base-100));
+  --mat-sys-on-secondary-container: var(--color-secondary);
+
+  // Surface/background overrides
+  --mat-sys-surface: var(--color-base-100);
+  --mat-sys-on-surface: var(--color-base-content);
+  --mat-sys-surface-container: var(--color-base-200);
+  --mat-sys-surface-container-high: var(--color-base-300);
+  --mat-sys-surface-container-highest: var(--color-base-300);
+  --mat-sys-surface-container-low: var(--color-base-100);
+  --mat-sys-surface-container-lowest: var(--color-base-100);
+
+  // Outline
+  --mat-sys-outline: var(--app-border);
+  --mat-sys-outline-variant: var(--app-border-soft);
+
+  // Error colors
+  --mat-sys-error: var(--color-error);
+  --mat-sys-on-error: var(--color-error-content);
 }

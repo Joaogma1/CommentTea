@@ -1,7 +1,7 @@
 {
   "header": {
     "logo_alt": "Seryon",
-    "history_button": "View extraction history",
+    "history_button": "View your extraction history",
     "settings_button": "Settings",
     "mode_label": "Extraction mode"
   },
@@ -10,66 +10,78 @@
     "bulk": "Batch"
   },
   "fallback": {
-    "title": "Oops, please try again later...",
-    "not_video": "Navigate to a YouTube video",
-    "not_supported": "Platform not supported",
-    "detecting": "Detecting platform..."
+    "title": "No worries, let's try again in a moment...",
+    "not_video": "Head over to a YouTube video to get started",
+    "not_supported": "This platform isn't supported yet",
+    "detecting": "Looking for a compatible platform..."
   },
   "platform": {
     "detected": "{{platform}} detected",
-    "youtube_active": "YouTube active"
+    "youtube_active": "YouTube ready"
   },
   "sync_card": {
-    "resync_needed": "Re-sync Recommended",
-    "video_extracted": "Video Extracted",
-    "last_extraction": "Last extraction",
+    "resync_needed": "A fresh sync would help",
+    "video_extracted": "Video Captured",
+    "last_extraction": "Last captured",
     "comments_count": "{{count}} comments",
-    "currently_in_video": "Currently in video",
-    "message_synced": "✓ Synced {{hours}}h ago - Data up to date",
-    "message_synced_no_hours": "✓ Synced - Data up to date",
+    "currently_in_video": "Currently viewing",
+    "message_synced": "All good! Synced {{hours}}h ago",
+    "message_synced_no_hours": "All good! Data is up to date",
     "hours_suffix": "h",
     "days_suffix": "d",
     "less_than_hour": "< 1 h",
-    "new_comments_detected": "{{count}} new comments detected",
-    "previous_incomplete": "Previous extraction incomplete",
-    "resync_recommended_message": "Re-sync recommended: {{reasons}}",
+    "new_comments_detected": "{{count}} new comments found",
+    "previous_incomplete": "Last extraction wasn't complete",
+    "resync_recommended_message": "A quick re-sync would help: {{reasons}}",
     "synced_hours_ago": "Synced {{hours}}h ago"
   },
   "welcome": {
-    "title": "Extract Comments",
-    "description": "Click the button below to capture all comments from this video with complete analysis and detailed statistics.",
+    "title": "Capture Comments",
+    "description": "Ready to gather all comments from this video? You'll get complete analysis and detailed statistics.",
     "features": {
-      "comments": "Comments and replies",
-      "analytics": "Complete statistics",
+      "comments": "Comments & replies",
+      "analytics": "Full statistics",
       "export": "JSON export"
     }
   },
   "progress": {
-    "starting": "Starting extraction...",
-    "completed": "Extraction completed!",
-    "detecting_platform": "Detecting platform...",
-    "platform_detected": "Platform detected: {{platform}}",
-    "comments_section_loaded": "Comments section loaded",
+    "starting": "Getting started...",
+    "completed": "All done!",
+    "detecting_platform": "Looking for a compatible platform...",
+    "platform_detected": "Found {{platform}}",
+    "checking_history": "Checking your history...",
+    "comments_section_loaded": "Comments section ready",
     "sorting": "Sorting by newest...",
     "all_loaded": "All comments loaded",
+    "loaded_all": "Great! All {{count}} comments loaded",
+    "loaded_partial": "Got {{current}} of {{expected}} comments so far",
     "replies_expanded": "Replies expanded",
-    "comments_extracted": "Comments extracted",
-    "metadata_extracted": "Metadata extracted",
-    "bulk_starting": "Starting batch extraction...",
-    "bulk_completed": "Batch extraction completed!",
-    "saving": "Saving results...",
-    "loading_comments": "Loading comments...",
-    "loading_comments_single": "Loading {{count}} comments...",
-    "loading_comments_count": "Loading comments... ({{current}}/{{total}})",
-    "expanding_replies": "Expanding replies...",
-    "expanding_replies_count": "Expanding replies... ({{current}}/{{total}})",
-    "extracting_data": "Extracting comment data...",
-    "extracting_comments_count": "Extracting comments... ({{current}}/{{total}})",
+    "comments_extracted": "Comments captured",
+    "metadata_extracted": "Video info captured",
+    "bulk_starting": "Starting batch capture...",
+    "bulk_completed": "Batch capture complete!",
+    "saving": "Saving your results...",
+    "saving_results": "Saving your results...",
+    "loading_comments": "Gathering {{count}} comments...",
+    "loading_comments_progress": "Gathering comments... ({{current}}/{{target}})",
+    "loading_comments_found": "Gathering comments... ({{current}} found)",
+    "loading_comments_single": "Gathering {{count}} comments...",
+    "loading_comments_count": "Gathering comments... ({{current}}/{{total}})",
+    "expanding_replies": "Opening replies... ({{current}}/{{total}})",
+    "expanding_replies_count": "Opening replies... ({{current}}/{{total}})",
+    "extracting_data": "Reading comment data...",
+    "extracting_comments": "Capturing comments... ({{current}}/{{total}})",
+    "extracting_comments_count": "Capturing comments... ({{current}}/{{total}})",
     "loading_with_target": "Loading... ({{current}}/{{total}})",
-    "loading_items": "Loading... ({{current}} items)"
+    "loading_items": "Loading... ({{current}} items)",
+    "retry_attempt": "[Attempt {{attempt}}] {{message}}",
+    "missing_comments_retry": "Attempt {{attempt}}: Looking for {{count}} more comments...",
+    "found_new_comments": "Found {{count}} new comments, trying again...",
+    "extraction_partial": "Done! Got {{actual}}/{{expected}} comments ({{percentage}}%)",
+    "extraction_success": "Perfect! All {{count}} comments captured"
   },
   "results": {
-    "video_info": "Video Information",
+    "video_info": "Video Details",
     "title": "Title:",
     "channel": "Channel:",
     "views": "Views:",
@@ -79,68 +91,106 @@
     "main_comments": "Main",
     "replies": "Replies",
     "total_likes": "Total Likes",
-    "extracted_comments": "Extracted Comments",
-    "more_comments": "+ {{count}} comments not shown"
+    "extracted_comments": "Captured Comments",
+    "more_comments": "+ {{count}} more comments"
   },
   "comment": {
     "author": "Author",
-    "badge_owner": "OWNER",
+    "badge_owner": "CREATOR",
     "badge_pinned": "PINNED"
   },
   "buttons": {
-    "extract": "Extract",
-    "resync": "Re-sync",
-    "resync_anyway": "Re-sync anyway",
-    "resync_now": "Re-sync now",
+    "extract": "Capture",
+    "extracting": "Extracting...",
+    "resync": "Refresh",
+    "resync_anyway": "Refresh anyway",
+    "resync_now": "Refresh now",
     "view_saved": "View saved data",
     "view_history": "View history",
-    "open_settings": "Open Settings",
+    "open_settings": "Settings",
     "export_json": "Export JSON",
     "back": "Back",
     "clear_history": "Clear history",
-    "open_video": "Open video on YouTube",
+    "open_video": "Open on YouTube",
+    "go_to_youtube": "Go to YouTube",
     "view_details": "View details",
     "save": "Save"
   },
   "history": {
-    "title": "Extraction History",
-    "empty": "No saved extractions",
-    "confirm_clear": "Are you sure you want to clear all history? This action cannot be undone.",
-    "extracted_at": "Extracted at"
+    "title": "Your Extraction History",
+    "empty": "No extractions saved yet",
+    "confirm_clear": "Clear all your history? This can't be undone.",
+    "extracted_at": "Captured"
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Configure comment extraction extension behavior.",
-    "card_title": "Comment Extraction",
-    "card_subtitle": "Control how Seryon reads comments from open videos.",
-    "card_note": "These settings affect how the extension scrolls and collects comments when you trigger an extraction.",
+    "subtitle": "Customize how Seryon works for you",
+    "card_title": "Comment Capture",
+    "card_subtitle": "Configure how Seryon gathers comments from videos",
+    "card_note": "These options control how the extension scrolls through and collects comments during capture.",
+    "card_chip": "Seryon • Web",
+    "smart_extraction_mode": "Smart Extraction (Automatic)",
+    "smart_extraction_helper": "Automatically detects new comments and updates existing ones efficiently.",
     "language": "Language",
     "language_selector": "Language",
-    "extraction_mode": "Extraction Mode",
-    "extraction_mode_description": "Choose how the extension should extract YouTube comments.",
+    "extraction_mode": "Capture Mode",
+    "extraction_mode_description": "Choose how comments should be gathered from YouTube videos.",
     "mode_incremental": "Incremental",
-    "mode_incremental_description": "Extracts comments while loading the page. Faster for few comments.",
-    "mode_incremental_full": "Incremental – extracts while the page loads",
+    "mode_incremental_description": "Captures comments as the page loads. Great for videos with fewer comments.",
+    "mode_incremental_full": "Incremental – captures while the page loads",
     "mode_batch": "Batch",
     "mode_bulk": "Batch (Recommended)",
-    "mode_bulk_description": "Loads all comments first, then extracts. More accurate and reliable for videos with many comments.",
-    "mode_batch_full": "Batch – deeper extraction for long threads",
-    "advanced": "Advanced Settings",
-    "advanced_description": "Fine-tune extraction optimization.",
-    "scroll_delay": "Base scroll delay (ms)",
-    "scroll_delay_hint": "Wait time between each scroll. The system automatically increases this delay if YouTube loads comments slowly.",
+    "mode_bulk_description": "Loads all comments first, then captures. More thorough and reliable for videos with lots of comments.",
+    "mode_batch_full": "Batch – thorough capture for longer threads",
+    "advanced": "Advanced Options",
+    "advanced_description": "Fine-tune the capture process.",
     "current_value": "{{value}}ms",
-    "status_saved": "All changes are saved to this browser profile.",
+    "status_saved": "Your settings are saved to this browser profile.",
     "status_unsaved": "You have unsaved changes.",
     "save_button": "Save changes",
     "save": "Save Settings",
     "saving": "Saving...",
-    "save_success": "✓ Settings saved successfully!",
-    "save_error": "✗ Error saving settings",
-    "restore_defaults": "Restore Defaults",
+    "save_success": "Settings saved!",
+    "save_error": "Couldn't save settings",
+    "restore_defaults": "Reset to Defaults",
     "restore_message": "Settings reset. Click \"Save\" to confirm.",
-    "version": "Seryon Extension v1.0.0",
-    "github": "GitHub"
+    "version": "Seryon v1.0.0",
+    "github": "GitHub",
+    "appearance_title": "Appearance",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_system": "System",
+    "preview_title": "Preview",
+    "preview_success": "Success",
+    "preview_success_desc": "This is how success messages look with your current theme.",
+    "preview_warning": "Heads Up",
+    "preview_warning_desc": "This is how warning messages look with your current theme.",
+    "preview_info": "Info",
+    "preview_info_desc": "This is how informational messages look with your current theme.",
+    "ai_title": "Gemini AI",
+    "ai_subtitle": "Configure AI-powered comment analysis",
+    "ai_note": "Use Google's Gemini AI to analyze comments sentiment, categorize topics, and get insights. Your API key is encrypted and stored only in your browser.",
+    "api_key": "API Key",
+    "api_key_placeholder": "Enter your Gemini API key",
+    "api_key_placeholder_existing": "Enter new key to replace existing",
+    "api_key_helper": "Get your free API key from",
+    "key_configured": "Configured",
+    "model": "Model",
+    "model_flash": "Gemini 2.5 Flash (Recommended)",
+    "model_pro": "Gemini 2.0 Flash",
+    "test_connection": "Test Connection",
+    "testing": "Testing connection...",
+    "test_success": "Connection successful! API key is valid.",
+    "test_failed": "Connection failed. Please check your API key.",
+    "privacy_consent": "I agree to send comment data to Google's Gemini API for analysis",
+    "privacy_link": "View Gemini Terms of Service",
+    "remove_key": "Remove Key",
+    "key_saved": "API key saved securely",
+    "key_removed": "API key removed",
+    "key_encrypted": "Your API key is encrypted",
+    "key_not_configured": "No API key configured",
+    "api_key_required": "Please enter an API key"
   },
   "nav": {
     "home": "Home",
@@ -152,11 +202,12 @@
     "general": "General",
     "extraction": "Extraction",
     "appearance": "Appearance",
+    "ai": "AI",
     "about": "About"
   },
   "placeholder": {
-    "title": "Under Construction",
-    "coming_soon": "This feature is coming soon."
+    "title": "Coming Soon",
+    "coming_soon": "We're working on this feature. Stay tuned!"
   },
   "languages": {
     "en": "English",
@@ -170,20 +221,95 @@
     "ru": "Русский"
   },
   "errors": {
-    "connection": "Error connecting to the page. Reload the YouTube page.",
-    "extraction": "Extraction error: {{message}}",
-    "history_load": "Error loading history",
-    "history_clear": "Error clearing history",
-    "already_extracting": "Extraction already in progress",
-    "page_not_supported": "Current page is not supported. Please navigate to a YouTube video.",
+    "connection": "Couldn't connect to the page. Try reloading YouTube.",
+    "extraction": "Something went wrong: {{message}}",
+    "extraction_failed": "Capture failed: {{error}}",
+    "extraction_timeout": "This is taking longer than expected. Please try again.",
+    "history_load": "Couldn't load your history",
+    "history_clear": "Couldn't clear history",
+    "already_extracting": "Already working on a capture. Please wait for it to finish.",
+    "page_not_supported": "This page isn't supported. Head to a YouTube video to get started.",
     "no_active_tab": "No active tab found",
-    "content_script_failed": "Failed to communicate with content script. Please reload the page.",
-    "max_retries": "Maximum retry attempts reached",
-    "invalid_response": "Invalid response from content script"
+    "no_compatible_extractor": "This page isn't supported yet. Please navigate to a YouTube video.",
+    "content_script_failed": "Lost connection with the page. Please reload and try again.",
+    "max_retries": "Tried several times but couldn't complete",
+    "invalid_response": "Got an unexpected response. Please try again.",
+    "selector_not_found": "Couldn't find {{selector}} on the page. YouTube may have changed.",
+    "comments_disabled": "Comments are turned off for this video.",
+    "retry_failed": "Attempt {{attempt}} didn't work: {{message}}"
+  },
+  "ai": {
+    "analyze_button": "Analyze with AI",
+    "analyzing": "Analyzing...",
+    "no_analysis": "Run AI analysis to see insights",
+    "analysis_complete": "Analysis complete!",
+    "analysis_failed": "Analysis failed",
+    "sentiment": {
+      "positive": "Positive",
+      "negative": "Negative",
+      "neutral": "Neutral",
+      "mixed": "Mixed"
+    },
+    "topics": {
+      "title": "Topics",
+      "mentions": "{{count}} mentions"
+    },
+    "audience": {
+      "title": "Audience Segments"
+    },
+    "recommendations": {
+      "title": "Recommendations",
+      "opportunities": "Content Opportunities",
+      "concerns": "Audience Concerns"
+    }
   },
   "tooltips": {
-    "youtube_active": "YouTube active",
-    "sync_now": "Sync now",
-    "time_since_sync": "Time since last sync"
+    "youtube_active": "YouTube ready",
+    "sync_now": "Refresh now",
+    "time_since_sync": "Time since last capture"
+  },
+  "sidebar": {
+    "footer_title": "Seryon Comment Assistant",
+    "footer_experimental": "Experimental"
+  },
+  "overlay": {
+    "title": "Seryon",
+    "status": {
+      "extracted": "Comments extracted",
+      "not_extracted": "No extraction yet",
+      "extracting": "Extracting...",
+      "error": "Extraction failed"
+    },
+    "tabs": {
+      "all": "All Comments",
+      "categories": "Categories",
+      "tone": "Tone",
+      "audience": "Audience",
+      "settings": "Settings"
+    },
+    "actions": {
+      "tag": "Tag",
+      "copy": "Copy",
+      "flag": "Flag",
+      "copied": "Copied!"
+    },
+    "stats": {
+      "total": "Total",
+      "positive": "Positive",
+      "negative": "Negative",
+      "neutral": "Neutral"
+    },
+    "search": {
+      "placeholder": "Search comments..."
+    },
+    "extract": {
+      "button": "Extract Comments",
+      "view": "View Comments"
+    },
+    "drawer": {
+      "close": "Close",
+      "switch_position": "Switch position"
+    },
+    "no_comments": "No comments extracted yet"
   }
 }

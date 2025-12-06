@@ -1,6 +1,13 @@
 import { ExtractionResult } from '../models/ExtractionResult.js';
 import { CommentDiffAnalyzer } from '../utils/CommentDiffAnalyzer.js';
 import { YouTubeExtractor } from './extractors/YouTubeExtractor.js';
+import { ExtractionError } from '../errors/ExtractionError.js';
+
+/**
+ * @constant {number} DEFAULT_EXTRACTION_TIMEOUT_MS
+ * @description Default timeout for extraction operations (15 minutes)
+ */
+const DEFAULT_EXTRACTION_TIMEOUT_MS = 15 * 60 * 1000;
 
 /**
  * @class CommentExtractionService
@@ -55,6 +62,51 @@ export class CommentExtractionService {
   }
 
   /**
+   * @description Saves current extraction state to storage for persistence
+   * @param {string} message - Current progress message
+   * @param {number} progress - Current progress value
+   */
+  async saveExtractionState(message, progress) {
+    try {
+      // Avoid saving state if not extracting (unless cleaning up)
+      if (!this.isExtracting && progress < 1) return;
+
+      const state = {
+        isExtracting: this.isExtracting,
+        progress,
+        message,
+        timestamp: Date.now()
+      };
+
+      // Attempt to get video ID if possible
+      try {
+        const extractor = this.extractors.find(e => e.canExtract());
+        if (extractor) {
+          const metadata = await extractor.extractVideoMetadata();
+          state.videoId = metadata.videoId;
+        }
+      } catch (e) {
+        // Ignore metadata error during state save
+      }
+
+      await this.storage.save('current_extraction_state', state);
+    } catch (error) {
+      console.warn('[ExtractionService] Failed to save state:', error);
+    }
+  }
+
+  /**
+   * @description Clears extraction state from storage
+   */
+  async clearExtractionState() {
+    try {
+      await this.storage.remove('current_extraction_state');
+    } catch (error) {
+      console.warn('[ExtractionService] Failed to clear state:', error);
+    }
+  }
+
+  /**
    * @description Registers a callback for progress updates
    * @param {Function} callback - Callback function (message: string, progress: number) => void
    */
@@ -63,77 +115,108 @@ export class CommentExtractionService {
   }
 
   /**
-   * @description Detects platform and executes appropriate extractor
-   * @param {string} mode - Extraction mode: 'incremental' (default) or 'bulk'
-   * @param {boolean} autoRetry - Automatically retry if missing comments detected (default: true for bulk mode)
+   * @description Detects platform and executes appropriate extractor using Unified Smart Extraction
+   * @param {boolean} autoRetry - Automatically retry if missing comments detected (default: true)
+   * @param {number} timeoutMs - Timeout in milliseconds (default: 15 minutes)
    * @returns {Promise<ExtractionResult>} Extraction results
-   * @throws {Error} If no compatible extractor found or already extracting
+   * @throws {ExtractionError} If no compatible extractor found, already extracting, or timeout
    */
-  async extractComments(mode = 'incremental', autoRetry = null) {
+  async extractComments(autoRetry = true, timeoutMs = DEFAULT_EXTRACTION_TIMEOUT_MS) {
     if (this.isExtracting) {
-      throw new Error('Extraction already in progress. Please wait for it to complete.');
+      throw ExtractionError.alreadyExtracting();
     }
 
-    // Auto-retry habilitado por padrão apenas em modo bulk
-    const shouldAutoRetry = autoRetry !== null ? autoRetry : (mode === 'bulk');
+    // Create timeout promise
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => {
+        reject(ExtractionError.timeout(timeoutMs, 'extraction'));
+      }, timeoutMs);
+    });
+
+    // Create extraction promise
+    const extractionPromise = this._performExtraction(autoRetry);
 
     try {
+      // Race between extraction and timeout
+      return await Promise.race([extractionPromise, timeoutPromise]);
+    } catch (error) {
+      // Re-throw ExtractionError as-is, wrap others
+      if (error instanceof ExtractionError) {
+        throw error;
+      }
+      throw new ExtractionError(error.message, {
+        recoverable: false,
+        phase: 'extraction',
+        cause: error
+      });
+    }
+  }
+
+  /**
+   * @private
+   * @description Performs the actual extraction logic
+   * @param {boolean} autoRetry - Automatically retry if missing comments detected
+   * @returns {Promise<ExtractionResult>} Extraction results
+   */
+  async _performExtraction(autoRetry) {
+    try {
       this.isExtracting = true;
-      this._notifyProgress('Detectando plataforma...', 0.01);
+      await this._notifyProgress('progress.detecting_platform', 0.01);
 
       // Encontra extractor compatível com a página atual
       const extractor = this.extractors.find(e => e.canExtract());
 
       if (!extractor) {
-        throw new Error(
-          'No compatible extractor for current page. ' +
-          'Please navigate to a supported platform (YouTube, etc.)'
-        );
+        throw ExtractionError.noCompatibleExtractor();
       }
 
       const platformName = extractor.getPlatformName();
-      console.log(`[ExtractionService] Using ${platformName} extractor (mode: ${mode})`);
-      this._notifyProgress(`Plataforma detectada: ${platformName}`, 0.03);
+      console.log(`[ExtractionService] Using ${platformName} extractor (Smart Mode)`);
+      await this._notifyProgress('progress.platform_detected', 0.03, { platform: platformName });
 
       // Registra callback de progresso no extractor
-      extractor.onProgress((message, progress) => {
-        this._notifyProgress(message, progress);
+      extractor.onProgress(async (message, progress) => {
+        await this._notifyProgress(message, progress);
       });
 
-      // Executa extração no modo apropriado
-      let result;
-      if (mode === 'bulk' && typeof extractor.extractBulk === 'function') {
-        console.log('[ExtractionService] Using BULK extraction mode');
-        result = await extractor.extractBulk();
-      } else {
-        console.log('[ExtractionService] Using INCREMENTAL extraction mode');
-        result = await extractor.extract();
+      // Busca histórico para extração incremental
+      await this._notifyProgress('progress.checking_history', 0.04);
+      const history = await this.getHistoryForCurrentVideo();
+      const previousExtraction = history.length > 0 ? history[0] : null;
+
+      if (previousExtraction) {
+        console.log('[ExtractionService] Found previous extraction, using for incremental update');
       }
 
+      // Executa extração unificada (Smart Mode)
+      let result = await extractor.extract(previousExtraction);
+
       // Verifica se precisa fazer retry automático
-      if (shouldAutoRetry && result.needsRetry && result.needsRetry()) {
+      if (autoRetry && result.needsRetry && result.needsRetry()) {
         console.log('[ExtractionService] Missing comments detected, triggering automatic retry...');
         result = await this.retryMissingComments(result);
       }
 
       // Salva no storage
       if (result.isSuccessful()) {
-        this._notifyProgress('Salvando resultados...', 0.95);
+        await this._notifyProgress('progress.saving_results', 0.95);
         const storageKey = await this.storage.saveExtraction(result);
         result.storageKey = storageKey;
 
         console.log(`[ExtractionService] Saved extraction with key: ${storageKey}`);
       }
 
-      this._notifyProgress('Concluído!', 1.0);
+      await this._notifyProgress('progress.completed', 1.0);
 
       return result;
     } catch (error) {
       console.error('[ExtractionService] Extraction failed:', error);
-      this._notifyProgress(`Erro: ${error.message}`, 1.0);
+      const errorMessage = error instanceof ExtractionError ? error.message : `errors.extraction_failed`;
+      await this._notifyProgress(errorMessage, 1.0, { error: error.message });
       throw error;
     } finally {
       this.isExtracting = false;
+      await this.clearExtractionState();
     }
   }
 
@@ -309,7 +392,7 @@ export class CommentExtractionService {
     console.log(`[ExtractionService] Retry attempt ${currentAttempt}/${maxRetries} for missing comments...`);
 
     const stats = previousResult.getMissingCommentStats();
-    this._notifyProgress(
+    await this._notifyProgress(
       `Tentativa ${currentAttempt}: Buscando ${stats.missingCount} comentários faltantes...`,
       0.05
     );
@@ -324,18 +407,13 @@ export class CommentExtractionService {
       }
 
       // Registra callback de progresso
-      extractor.onProgress((message, progress) => {
+      extractor.onProgress(async (message, progress) => {
         // Ajusta progresso para mostrar que é uma tentativa de retry
-        this._notifyProgress(`[Tentativa ${currentAttempt}] ${message}`, progress);
+        await this._notifyProgress(`[Tentativa ${currentAttempt}] ${message}`, progress);
       });
 
-      // Executa nova extração
-      let newResult;
-      if (previousResult.extractionMethod === 'bulk' && typeof extractor.extractBulk === 'function') {
-        newResult = await extractor.extractBulk();
-      } else {
-        newResult = await extractor.extract();
-      }
+      // Executa nova extração (Smart Mode - passa o resultado anterior para maximizar reuso)
+      const newResult = await extractor.extract(previousResult);
 
       // Atualiza número da tentativa
       newResult.retryAttempt = currentAttempt;
@@ -360,7 +438,7 @@ export class CommentExtractionService {
 
       // Se encontrou novos comentários e ainda falta algum, tenta novamente
       if (diff.hasNewComments && mergedResult.needsRetry && mergedResult.needsRetry() && currentAttempt < maxRetries) {
-        this._notifyProgress(
+        await this._notifyProgress(
           `Encontrados ${diff.addedCount} novos comentários, tentando novamente...`,
           0.5
         );
@@ -375,12 +453,12 @@ export class CommentExtractionService {
       // Retorna resultado mesclado
       const finalStats = mergedResult.getMissingCommentStats();
       if (finalStats.hasMissingComments) {
-        this._notifyProgress(
+        await this._notifyProgress(
           `Extração completa: ${finalStats.actualCount}/${finalStats.expectedCount} comentários (${finalStats.matchPercentage}%)`,
           0.95
         );
       } else {
-        this._notifyProgress(
+        await this._notifyProgress(
           `✓ Todos os ${finalStats.actualCount} comentários extraídos com sucesso!`,
           0.95
         );
@@ -510,22 +588,29 @@ export class CommentExtractionService {
   /**
    * @private
    * @description Notifies progress to registered callback
-   * @param {string} message - Progress message
+   * @param {string} message - Progress message (can be i18n key)
    * @param {number} progress - Progress value between 0 and 1
+   * @param {Object} params - Parameters for i18n interpolation
    */
-  _notifyProgress(message, progress) {
+  async _notifyProgress(message, progress, params = {}) {
     console.log(`[ExtractionService] Progress: ${message} (${Math.round(progress * 100)}%)`);
 
+    // IMPORTANT: Save state BEFORE notifying callbacks to prevent race condition
+    // This ensures state is persisted even if callbacks fail or popup closes
+    await this.saveExtractionState(message, progress);
+
+    // Notify registered callback
     if (this.progressCallback) {
-      this.progressCallback(message, progress);
+      this.progressCallback(message, progress, params);
     }
 
-    // Também envia mensagem para o popup via chrome.runtime
+    // Send message to popup via chrome.runtime
     try {
       chrome.runtime.sendMessage({
         type: 'service_progress',
         message,
-        progress
+        progress,
+        params
       });
     } catch (error) {
       // Silently fail if popup is not open

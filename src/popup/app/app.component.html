@@ -8,6 +8,12 @@
     </div>
 
     <div class="header-right">
+      <!-- Theme toggle button -->
+      <button class="header-icon-button" type="button" (click)="onCycleTheme()"
+        [title]="'settings.theme' | translate" [attr.aria-label]="'settings.theme' | translate">
+        <mat-icon>{{ themeService.getCurrentThemeIcon() }}</mat-icon>
+      </button>
+
       <!-- History button -->
       <button class="header-icon-button" type="button" (click)="onViewHistory()"
         [title]="'header.history_button' | translate" [attr.aria-label]="'buttons.view_history' | translate">
@@ -27,10 +33,19 @@
 
     <!-- Fallback message when not supported -->
     @if (platformInfo() && !isSupported()) {
-    <div class="fallback-message">
-      <mat-icon>warning</mat-icon>
-      <p>{{ 'fallback.title' | translate }}</p>
-      <small>{{ getPlatformStatusText() | translate: {platform: platformInfo()?.platform?.toUpperCase()} }}</small>
+    <div class="fallback-overlay fade-in">
+      <div class="fallback-content">
+        <mat-icon>warning</mat-icon>
+        <p>{{ 'fallback.title' | translate }}</p>
+        <small>{{ getPlatformStatusText() | translate: {platform: platformInfo()?.platform?.toUpperCase()} }}</small>
+
+        <!-- Action button -->
+        <button class="icon-button icon-button-primary" style="margin-top: 1rem; width: auto; padding: 0 1rem;"
+          (click)="onOpenVideo('')">
+          <span>{{ 'buttons.go_to_youtube' | translate }}</span>
+          <mat-icon style="margin-left: 8px; font-size: 14px; width: 14px; height: 14px;">open_in_new</mat-icon>
+        </button>
+      </div>
     </div>
     }
 
@@ -85,17 +100,27 @@
           </button>
           @if (syncStatus()!.needsResync) {
           <button class="icon-button icon-button-primary" type="button" [title]="'buttons.resync_now' | translate"
-            [attr.aria-label]="'buttons.resync_now' | translate" (click)="onResync()">
+            [attr.aria-label]="'buttons.resync_now' | translate" (click)="onResync()"
+            [disabled]="!canExtract()">
             <mat-icon>refresh</mat-icon>
           </button>
           } @else {
           <button class="icon-button" type="button" [title]="'buttons.resync_anyway' | translate"
-            [attr.aria-label]="'buttons.resync' | translate" (click)="onResync()">
+            [attr.aria-label]="'buttons.resync' | translate" (click)="onResync()"
+            [disabled]="!canExtract()">
             <mat-icon>refresh</mat-icon>
           </button>
           }
         </div>
     </section>
+    }
+
+    <!-- AI Analyzing Indicator -->
+    @if (isAnalyzing()) {
+    <div class="analyzing-indicator fade-in">
+      <mat-spinner diameter="20" color="primary"></mat-spinner>
+      <span>{{ 'ai.analyzing' | translate }}</span>
+    </div>
     }
 
     <!-- Welcome Message (when not extracting/showing results and no previous extraction) -->

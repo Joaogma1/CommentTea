@@ -1,10 +1,15 @@
 /**
  * Design Tokens - Seryon Options Page
- * Sistema de tokens baseado em escala Fibonacci e design dark liquid glass
+ * Sistema de tokens baseado em escala Fibonacci e lemonade theme
+ *
+ * This file provides backward-compatible variables that map to the lemonade theme tokens
  */
 
+// Import the lemonade theme
+@use '../../shared/styles/lemonade-theme';
+
 :root {
-  // Fibonacci spacing scale
+  // Fibonacci spacing scale (preserved from original)
   --s-1: 3px;
   --s-2: 5px;
   --s-3: 8px;
@@ -12,55 +17,64 @@
   --s-5: 21px;
   --s-6: 34px;
 
-  // Border radii
+  // Border radii - now using theme tokens with fallback
   --radius-sm: 8px;
-  --radius-md: 21px;
-  --radius-lg: 34px;
-  --radius-pill: 999px;
-
-  // Colors - YouTube Red Primary
-  --accent-red: #ff0000;
-  --accent-red-dark: #cc0000;
-  --accent-red-light: #ff7676;
-
-  // Background colors - Dark theme
-  --bg-page: radial-gradient(circle at top, #111111 0%, #000000 70%);
-  --bg-shell: #050509;
-  --bg-card: rgba(15, 23, 42, 0.92);
-  --bg-card-darker: #020617;
-  --bg-header: #050509;
-  --bg-input: rgba(15, 23, 42, 0.85);
-
-  // Border colors
-  --border-soft: #27272f;
-  --border-highlight: #18181f;
-  --border-amber: #f4b654;
-
-  // Text colors
-  --text-main: #f9fafb;
-  --text-secondary: #e5e7eb;
-  --text-muted: #9ca3af;
-  --text-disabled: #606060;
-
-  // Semantic colors
-  --color-success: #22c55e;
-  --color-warning: #f4b654;
-  --color-error: #ef4444;
-  --color-info: #3b82f6;
-  --amber: #f4b654;
-
-  // Glass effects
-  --glass-blur: 13px;
-  --glass-opacity: 0.92;
-
-  // Shadows
-  --shadow-soft: 0 13px 34px rgba(0, 0, 0, 0.55);
-  --shadow-strong: 0 21px 55px rgba(0, 0, 0, 0.65);
-  --shadow-button: 0 13px 34px rgba(248, 113, 113, 0.5);
-  --shadow-button-hover: 0 21px 55px rgba(248, 113, 113, 0.8);
-  --shadow-sidebar: 8px 0 24px rgba(0, 0, 0, 0.65);
+  --radius-md: var(--app-radius-md, 21px);
+  --radius-lg: var(--app-radius-lg, 34px);
+  --radius-pill: var(--app-radius-pill, 999px);
 
   // Typography
   --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+// ============================================================================
+// BACKWARD COMPATIBILITY - Map old variables to new theme tokens
+// These ensure existing components continue to work
+// ============================================================================
+:root[data-theme="lemonade-dark"],
+:root[data-theme="lemonade-light"],
+[data-theme="lemonade-dark"],
+[data-theme="lemonade-light"],
+:root:not([data-theme]) {
+  // Primary accent color (was YouTube red, now lemonade primary)
+  --accent-red: var(--color-primary);
+  --accent-red-dark: var(--app-primary-hover);
+  --accent-red-light: color-mix(in oklch, var(--color-primary) 70%, var(--color-base-content));
+
+  // Background colors - mapped to theme
+  --bg-page: var(--app-gradient-page);
+  --bg-shell: var(--color-base-100);
+  --bg-card: var(--app-glass-bg);
+  --bg-card-darker: var(--color-base-100);
+  --bg-header: var(--color-base-100);
+  --bg-input: color-mix(in oklch, var(--color-base-200) 85%, transparent);
+
+  // Border colors
+  --border-soft: var(--app-border);
+  --border-highlight: var(--app-border-highlight);
+  --border-amber: var(--color-warning);
+
+  // Text colors
+  --text-main: var(--app-text);
+  --text-secondary: var(--app-text-secondary);
+  --text-muted: var(--app-text-muted);
+  --text-disabled: color-mix(in oklch, var(--color-base-content) 40%, transparent);
+
+  // Semantic colors
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-info: var(--color-info);
+  --amber: var(--color-warning);
+
+  // Glass effects
+  --glass-blur: var(--app-glass-blur);
+  --glass-opacity: 0.92;
+
+  // Shadows
+  --shadow-soft: var(--app-shadow-1);
+  --shadow-strong: var(--app-shadow-2);
+  --shadow-button: var(--app-shadow-button);
+  --shadow-button-hover: var(--app-shadow-button-hover);
+  --shadow-sidebar: 8px 0 24px color-mix(in oklch, var(--color-base-100) 50%, transparent);
+}

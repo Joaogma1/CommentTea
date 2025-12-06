@@ -5,10 +5,15 @@
  * - Detecção de navegação (SPA)
  * - Extração de comentários via CommentExtractionService
  * - Comunicação com popup e background script
+ * - Overlay de visualização de comentários
  */
 
 import { CommentExtractionService } from '../services/CommentExtractionService.js';
 import { LocalStorageAdapter } from '../services/storage/LocalStorageAdapter.js';
+import { OverlayController } from './overlay/OverlayController.js';
+
+// Controlador do overlay
+let overlayController = null;
 
 // Estilo para logs do Seryon
 const logStyle = 'background: #4CAF50; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;';
@@ -98,9 +103,34 @@ function initSeryon() {
 
   // Notifica que está pronto
   notifyReady();
+
+    // Inicializa overlay para páginas de vídeo
+    if (location.pathname.includes('/watch') || location.pathname.includes('/shorts')) {
+      initializeOverlay();
+    }
   } catch (error) {
     console.error('%c[Seryon]%c Initialization failed:', errorStyle, '', error);
     isInitialized = false;
+  }
+}
+
+/**
+ * Inicializa o overlay para visualização de comentários
+ */
+async function initializeOverlay() {
+  try {
+    if (overlayController) {
+      console.log('%c[Seryon]%c Overlay already initialized', logStyle, '');
+      return;
+    }
+
+    console.log('%c[Seryon]%c Initializing overlay...', logStyle, '');
+    overlayController = new OverlayController(extractionService, storage);
+    await overlayController.initialize();
+    console.log('%c[Seryon]%c ✓ Overlay initialized!', logStyle, 'color: green; font-weight: bold;');
+  } catch (error) {
+    console.error('%c[Seryon]%c Overlay initialization failed:', errorStyle, '', error);
+    overlayController = null;
   }
 }
 
@@ -130,9 +160,22 @@ function handlePageChange() {
   console.log("[Seryon] YouTube page changed");
 
   // Verifica se é uma página de vídeo
-  if (location.pathname.includes("/watch")) {
+  if (location.pathname.includes("/watch") || location.pathname.includes("/shorts")) {
     console.log("[Seryon] Video page detected");
     notifyReady();
+
+    // Inicializa overlay se ainda não existir
+    if (!overlayController) {
+      initializeOverlay();
+    } else {
+      // Overlay já existe, apenas mostra
+      overlayController.show();
+    }
+  } else {
+    // Não é página de vídeo, esconde overlay
+    if (overlayController) {
+      overlayController.hide();
+    }
   }
 }
 
@@ -261,6 +304,60 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Verificar status de sincronização
   if (message.action === "checkSyncStatus") {
     handleCheckSyncStatus(sendResponse);
+    return true;
+  }
+
+  // Toggle overlay visibility
+  if (message.action === "toggleOverlay") {
+    if (overlayController) {
+      overlayController.toggle();
+      sendResponse({ success: true });
+    } else {
+      sendResponse({ success: false, error: "Overlay not initialized" });
+    }
+    return true;
+  }
+
+  // Show overlay
+  if (message.action === "showOverlay") {
+    if (overlayController) {
+      overlayController.show();
+      sendResponse({ success: true });
+    } else {
+      // Tenta inicializar e mostrar
+      initializeOverlay().then(() => {
+        if (overlayController) {
+          overlayController.show();
+          sendResponse({ success: true });
+        } else {
+          sendResponse({ success: false, error: "Failed to initialize overlay" });
+        }
+      });
+    }
+    return true;
+  }
+
+  // Hide overlay
+  if (message.action === "hideOverlay") {
+    if (overlayController) {
+      overlayController.hide();
+      sendResponse({ success: true });
+    } else {
+      sendResponse({ success: false, error: "Overlay not initialized" });
+    }
+    return true;
+  }
+
+  // Get overlay status
+  if (message.action === "getOverlayStatus") {
+    sendResponse({
+      success: true,
+      status: {
+        initialized: !!overlayController,
+        isOpen: overlayController?.stateManager?.getState()?.isOpen || false,
+        hasExtraction: overlayController?.stateManager?.getState()?.hasExtraction || false
+      }
+    });
     return true;
   }
 

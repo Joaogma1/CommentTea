@@ -1,10 +1,9 @@
-import { Comment } from '../../models/Comment.js';
-import { ExtractionResult } from '../../models/ExtractionResult.js';
-import { VideoMetadata } from '../../models/VideoMetadata.js';
-import { DOMHelpers } from '../../utils/DOMHelpers.js';
-import { ScrollController } from '../../utils/ScrollController.js';
-import { YouTubeLoadingDetector } from '../../utils/YouTubeLoadingDetector.js';
 import { BaseExtractor } from './BaseExtractor.js';
+import { Comment } from '../../models/Comment.js';
+import { VideoMetadata } from '../../models/VideoMetadata.js';
+import { ExtractionResult } from '../../models/ExtractionResult.js';
+import { ScrollController } from '../../utils/ScrollController.js';
+import { DOMHelpers } from '../../utils/DOMHelpers.js';
 
 /**
  * @class YouTubeExtractor
@@ -51,12 +50,6 @@ export class YouTubeExtractor extends BaseExtractor {
       moreRepliesButton: '#more-replies button, ytd-button-renderer#more-replies button',
       replyCount: '#reply-button-end button',
 
-      // Contagem e ordenação de comentários
-      commentCount: 'ytd-comments-header-renderer h2#count yt-formatted-string span',
-      sortDropdown: 'ytd-comments-header-renderer yt-sort-filter-sub-menu-renderer tp-yt-paper-button#label',
-      sortMenu: 'tp-yt-paper-listbox#menu',
-      sortMenuItem: 'tp-yt-paper-item',
-
       // Metadados do vídeo
       videoTitle: 'h1.ytd-watch-metadata yt-formatted-string',
       channelName: 'ytd-channel-name#channel-name yt-formatted-string a',
@@ -98,34 +91,25 @@ export class YouTubeExtractor extends BaseExtractor {
     try {
       // 1. Aguarda seção de comentários carregar
       await this.waitForCommentsSection();
-      this.notifyProgress('progress.comments_section_loaded', 0.1);
+      this.notifyProgress('progress.comments_section_loaded', 0.15);
 
-      // 2. Ordena comentários por "Mais recentes primeiro" para consistência
-      this.notifyProgress('progress.sorting', 0.12);
-      const sortSuccess = await this.sortByNewest();
-      if (sortSuccess) {
-        console.log('[YouTubeExtractor] Successfully sorted by newest');
-      } else {
-        console.warn('[YouTubeExtractor] Failed to sort, continuing with current order');
-      }
-
-      // 3. Auto-scroll para carregar todos os comentários
+      // 2. Auto-scroll para carregar todos os comentários
       await this.loadAllComments();
-      this.notifyProgress('progress.all_loaded', 0.4);
+      this.notifyProgress('progress.comments_loaded', 0.4);
 
-      // 4. Expande todos os threads de respostas
+      // 3. Expande todos os threads de respostas
       await this.expandAllReplies();
       this.notifyProgress('progress.replies_expanded', 0.6);
 
-      // 5. Extrai todos os dados dos comentários
+      // 4. Extrai todos os dados dos comentários
       const comments = await this.extractCommentData();
       this.notifyProgress('progress.comments_extracted', 0.8);
 
-      // 6. Extrai metadados do vídeo
+      // 5. Extrai metadados do vídeo
       const metadata = await this.extractVideoMetadata();
       this.notifyProgress('progress.metadata_extracted', 0.9);
 
-      // 7. Cria resultado
+      // 6. Cria resultado
       const result = new ExtractionResult({
         platform: this.getPlatformName(),
         metadata,
@@ -140,7 +124,7 @@ export class YouTubeExtractor extends BaseExtractor {
       return result;
     } catch (error) {
       console.error('[YouTubeExtractor] Extraction failed:', error);
-      this.notifyProgress(`Erro: ${error.message}`, 1.0);
+      this.notifyProgress('errors.extraction_failed', 1.0);
 
       // Retorna resultado parcial com erro
       return new ExtractionResult({
@@ -150,225 +134,6 @@ export class YouTubeExtractor extends BaseExtractor {
         extractedAt: new Date().toISOString(),
         status: 'error',
         error: error.message
-      });
-    }
-  }
-
-  /**
-   * @description Performs bulk extraction workflow - loads all comments first, then extracts
-   * @returns {Promise<ExtractionResult>} Extraction results with count verification
-   */
-  async extractBulk() {
-    console.log('[YouTubeExtractor] Starting BULK extraction...');
-    this.notifyProgress('progress.bulk_starting', 0.02);
-
-    try {
-      // 1. Aguarda seção de comentários carregar
-      await this.waitForCommentsSection();
-      this.notifyProgress('progress.comments_section_loaded', 0.05);
-
-      // 2. Ordena comentários por "Mais recentes primeiro"
-      this.notifyProgress('progress.sorting', 0.08);
-      const sortSuccess = await this.sortByNewest();
-      if (sortSuccess) {
-        console.log('[YouTubeExtractor] Successfully sorted by newest');
-      } else {
-        console.warn('[YouTubeExtractor] Failed to sort, continuing with current order');
-      }
-
-      // 3. Extrai contagem esperada de comentários
-      const expectedCount = this.getExpectedCommentCount();
-      console.log(`[YouTubeExtractor] Expected comment count: ${expectedCount}`);
-
-      let scrollResult;
-      let loadedCount;
-
-      // 4. Scroll até carregar todos os comentários
-      // IMPORTANTE: YouTube carrega comentários baseado no scroll da JANELA
-      // Não passamos containerSelector para forçar scroll da window
-
-      if (expectedCount > 0) {
-        // Usa scrollUntilCount com contagem alvo
-        this.notifyProgress(`Carregando ${expectedCount} comentários...`, 0.12);
-
-        const scrollController = new ScrollController();
-
-        // SMART LOADING: Configura detector de loading do YouTube
-        const loadingDetector = new YouTubeLoadingDetector();
-        loadingDetector.startObserving();
-
-        // Callbacks para logging
-        loadingDetector.onLoadingStart(() => {
-          console.log('[YouTubeExtractor] YouTube loading started...');
-        });
-
-        loadingDetector.onCommentsAdded((count, total) => {
-          console.log(`[YouTubeExtractor] YouTube added ${count} comments (total: ${total})`);
-        });
-
-        loadingDetector.onLoadingComplete((count) => {
-          console.log(`[YouTubeExtractor] YouTube loading complete (batch: ${count})`);
-        });
-
-        scrollController.setLoadingDetector(loadingDetector);
-
-        // Registra callback de progresso
-        scrollController.onProgress((progress) => {
-          const percentage = 0.12 + (progress.progress || 0) * 0.40; // 12% a 52%
-          this.notifyProgress(
-            `Carregando comentários... (${progress.current}/${progress.target})`,
-            percentage
-          );
-        });
-
-        scrollResult = await scrollController.scrollUntilCount({
-          containerSelector: null, // null = scroll da window, necessário para YouTube
-          itemSelector: this.selectors.commentThread,
-          targetCount: expectedCount,
-          maxScrolls: 150,
-          delayMs: 1000, // Reduzido! Detector cuida do timing
-          stableThreshold: 5,
-          timeout: 600000
-        });
-
-        // Para o detector
-        loadingDetector.stopObserving();
-
-        console.log('[YouTubeExtractor] Scroll result:', scrollResult);
-        loadedCount = scrollResult.finalCount;
-      } else {
-        // Fallback: não conseguimos determinar a contagem, usa scroll padrão
-        console.warn('[YouTubeExtractor] Could not determine comment count, using standard scroll');
-        this.notifyProgress('progress.loading_comments', 0.12);
-
-        const scrollController = new ScrollController();
-
-        // SMART LOADING: Configura detector de loading do YouTube
-        const loadingDetector = new YouTubeLoadingDetector();
-        loadingDetector.startObserving();
-
-        loadingDetector.onLoadingStart(() => {
-          console.log('[YouTubeExtractor] YouTube loading started...');
-        });
-
-        loadingDetector.onCommentsAdded((count, total) => {
-          console.log(`[YouTubeExtractor] YouTube added ${count} comments (total: ${total})`);
-        });
-
-        scrollController.setLoadingDetector(loadingDetector);
-
-        // Registra callback de progresso
-        scrollController.onProgress((progress) => {
-          const percentage = 0.12 + (progress.scrolls / progress.maxScrolls) * 0.40;
-          this.notifyProgress(
-            `Carregando comentários... (${progress.current} encontrados)`,
-            percentage
-          );
-        });
-
-        loadedCount = await scrollController.scrollToLoadAll({
-          containerSelector: null, // null = scroll da window, necessário para YouTube
-          itemSelector: this.selectors.commentThread,
-          maxScrolls: 150,
-          delayMs: 1000, // Reduzido! Detector cuida do timing
-          stableThreshold: 5
-        });
-
-        // Para o detector
-        loadingDetector.stopObserving();
-
-        scrollResult = {
-          success: true,
-          finalCount: loadedCount,
-          targetCount: expectedCount,
-          scrolls: 0,
-          reason: 'standard_scroll'
-        };
-      }
-
-      console.log(`[YouTubeExtractor] Loaded ${loadedCount} comment threads`);
-
-      if (scrollResult.success) {
-        this.notifyProgress(`Todos os ${loadedCount} comentários carregados!`, 0.52);
-      } else {
-        this.notifyProgress(`Carregados ${loadedCount} de ${expectedCount} comentários`, 0.52);
-        console.warn(`[YouTubeExtractor] Could not load all comments. Expected: ${expectedCount}, Loaded: ${loadedCount}, Reason: ${scrollResult.reason}`);
-
-        // Guard rail: Se a contagem não bate e não atingimos o fim do scroll, avisa
-        if (scrollResult.reason !== 'reached_end' && loadedCount < expectedCount) {
-          console.warn(`[YouTubeExtractor] WARNING: Extraction may be incomplete. Consider increasing maxScrolls or checking network connection.`);
-        }
-      }
-
-      // 5. Expande todos os threads de respostas
-      this.notifyProgress('progress.expanding_replies', 0.55);
-      await this.expandAllReplies();
-      this.notifyProgress('progress.replies_expanded', 0.70);
-
-      // 6. Extrai todos os dados dos comentários (em lote)
-      this.notifyProgress('progress.extracting_data', 0.72);
-      const comments = await this.extractCommentData();
-
-      // Contagem detalhada: YouTube mostra o total (top-level + replies)
-      const extractedCount = comments.length; // Total: top-level + replies
-      const topLevelCount = comments.filter(c => !c.isReply).length;
-      const replyCount = comments.filter(c => c.isReply).length;
-
-      // Extrai IDs de todos os comentários para rastreamento
-      const extractedCommentIds = comments.map(c => c.id);
-
-      console.log(`[YouTubeExtractor] Extracted ${extractedCount} total comments (${topLevelCount} top-level + ${replyCount} replies)`);
-      this.notifyProgress('progress.comments_extracted', 0.85);
-
-      // 7. Extrai metadados do vídeo
-      const metadata = await this.extractVideoMetadata();
-      this.notifyProgress('progress.metadata_extracted', 0.92);
-
-      // 8. Verifica se a contagem bate (compara com total de comentários)
-      const countMismatch = expectedCount > 0 && extractedCount !== expectedCount;
-      const missingCount = expectedCount > 0 ? Math.max(0, expectedCount - extractedCount) : 0;
-
-      if (countMismatch) {
-        console.warn(`[YouTubeExtractor] Count mismatch! Expected: ${expectedCount}, Extracted: ${extractedCount}, Missing: ${missingCount}`);
-      } else if (expectedCount > 0) {
-        console.log(`[YouTubeExtractor] ✓ Count match! All ${extractedCount} comments extracted successfully`);
-      }
-
-      // 9. Cria resultado com metadados detalhados de contagem
-      const result = new ExtractionResult({
-        platform: this.getPlatformName(),
-        metadata,
-        comments,
-        extractedAt: new Date().toISOString(),
-        status: 'success',
-        // Adiciona metadados específicos do bulk extraction
-        extractionMethod: 'bulk',
-        expectedCount: expectedCount,
-        extractedCount: extractedCount,
-        extractedTopLevelCount: topLevelCount,
-        extractedReplyCount: replyCount,
-        missingCount: missingCount,
-        countMismatch: countMismatch,
-        extractedCommentIds: extractedCommentIds
-      });
-
-      this.notifyProgress('progress.bulk_completed', 1.0);
-      console.log(`[YouTubeExtractor] Bulk extraction complete: ${extractedCount}/${expectedCount} comments (${topLevelCount} top-level + ${replyCount} replies)`);
-
-      return result;
-    } catch (error) {
-      console.error('[YouTubeExtractor] Bulk extraction failed:', error);
-      this.notifyProgress(`Erro: ${error.message}`, 1.0);
-
-      // Retorna resultado parcial com erro
-      return new ExtractionResult({
-        platform: this.getPlatformName(),
-        metadata: await this.extractVideoMetadata(),
-        comments: [],
-        extractedAt: new Date().toISOString(),
-        status: 'error',
-        error: error.message,
-        extractionMethod: 'bulk'
       });
     }
   }
@@ -417,35 +182,23 @@ export class YouTubeExtractor extends BaseExtractor {
 
     const scrollController = new ScrollController();
 
-    // SMART LOADING: Configura detector de loading do YouTube
-    const loadingDetector = new YouTubeLoadingDetector();
-    loadingDetector.startObserving();
-
-    loadingDetector.onCommentsAdded((count, total) => {
-      console.log(`[YouTubeExtractor] YouTube added ${count} comments (total: ${total})`);
-    });
-
-    scrollController.setLoadingDetector(loadingDetector);
-
     // Registra callback de progresso
     scrollController.onProgress((progress) => {
       const percentage = 0.15 + (progress.scrolls / progress.maxScrolls) * 0.25;
       this.notifyProgress(
-        `Carregando comentários... (${progress.current} encontrados)`,
-        percentage
+        'progress.loading_comments_found',
+        percentage,
+        { current: progress.current }
       );
     });
 
     const totalLoaded = await scrollController.scrollToLoadAll({
-      containerSelector: null, // null = scroll da window, necessário para YouTube
+      containerSelector: this.selectors.commentsSection,
       itemSelector: this.selectors.commentThread,
-      maxScrolls: 100,
-      delayMs: 1000, // Reduzido! Detector cuida do timing
-      stableThreshold: 5
+      maxScrolls: 50,
+      delayMs: 2000,
+      stableThreshold: 3
     });
-
-    // Para o detector
-    loadingDetector.stopObserving();
 
     console.log(`[YouTubeExtractor] Loaded ${totalLoaded} comment threads`);
     return totalLoaded;
@@ -480,8 +233,9 @@ export class YouTubeExtractor extends BaseExtractor {
           // Atualiza progresso
           if (expandedCount % 10 === 0) {
             this.notifyProgress(
-              `Expandindo respostas... (${expandedCount}/${replyButtons.length})`,
-              0.4 + (expandedCount / replyButtons.length) * 0.2
+              'progress.expanding_replies',
+              0.4 + (expandedCount / replyButtons.length) * 0.2,
+              { current: expandedCount, total: replyButtons.length }
             );
           }
         }
@@ -533,8 +287,9 @@ export class YouTubeExtractor extends BaseExtractor {
       // Atualiza progresso a cada 50 comentários
       if (i % 50 === 0) {
         this.notifyProgress(
-          `Extraindo comentários... (${i + 1}/${commentThreads.length})`,
-          0.6 + ((i + 1) / commentThreads.length) * 0.2
+          'progress.extracting_comments',
+          0.6 + ((i + 1) / commentThreads.length) * 0.2,
+          { current: i + 1, total: commentThreads.length }
         );
       }
     }
@@ -726,136 +481,6 @@ export class YouTubeExtractor extends BaseExtractor {
         url: window.location.href,
         platform: 'youtube'
       });
-    }
-  }
-
-  /**
-   * @description Extrai a contagem esperada de comentários da UI do YouTube
-   * @returns {number} Número esperado de comentários
-   */
-  getExpectedCommentCount() {
-    try {
-      console.log('[YouTubeExtractor] Extracting expected comment count...');
-
-      const countElements = document.querySelectorAll(this.selectors.commentCount);
-
-      if (countElements.length === 0) {
-        console.warn('[YouTubeExtractor] Comment count element not found');
-        return 0;
-      }
-
-      // O primeiro span geralmente contém o número
-      const countText = DOMHelpers.getText(countElements[0], '0');
-      console.log('[YouTubeExtractor] Raw count text:', countText);
-
-      // Remove caracteres não numéricos e converte
-      const cleanText = countText.replace(/[^\d,\.]/g, '').replace(',', '').replace('.', '');
-      const count = parseInt(cleanText, 10);
-
-      // Verifica se o texto contém indicadores de milhares/milhões
-      if (countText.toUpperCase().includes('K')) {
-        const num = parseFloat(countText.replace(/[^\d\.]/g, ''));
-        return Math.round(num * 1000);
-      }
-      if (countText.toUpperCase().includes('M')) {
-        const num = parseFloat(countText.replace(/[^\d\.]/g, ''));
-        return Math.round(num * 1000000);
-      }
-
-      const finalCount = isNaN(count) ? 0 : count;
-      console.log(`[YouTubeExtractor] Expected comment count: ${finalCount}`);
-
-      return finalCount;
-    } catch (error) {
-      console.error('[YouTubeExtractor] Failed to extract comment count:', error);
-      return 0;
-    }
-  }
-
-  /**
-   * @private
-   * @description Ordena os comentários por "Mais recentes primeiro"
-   * @returns {Promise<boolean>} True se ordenação foi bem-sucedida
-   */
-  async sortByNewest() {
-    try {
-      console.log('[YouTubeExtractor] Sorting comments by newest first...');
-
-      // Aguarda o dropdown estar disponível
-      await DOMHelpers.waitForElement(this.selectors.sortDropdown, 10000);
-
-      const sortButton = document.querySelector(this.selectors.sortDropdown);
-      if (!sortButton) {
-        console.warn('[YouTubeExtractor] Sort dropdown not found');
-        return false;
-      }
-
-      // Verifica se já está ordenado por "Newest first"
-      const currentSort = DOMHelpers.getText(sortButton).toLowerCase();
-      console.log('[YouTubeExtractor] Current sort:', currentSort);
-
-      if (currentSort.includes('newest') || currentSort.includes('recentes') || currentSort.includes('mais recentes')) {
-        console.log('[YouTubeExtractor] Already sorted by newest');
-        return true;
-      }
-
-      // Clica no dropdown para abrir o menu
-      console.log('[YouTubeExtractor] Clicking sort dropdown...');
-      sortButton.click();
-      await this.delay(800); // Aumentado de 500 para 800ms
-
-      // Aguarda o menu aparecer com seletor correto
-      await DOMHelpers.waitForElement(this.selectors.sortMenu, 5000);
-      await this.delay(500); // Aumentado de 300 para 500ms
-
-      // Busca a opção "Newest" / "Mais recentes"
-      const menu = document.querySelector(this.selectors.sortMenu);
-      if (!menu) {
-        console.warn('[YouTubeExtractor] Sort menu not found');
-        return false;
-      }
-
-      const menuItems = menu.querySelectorAll(this.selectors.sortMenuItem);
-      console.log(`[YouTubeExtractor] Found ${menuItems.length} sort options in menu`);
-
-      let newestOption = null;
-      for (const item of menuItems) {
-        const itemText = DOMHelpers.getText(item).toLowerCase().trim();
-        console.log('[YouTubeExtractor] Sort option text:', itemText);
-
-        // YouTube usa apenas "Newest" ou "Top" como primeiro texto
-        if (itemText.startsWith('newest') ||
-            itemText.startsWith('mais recentes') ||
-            itemText.includes('newest first')) {
-          newestOption = item;
-          console.log('[YouTubeExtractor] Found "Newest" option!');
-          break;
-        }
-      }
-
-      if (!newestOption) {
-        console.warn('[YouTubeExtractor] "Newest" option not found in menu');
-        // Tenta fechar o menu clicando fora
-        document.body.click();
-        await this.delay(300);
-        return false;
-      }
-
-      // Clica na opção "Newest"
-      console.log('[YouTubeExtractor] Clicking "Newest" option...');
-      newestOption.click();
-
-      // Aguarda os comentários recarregarem (tempo aumentado)
-      await this.delay(3000); // Aumentado de 2000 para 3000ms
-
-      // Aguarda pelo menos 1 comentário carregar novamente
-      await DOMHelpers.waitForElements(this.selectors.commentThread, 1, 10000);
-
-      console.log('[YouTubeExtractor] Successfully sorted by newest first');
-      return true;
-    } catch (error) {
-      console.error('[YouTubeExtractor] Failed to sort comments:', error);
-      return false;
     }
   }
 }

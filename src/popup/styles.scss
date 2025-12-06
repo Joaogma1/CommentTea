@@ -1,6 +1,6 @@
 /**
  * Global Styles - Seryon Popup
- * Estilos globais com tema dark liquid glass e YouTube red
+ * Lemonade theme with liquid glass effects
  */
 
 @use '@angular/material' as mat;
@@ -8,9 +8,14 @@
 @use './styles/mixins';
 @use './styles/theme';
 
-// Incluir Material Design core e theme
+// Include Material Design core and apply default dark theme
 @include mat.core();
-@include mat.all-component-themes(theme.$seryon-theme);
+@include theme.apply-dark-theme();
+
+// Apply light theme when data-theme is set to lemonade-light
+[data-theme="lemonade-light"] {
+  @include theme.apply-light-theme();
+}
 
 /* Reset & Base */
 * {
@@ -34,31 +39,31 @@ body {
   min-height: 377px;
   max-height: 610px;
   overflow: hidden;
-  background: transparent;
-  color: var(--text-main);
+  background: var(--app-bg);
+  color: var(--app-text);
 }
 
-/* Scrollbar Dark Theme */
+/* Scrollbar Theme-Aware */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-shell);
+  background: var(--color-base-100);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-soft);
+  background: var(--app-border);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-highlight);
+  background: var(--app-border-highlight);
 }
 
-/* Material Component Overrides para Dark Theme */
+/* Material Component Overrides for Theme */
 .mat-mdc-button,
 .mat-mdc-raised-button,
 .mat-mdc-flat-button,
@@ -81,7 +86,7 @@ body {
 }
 
 .text-muted {
-  color: var(--text-muted);
+  color: var(--app-text-muted);
 }
 
 .glass-card {

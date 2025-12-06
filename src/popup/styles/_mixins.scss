@@ -1,31 +1,49 @@
 /**
- * Mixins - Seryon Liquid Glass
+ * Mixins - Seryon Lemonade Theme
  * Mixins reutilizáveis para efeitos glass, botões e componentes
+ * Updated to use lemonade theme variables
  */
 
 // Mixin: Glass Card
 // Cria um card com efeito liquid glass
-@mixin glass-card($border-color: var(--border-soft)) {
-  background: var(--bg-card);
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid $border-color;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
+@mixin glass-card($border-color: var(--app-border)) {
+  background: var(--app-glass-bg);
+  backdrop-filter: blur(var(--app-glass-blur));
+  border: var(--app-border-width) solid $border-color;
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-1);
 }
 
 // Mixin: Glass Card Warning
-// Variante de card glass com border amber para warnings
+// Variante de card glass com border warning para warnings
 @mixin glass-card-warning {
-  @include glass-card(var(--amber-border));
-  background: var(--bg-card);
+  @include glass-card(var(--color-warning));
+  background: var(--app-glass-bg);
   position: relative;
 
   &::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--amber-bg-tint);
-    border-radius: var(--radius-md);
+    background: var(--app-warning-bg);
+    border-radius: var(--app-radius-lg);
+    pointer-events: none;
+  }
+}
+
+// Mixin: Glass Card Success
+// Variante de card glass com border success
+@mixin glass-card-success {
+  @include glass-card(var(--color-success));
+  background: var(--app-glass-bg);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--app-success-bg);
+    border-radius: var(--app-radius-lg);
     pointer-events: none;
   }
 }
@@ -33,9 +51,9 @@
 // Mixin: Glass Pill
 // Cria uma pill com formato capsular e efeito glass
 @mixin glass-pill {
-  border-radius: var(--radius-pill);
+  border-radius: var(--app-radius-pill);
   backdrop-filter: blur(8px);
-  border: 1px solid var(--glass-border);
+  border: var(--app-border-width) solid var(--app-glass-border);
 }
 
 // Mixin: Icon Button
@@ -44,10 +62,10 @@
   width: var(--s-6);
   height: var(--s-6);
   min-width: var(--s-6);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-soft);
-  background: var(--bg-card-darker);
-  color: var(--text-muted);
+  border-radius: var(--app-radius-pill);
+  border: var(--app-border-width) solid var(--app-border);
+  background: var(--color-base-100);
+  color: var(--app-text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -57,10 +75,10 @@
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 5px 13px rgba(15, 23, 42, 0.5);
-    background: var(--bg-card-darker);
-    color: var(--text-secondary);
-    border-color: var(--border-highlight);
+    box-shadow: var(--app-shadow-1);
+    background: var(--color-base-200);
+    color: var(--app-text-secondary);
+    border-color: var(--app-border-highlight);
   }
 
   &:active:not(:disabled) {
@@ -74,17 +92,18 @@
 }
 
 // Mixin: Icon Button Primary
-// Botão circular com gradiente red
+// Botão circular com gradiente primary (lemonade green)
 @mixin icon-button-primary {
   @include icon-button;
-  background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
-  border-color: rgba(248, 113, 113, 0.8);
-  color: #ffffff;
-  box-shadow: var(--shadow-button);
+  background: var(--app-gradient-primary);
+  border-color: color-mix(in oklch, var(--color-primary) 80%, transparent);
+  color: var(--color-primary-content);
+  box-shadow: var(--app-shadow-button);
 
   &:hover:not(:disabled) {
-    box-shadow: var(--shadow-button-hover);
+    box-shadow: var(--app-shadow-button-hover);
     transform: translateY(-1px);
+    background: var(--app-gradient-primary);
   }
 
   &:active:not(:disabled) {
@@ -93,13 +112,13 @@
 }
 
 // Mixin: Gradient Button
-// Botão com gradiente red e glow effect
+// Botão com gradiente primary e glow effect
 @mixin gradient-button {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
+  background: var(--app-gradient-primary);
   border: none;
-  color: #ffffff;
+  color: var(--color-primary-content);
   cursor: pointer;
   transition: all 150ms ease;
 
@@ -111,13 +130,13 @@
     height: 180%;
     top: -70%;
     left: -10%;
-    background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.35), transparent 60%);
+    background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.25), transparent 60%);
     opacity: 0.7;
     pointer-events: none;
   }
 
   &:hover:not(:disabled) {
-    box-shadow: var(--shadow-button-hover);
+    box-shadow: var(--app-shadow-button-hover);
     transform: translateY(-1px);
   }
 
@@ -156,33 +175,71 @@
   justify-content: center;
   width: var(--s-6);
   height: var(--s-6);
-  border-radius: var(--radius-lg);
+  border-radius: var(--app-radius-lg);
   background: $bg-color;
-  border: 1px solid $border-color;
+  border: var(--app-border-width) solid $border-color;
   backdrop-filter: blur(8px);
   color: $icon-color;
   cursor: default;
 }
 
-// Mixin: Scrollbar Dark
-// Estilização de scrollbar para tema dark
-@mixin scrollbar-dark {
+// Mixin: Scrollbar Theme
+// Estilização de scrollbar para o tema atual
+@mixin scrollbar-themed {
   &::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
   &::-webkit-scrollbar-track {
-    background: var(--bg-shell);
+    background: var(--color-base-100);
     border-radius: 4px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--border-soft);
+    background: var(--app-border);
     border-radius: 4px;
 
     &:hover {
-      background: var(--border-highlight);
+      background: var(--app-border-highlight);
     }
+  }
+}
+
+// Backward compatibility alias
+@mixin scrollbar-dark {
+  @include scrollbar-themed;
+}
+
+// Mixin: Button Primary
+// Botão primário estilizado
+@mixin button-primary {
+  @include gradient-button;
+  border-radius: var(--app-radius-field);
+  padding: var(--s-3) var(--s-5);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+// Mixin: Field Control
+// Estilização para campos de entrada
+@mixin field-control {
+  background: var(--color-base-200);
+  border: var(--app-border-width) solid var(--app-border);
+  border-radius: var(--app-radius-field);
+  color: var(--app-text);
+  padding: var(--s-3) var(--s-4);
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 25%, transparent);
+  }
+
+  &::placeholder {
+    color: var(--app-text-muted);
   }
 }

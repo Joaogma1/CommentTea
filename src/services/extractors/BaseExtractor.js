@@ -25,14 +25,15 @@ export class BaseExtractor extends IExtractor {
   /**
    * @protected
    * @description Notifies progress to registered callback and sends message to extension
-   * @param {string} message - Progress message
+   * @param {string} message - Progress message (i18n key)
    * @param {number} progress - Progress value between 0 and 1
+   * @param {Object|null} params - Optional parameters for i18n interpolation
    */
-  notifyProgress(message, progress) {
-    console.log(`[Extractor Progress] ${message} (${Math.round(progress * 100)}%)`);
+  notifyProgress(message, progress, params = null) {
+    console.log(`[Extractor Progress] ${message} (${Math.round(progress * 100)}%)`, params || '');
 
     if (this.progressCallback) {
-      this.progressCallback(message, progress);
+      this.progressCallback(message, progress, params);
     }
 
     // Também envia mensagem para o popup via chrome.runtime
@@ -40,7 +41,8 @@ export class BaseExtractor extends IExtractor {
       chrome.runtime.sendMessage({
         type: 'extraction_progress',
         message,
-        progress
+        progress,
+        params
       });
     } catch (error) {
       // Silently fail if popup is not open

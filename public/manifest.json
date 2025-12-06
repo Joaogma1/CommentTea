@@ -41,11 +41,17 @@
   ],
   "host_permissions": [
     "https://www.youtube.com/*",
-    "https://youtube.com/*"
+    "https://youtube.com/*",
+    "https://generativelanguage.googleapis.com/*"
   ],
   "web_accessible_resources": [
     {
-      "resources": ["icons/*.png"],
+      "resources": [
+        "icons/*.png",
+        "fonts/*.woff2",
+        "content/overlay/styles/*.css",
+        "assets/i18n/*.json"
+      ],
       "matches": ["https://www.youtube.com/*", "https://youtube.com/*"]
     }
   ]

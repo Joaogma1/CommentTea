@@ -77,6 +77,10 @@ export class Comment {
   /**
    * @private
    * @description Normaliza o formato de likes (converte "1.2K" para número)
+   * Handles multiple regional formats:
+   * - US: 1,234 (comma as thousand separator)
+   * - PT-BR/EU: 1.234 (dot as thousand separator)
+   * - Mixed: 1.234,56 or 1,234.56
    * @param {string|number} likes - Likes em formato string ou número
    * @returns {number} Número normalizado de likes
    */
@@ -87,22 +91,68 @@ export class Comment {
 
     const likesStr = String(likes).trim().toUpperCase();
 
-    // Retorna 0 se vazio
-    if (!likesStr || likesStr === '0') {
+    // Retorna 0 se vazio ou texto indicando sem likes
+    if (!likesStr || likesStr === '0' || likesStr === 'NO LIKES' || likesStr === 'SEM CURTIDAS') {
       return 0;
     }
 
-    // Converte formato abreviado (1K, 1.2K, 1M, etc)
-    if (likesStr.includes('K')) {
-      return Math.round(parseFloat(likesStr.replace('K', '')) * 1000);
+    // Remove any non-numeric characters except K, M, B, comma, and dot
+    let cleanStr = likesStr.replace(/[^\dKMB.,]/g, '');
+
+    // Handle abbreviated formats (1K, 1.2K, 1M, 1.5B, etc)
+    if (cleanStr.includes('K')) {
+      // Extract the numeric part before K
+      const numStr = cleanStr.replace('K', '').replace(',', '.');
+      const num = parseFloat(numStr);
+      return isNaN(num) ? 0 : Math.round(num * 1000);
     }
-    if (likesStr.includes('M')) {
-      return Math.round(parseFloat(likesStr.replace('M', '')) * 1000000);
+    if (cleanStr.includes('M')) {
+      const numStr = cleanStr.replace('M', '').replace(',', '.');
+      const num = parseFloat(numStr);
+      return isNaN(num) ? 0 : Math.round(num * 1000000);
+    }
+    if (cleanStr.includes('B')) {
+      const numStr = cleanStr.replace('B', '').replace(',', '.');
+      const num = parseFloat(numStr);
+      return isNaN(num) ? 0 : Math.round(num * 1000000000);
     }
 
-    // Tenta converter diretamente para número
-    const num = parseInt(likesStr.replace(/[^0-9]/g, ''), 10);
-    return isNaN(num) ? 0 : num;
+    // Handle regional number formats
+    // If the string contains both . and , we need to determine which is the decimal separator
+    if (cleanStr.includes('.') && cleanStr.includes(',')) {
+      // Find positions of last occurrence
+      const lastDot = cleanStr.lastIndexOf('.');
+      const lastComma = cleanStr.lastIndexOf(',');
+
+      if (lastComma > lastDot) {
+        // European format: 1.234,56 -> 1234.56
+        cleanStr = cleanStr.replace(/\./g, '').replace(',', '.');
+      } else {
+        // US format: 1,234.56 -> 1234.56
+        cleanStr = cleanStr.replace(/,/g, '');
+      }
+    } else if (cleanStr.includes('.')) {
+      // Only dots - could be decimal or thousand separator
+      const parts = cleanStr.split('.');
+
+      // If last part has exactly 3 digits and there's more than one part,
+      // it's likely a thousand separator (e.g., "1.234" = 1234 in PT-BR)
+      if (parts.length >= 2 && parts[parts.length - 1].length === 3) {
+        // All parts except possibly the first should be 3 digits for thousand separators
+        const isThousandSep = parts.slice(1).every(p => p.length === 3);
+        if (isThousandSep) {
+          cleanStr = cleanStr.replace(/\./g, '');
+        }
+        // Otherwise keep as-is (e.g., "12.5" = 12.5)
+      }
+    } else if (cleanStr.includes(',')) {
+      // Only commas - treat as thousand separator (most common in likes display)
+      cleanStr = cleanStr.replace(/,/g, '');
+    }
+
+    // Parse the cleaned string
+    const num = parseFloat(cleanStr);
+    return isNaN(num) ? 0 : Math.round(num);
   }
 
   /**

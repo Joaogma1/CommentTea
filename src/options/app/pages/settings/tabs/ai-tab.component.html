@@ -1,0 +1,150 @@
+<!-- AI Settings Tab -->
+<section class="card">
+  <!-- Card Header -->
+  <div class="card-header">
+    <div class="card-header-left">
+      <div class="card-header-icon ai-icon">
+        <mat-icon>smart_toy</mat-icon>
+      </div>
+      <div class="card-header-title">
+        <div class="card-header-title-main">{{ 'settings.ai_title' | translate }}</div>
+        <div class="card-header-title-sub">{{ 'settings.ai_subtitle' | translate }}</div>
+      </div>
+    </div>
+    <div class="card-chip">Gemini AI</div>
+  </div>
+
+  <!-- Card Note -->
+  <p class="card-note">{{ 'settings.ai_note' | translate }}</p>
+
+  <!-- Form Fields -->
+  <form [formGroup]="formGroup">
+    <!-- API Key -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <mat-icon>vpn_key</mat-icon>
+        <div class="field-label">{{ 'settings.api_key' | translate }}</div>
+        @if (hasExistingKey()) {
+          <span class="key-status saved">
+            <mat-icon>check_circle</mat-icon>
+            {{ 'settings.key_configured' | translate }}
+          </span>
+        }
+      </div>
+      <div class="field-control api-key-control">
+        <mat-form-field appearance="outline" class="full-width">
+          <input matInput
+            formControlName="apiKey"
+            [type]="showApiKey() ? 'text' : 'password'"
+            [placeholder]="hasExistingKey() ? ('settings.api_key_placeholder_existing' | translate) : ('settings.api_key_placeholder' | translate)">
+          <button mat-icon-button matSuffix type="button" (click)="toggleApiKeyVisibility()"
+            [attr.aria-label]="showApiKey() ? 'Hide API key' : 'Show API key'">
+            <mat-icon>{{ showApiKey() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+        <div class="field-helper">
+          {{ 'settings.api_key_helper' | translate }}
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link">
+            Google AI Studio
+            <mat-icon class="external-link-icon">open_in_new</mat-icon>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Model Selection -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <mat-icon>memory</mat-icon>
+        <div class="field-label">{{ 'settings.model' | translate }}</div>
+      </div>
+      <div class="field-control">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-select formControlName="model" disableOptionCentering panelClass="dropdown-panel-below">
+            @for (model of models; track model.value) {
+              <mat-option [value]="model.value">{{ model.label | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Privacy Consent -->
+    <div class="field-group consent-group">
+      <mat-checkbox formControlName="privacyConsent" color="primary">
+        <span class="consent-text">{{ 'settings.privacy_consent' | translate }}</span>
+      </mat-checkbox>
+      <div class="field-helper consent-helper">
+        <a href="https://ai.google.dev/terms" target="_blank" rel="noopener noreferrer" class="link">
+          {{ 'settings.privacy_link' | translate }}
+          <mat-icon class="external-link-icon">open_in_new</mat-icon>
+        </a>
+      </div>
+    </div>
+
+    <!-- Test Connection Button -->
+    <div class="action-row">
+      <button type="button" class="btn-secondary" (click)="testConnection()"
+        [disabled]="isTesting() || formGroup.value.apiKey?.length === 0">
+        @if (isTesting()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>wifi_tethering</mat-icon>
+        }
+        <span>{{ 'settings.test_connection' | translate }}</span>
+      </button>
+
+      @if (hasExistingKey()) {
+        <button type="button" class="btn-danger" (click)="onRemoveKey()"
+          [disabled]="isRemoving()">
+          @if (isRemoving()) {
+            <mat-spinner diameter="18"></mat-spinner>
+          } @else {
+            <mat-icon>delete</mat-icon>
+          }
+          <span>{{ 'settings.remove_key' | translate }}</span>
+        </button>
+      }
+    </div>
+  </form>
+
+  <!-- Status Message -->
+  @if (statusMessage()) {
+    <div class="status-message" [class]="statusType()">
+      <mat-icon>
+        @switch (statusType()) {
+          @case ('success') { check_circle }
+          @case ('error') { error }
+          @default { info }
+        }
+      </mat-icon>
+      <span>{{ statusMessage() | translate }}</span>
+    </div>
+  }
+
+  <!-- Divider -->
+  <hr class="divider" />
+
+  <!-- Card Footer -->
+  <div class="card-footer">
+    <div class="footer-note">
+      @if (hasExistingKey()) {
+        <mat-icon class="footer-icon success">lock</mat-icon>
+        {{ 'settings.key_encrypted' | translate }}
+      } @else {
+        {{ 'settings.key_not_configured' | translate }}
+      }
+    </div>
+
+    @if (canSave()) {
+      <button type="button" class="btn-primary" (click)="onSave()" [disabled]="isSaving()">
+        @if (isSaving()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>save</mat-icon>
+        }
+        <span>{{ 'settings.save_button' | translate }}</span>
+      </button>
+    }
+  </div>
+</section>

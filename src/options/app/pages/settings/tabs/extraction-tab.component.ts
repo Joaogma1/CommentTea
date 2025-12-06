@@ -9,6 +9,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslateModule } from '@ngx-translate/core';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, SupportedLanguage } from '../../../../../shared/i18n/i18n.config';
@@ -22,6 +23,7 @@ import { SeryonSettings, SettingsService } from '../../../services/settings.serv
     ReactiveFormsModule,
     MatButtonModule,
     MatIconModule,
+    MatInputModule,
     MatSelectModule,
     MatFormFieldModule,
     TranslateModule
@@ -37,15 +39,12 @@ export class ExtractionTabComponent implements OnInit {
   readonly settingsService = this.settingsServiceInject;
   readonly languageService = this.languageServiceInject;
 
-  // Listas para os selects
-  readonly languages = SUPPORTED_LANGUAGES;
-  readonly scrollDelayOptions = this.settingsServiceInject.getScrollDelayOptions();
+  // Listas para os selects - usando spread para criar array mutável para o mat-select
+  readonly languages: SupportedLanguage[] = [...SUPPORTED_LANGUAGES];
 
   // Form group para os inputs
   readonly formGroup = new FormGroup({
-    language: new FormControl<SupportedLanguage>('en', { nonNullable: true }),
-    extractionMode: new FormControl<'incremental' | 'batch'>('incremental', { nonNullable: true }),
-    scrollDelay: new FormControl<number>(1500, { nonNullable: true })
+    language: new FormControl<SupportedLanguage>('en', { nonNullable: true })
   });
 
   // Signal reativo para os valores do form
@@ -60,22 +59,21 @@ export class ExtractionTabComponent implements OnInit {
     const formValue = this.formValues();
     const savedSettings = this.settingsService.settings();
 
-    return (
-      formValue.language !== savedSettings.language ||
-      formValue.extractionMode !== savedSettings.extractionMode ||
-      formValue.scrollDelay !== savedSettings.scrollDelay
-    );
+    return formValue.language !== savedSettings.language;
   });
 
   constructor() {
     // Effect para sincronizar o form quando as configurações são carregadas/alteradas externamente
     effect(() => {
       const settings = this.settingsService.settings();
-      this.formGroup.patchValue({
-        language: settings.language,
-        extractionMode: settings.extractionMode,
-        scrollDelay: settings.scrollDelay
-      }, { emitEvent: true }); // Garante que formValues seja atualizado
+      const currentValues = this.formGroup.getRawValue();
+
+      // Only update if values are different to avoid loops
+      if (currentValues.language !== settings.language) {
+        this.formGroup.patchValue({
+          language: settings.language
+        }, { emitEvent: false }); // Avoid triggering valueChanges loop
+      }
     });
 
     // Effect para atualizar status quando há mudanças

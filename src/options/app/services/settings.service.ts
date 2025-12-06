@@ -7,21 +7,58 @@ import {Injectable, signal} from '@angular/core';
 import {SupportedLanguage} from '../../../shared/i18n/i18n.config';
 
 /**
+ * Chaves de armazenamento
+ * Devem ser consistentes com outros serviços
+ */
+const LANGUAGE_STORAGE_KEY = 'user_language_preference';
+const GEMINI_SETTINGS_KEY = 'gemini_settings';
+
+/**
+ * Modelos disponíveis do Gemini
+ */
+export type GeminiModel = 'gemini-2.5-flash' | 'gemini-2.0-flash';
+
+/**
+ * Interface para configurações do Gemini AI
+ */
+export interface GeminiSettings {
+  /** Chave API criptografada (nunca armazena em texto plano) */
+  encryptedApiKey: string | null;
+  /** Se o Gemini AI está habilitado */
+  enabled: boolean;
+  /** Modelo selecionado */
+  model: GeminiModel;
+  /** Se o usuário consentiu com o envio de dados para a API */
+  privacyConsent: boolean;
+  /** Timestamp da última validação bem-sucedida da chave */
+  lastValidated: string | null;
+}
+
+/**
  * Interface para as configurações da extensão Seryon
  */
 export interface SeryonSettings {
   language: SupportedLanguage;
-  extractionMode: 'incremental' | 'batch';
-  scrollDelay: number; // 1000-5000ms, step 500
+  gemini: GeminiSettings;
 }
+
+/**
+ * Configurações padrão do Gemini
+ */
+const DEFAULT_GEMINI_SETTINGS: GeminiSettings = {
+  encryptedApiKey: null,
+  enabled: false,
+  model: 'gemini-2.5-flash',
+  privacyConsent: false,
+  lastValidated: null
+};
 
 /**
  * Configurações padrão
  */
 const DEFAULT_SETTINGS: SeryonSettings = {
   language: 'en',
-  extractionMode: 'incremental',
-  scrollDelay: 1500
+  gemini: DEFAULT_GEMINI_SETTINGS
 };
 
 @Injectable({
@@ -52,23 +89,26 @@ export class SettingsService {
    */
   async loadSettings(): Promise<void> {
     try {
-      const result = await chrome.storage.sync.get(['language', 'extractionMode', 'scrollDelay']);
+      const result = await chrome.storage.sync.get([LANGUAGE_STORAGE_KEY, GEMINI_SETTINGS_KEY]);
+
+      const geminiSettings: GeminiSettings = result[GEMINI_SETTINGS_KEY]
+        ? { ...DEFAULT_GEMINI_SETTINGS, ...result[GEMINI_SETTINGS_KEY] }
+        : DEFAULT_GEMINI_SETTINGS;
 
       const loadedSettings: SeryonSettings = {
-        language: result['language'] || DEFAULT_SETTINGS.language,
-        extractionMode: result['extractionMode'] || DEFAULT_SETTINGS.extractionMode,
-        scrollDelay: result['scrollDelay'] || DEFAULT_SETTINGS.scrollDelay
+        language: result[LANGUAGE_STORAGE_KEY] || DEFAULT_SETTINGS.language,
+        gemini: geminiSettings
       };
 
       this.settings.set(loadedSettings);
-      this.savedSettings = { ...loadedSettings };
+      this.savedSettings = this.deepClone(loadedSettings);
       this.hasUnsavedChanges.set(false);
 
       console.log('[SettingsService] Settings loaded:', loadedSettings);
     } catch (error) {
       console.error('[SettingsService] Failed to load settings:', error);
       this.settings.set(DEFAULT_SETTINGS);
-      this.savedSettings = { ...DEFAULT_SETTINGS };
+      this.savedSettings = this.deepClone(DEFAULT_SETTINGS);
     }
   }
 
@@ -78,19 +118,22 @@ export class SettingsService {
    */
   async saveSettings(settings: Partial<SeryonSettings>): Promise<void> {
     try {
+      const current = this.settings();
       const updatedSettings: SeryonSettings = {
-        ...this.settings(),
-        ...settings
+        ...current,
+        ...settings,
+        gemini: settings.gemini
+          ? { ...current.gemini, ...settings.gemini }
+          : current.gemini
       };
 
       await chrome.storage.sync.set({
-        language: updatedSettings.language,
-        extractionMode: updatedSettings.extractionMode,
-        scrollDelay: updatedSettings.scrollDelay
+        [LANGUAGE_STORAGE_KEY]: updatedSettings.language,
+        [GEMINI_SETTINGS_KEY]: updatedSettings.gemini
       });
 
       this.settings.set(updatedSettings);
-      this.savedSettings = { ...updatedSettings };
+      this.savedSettings = this.deepClone(updatedSettings);
       this.hasUnsavedChanges.set(false);
 
       console.log('[SettingsService] Settings saved:', updatedSettings);
@@ -121,20 +164,21 @@ export class SettingsService {
     const current = this.settings();
     const saved = this.savedSettings;
 
-    const hasChanges = (
-      current.language !== saved.language ||
-      current.extractionMode !== saved.extractionMode ||
-      current.scrollDelay !== saved.scrollDelay
-    );
+    const hasLanguageChanges = current.language !== saved.language;
+    const hasGeminiChanges =
+      current.gemini.enabled !== saved.gemini.enabled ||
+      current.gemini.model !== saved.gemini.model ||
+      current.gemini.privacyConsent !== saved.gemini.privacyConsent ||
+      current.gemini.encryptedApiKey !== saved.gemini.encryptedApiKey;
 
-    this.hasUnsavedChanges.set(hasChanges);
+    this.hasUnsavedChanges.set(hasLanguageChanges || hasGeminiChanges);
   }
 
   /**
    * Reverte para as configurações salvas
    */
   revertToSaved(): void {
-    this.settings.set({ ...this.savedSettings });
+    this.settings.set(this.deepClone(this.savedSettings));
     this.hasUnsavedChanges.set(false);
   }
 
@@ -146,14 +190,31 @@ export class SettingsService {
   }
 
   /**
-   * Obtém opções de scroll delay (1000-5000ms, step 500)
+   * Verifica se há uma chave API configurada
    */
-  getScrollDelayOptions(): number[] {
-    const options: number[] = [];
-    for (let value = 1000; value <= 5000; value += 500) {
-      options.push(value);
-    }
-    return options;
+  hasApiKey(): boolean {
+    return this.settings().gemini.encryptedApiKey !== null;
+  }
+
+  /**
+   * Remove a chave API
+   */
+  async removeApiKey(): Promise<void> {
+    await this.saveSettings({
+      gemini: {
+        ...this.settings().gemini,
+        encryptedApiKey: null,
+        enabled: false,
+        lastValidated: null
+      }
+    });
+  }
+
+  /**
+   * Clona profundamente um objeto
+   * @param obj - Objeto a ser clonado
+   */
+  private deepClone<T>(obj: T): T {
+    return JSON.parse(JSON.stringify(obj));
   }
 }
-

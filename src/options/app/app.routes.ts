@@ -49,6 +49,10 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/settings/tabs/appearance-tab.component').then(m => m.AppearanceTabComponent)
           },
           {
+            path: 'ai',
+            loadComponent: () => import('./pages/settings/tabs/ai-tab.component').then(m => m.AiTabComponent)
+          },
+          {
             path: 'about',
             loadComponent: () => import('./pages/settings/tabs/about-tab.component').then(m => m.AboutTabComponent)
           }

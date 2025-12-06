@@ -27,7 +27,7 @@
 .tabs {
   display: flex;
   gap: 24px;
-  border-bottom: 1px solid #18181f;
+  border-bottom: 1px solid var(--app-border);
   margin-bottom: 4px;
   overflow-x: auto;
 
@@ -52,8 +52,8 @@
 }
 
 .tab-active {
-  color: #ffffff;
-  font-weight: 500;
+  color: var(--color-primary);
+  font-weight: 600;
 
   &::after {
     content: "";
@@ -63,7 +63,7 @@
     bottom: -1px;
     height: 3px;
     border-radius: 999px 999px 0 0;
-    background: radial-gradient(circle at 0 0, var(--accent-red-light) 0%, var(--accent-red) 40%, var(--accent-red-dark) 100%);
+    background: var(--app-gradient-primary);
   }
 }
 

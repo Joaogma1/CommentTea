@@ -1,75 +1,87 @@
 {
   "header": {
     "logo_alt": "Seryon",
-    "history_button": "Ver historial de extracciones",
+    "history_button": "Ver tu historial",
     "settings_button": "Configuración",
-    "mode_label": "Modo de extracción"
+    "mode_label": "Modo de captura"
   },
   "mode": {
     "incremental": "Incremental",
     "bulk": "Lote"
   },
   "fallback": {
-    "title": "Ups, intenta de nuevo más tarde...",
-    "not_video": "Navega a un vídeo de YouTube",
-    "not_supported": "Plataforma no compatible",
-    "detecting": "Detectando plataforma..."
+    "title": "Sin problema, intentémoslo de nuevo...",
+    "not_video": "Ve a un vídeo de YouTube para empezar",
+    "not_supported": "Esta plataforma aún no es compatible",
+    "detecting": "Buscando una plataforma compatible..."
   },
   "platform": {
     "detected": "{{platform}} detectado",
-    "youtube_active": "YouTube activo"
+    "youtube_active": "YouTube listo"
   },
   "sync_card": {
-    "resync_needed": "Resincronización Recomendada",
-    "video_extracted": "Vídeo Extraído",
-    "last_extraction": "Última extracción",
+    "resync_needed": "Una actualización ayudaría",
+    "video_extracted": "Vídeo Capturado",
+    "last_extraction": "Última captura",
     "comments_count": "{{count}} comentarios",
-    "currently_in_video": "Actualmente en el vídeo",
-    "message_synced": "✓ Sincronizado hace {{hours}}h - Datos actualizados",
-    "message_synced_no_hours": "✓ Sincronizado - Datos actualizados",
+    "currently_in_video": "Viendo ahora",
+    "message_synced": "¡Todo bien! Sincronizado hace {{hours}}h",
+    "message_synced_no_hours": "¡Todo bien! Datos actualizados",
     "hours_suffix": "h",
     "days_suffix": "d",
     "less_than_hour": "< 1 h",
-    "new_comments_detected": "{{count}} nuevos comentarios detectados",
-    "previous_incomplete": "Extracción anterior incompleta",
-    "resync_recommended_message": "Resincronización recomendada: {{reasons}}",
+    "new_comments_detected": "{{count}} comentarios nuevos encontrados",
+    "previous_incomplete": "La última captura no se completó",
+    "resync_recommended_message": "Una actualización rápida ayudaría: {{reasons}}",
     "synced_hours_ago": "Sincronizado hace {{hours}}h"
   },
   "welcome": {
-    "title": "Extraer Comentarios",
-    "description": "Haz clic en el botón de abajo para capturar todos los comentarios de este vídeo con análisis completo y estadísticas detalladas.",
+    "title": "Capturar Comentarios",
+    "description": "¿Listo para recopilar todos los comentarios de este vídeo? Obtendrás análisis completo y estadísticas detalladas.",
     "features": {
       "comments": "Comentarios y respuestas",
       "analytics": "Estadísticas completas",
-      "export": "Exportación en JSON"
+      "export": "Exportación JSON"
     }
   },
   "progress": {
-    "starting": "Iniciando extracción...",
-    "completed": "¡Extracción completada!",
-    "detecting_platform": "Detectando plataforma...",
-    "platform_detected": "Plataforma detectada: {{platform}}",
-    "comments_section_loaded": "Sección de comentarios cargada",
+    "starting": "Comenzando...",
+    "completed": "¡Listo!",
+    "detecting_platform": "Buscando una plataforma compatible...",
+    "platform_detected": "{{platform}} encontrado",
+    "checking_history": "Revisando tu historial...",
+    "comments_section_loaded": "Sección de comentarios lista",
     "sorting": "Ordenando por más recientes...",
     "all_loaded": "Todos los comentarios cargados",
+    "loaded_all": "¡Genial! Todos los {{count}} comentarios cargados",
+    "loaded_partial": "Ya tenemos {{current}} de {{expected}} comentarios",
     "replies_expanded": "Respuestas expandidas",
-    "comments_extracted": "Comentarios extraídos",
-    "metadata_extracted": "Metadatos extraídos",
-    "bulk_starting": "Iniciando extracción por lotes...",
-    "bulk_completed": "¡Extracción por lotes completada!",
-    "saving": "Guardando resultados...",
-    "loading_comments": "Cargando comentarios...",
-    "loading_comments_single": "Cargando {{count}} comentarios...",
-    "loading_comments_count": "Cargando comentarios... ({{current}}/{{total}})",
-    "expanding_replies": "Expandiendo respuestas...",
-    "expanding_replies_count": "Expandiendo respuestas... ({{current}}/{{total}})",
-    "extracting_data": "Extrayendo datos de comentarios...",
-    "extracting_comments_count": "Extrayendo comentarios... ({{current}}/{{total}})",
+    "comments_extracted": "Comentarios capturados",
+    "metadata_extracted": "Información del vídeo capturada",
+    "bulk_starting": "Iniciando captura por lotes...",
+    "bulk_completed": "¡Captura por lotes completada!",
+    "saving": "Guardando tus resultados...",
+    "saving_results": "Guardando tus resultados...",
+    "loading_comments": "Recopilando {{count}} comentarios...",
+    "loading_comments_progress": "Recopilando comentarios... ({{current}}/{{target}})",
+    "loading_comments_found": "Recopilando comentarios... ({{current}} encontrados)",
+    "loading_comments_single": "Recopilando {{count}} comentarios...",
+    "loading_comments_count": "Recopilando comentarios... ({{current}}/{{total}})",
+    "expanding_replies": "Abriendo respuestas... ({{current}}/{{total}})",
+    "expanding_replies_count": "Abriendo respuestas... ({{current}}/{{total}})",
+    "extracting_data": "Leyendo datos de comentarios...",
+    "extracting_comments": "Capturando comentarios... ({{current}}/{{total}})",
+    "extracting_comments_count": "Capturando comentarios... ({{current}}/{{total}})",
     "loading_with_target": "Cargando... ({{current}}/{{total}})",
-    "loading_items": "Cargando... ({{current}} elementos)"
+    "loading_items": "Cargando... ({{current}} elementos)",
+    "retry_attempt": "[Intento {{attempt}}] {{message}}",
+    "missing_comments_retry": "Intento {{attempt}}: Buscando {{count}} comentarios más...",
+    "found_new_comments": "Encontrados {{count}} comentarios nuevos, intentando de nuevo...",
+    "extraction_partial": "¡Listo! {{actual}}/{{expected}} comentarios ({{percentage}}%)",
+    "extraction_success": "¡Perfecto! Todos los {{count}} comentarios capturados"
   },
   "results": {
-    "video_info": "Información del Vídeo",
+    "video_info": "Detalles del Vídeo",
     "title": "Título:",
     "channel": "Canal:",
     "views": "Vistas:",
@@ -78,69 +90,106 @@
     "total": "Total",
     "main_comments": "Principales",
     "replies": "Respuestas",
-    "total_likes": "Me gusta Totales",
-    "extracted_comments": "Comentarios Extraídos",
-    "more_comments": "+ {{count}} comentarios no mostrados"
+    "total_likes": "Total de Me gusta",
+    "extracted_comments": "Comentarios Capturados",
+    "more_comments": "+ {{count}} comentarios más"
   },
   "comment": {
     "author": "Autor",
-    "badge_owner": "PROPIETARIO",
+    "badge_owner": "CREADOR",
     "badge_pinned": "FIJADO"
   },
   "buttons": {
-    "extract": "Extraer",
-    "resync": "Resincronizar",
-    "resync_anyway": "Resincronizar de todos modos",
-    "resync_now": "Resincronizar ahora",
+    "extract": "Capturar",
+    "resync": "Actualizar",
+    "resync_anyway": "Actualizar de todos modos",
+    "resync_now": "Actualizar ahora",
     "view_saved": "Ver datos guardados",
     "view_history": "Ver historial",
-    "open_settings": "Abrir Configuración",
+    "open_settings": "Configuración",
     "export_json": "Exportar JSON",
     "back": "Volver",
     "clear_history": "Limpiar historial",
-    "open_video": "Abrir vídeo en YouTube",
+    "open_video": "Abrir en YouTube",
+    "go_to_youtube": "Ir a YouTube",
     "view_details": "Ver detalles",
     "save": "Guardar"
   },
   "history": {
-    "title": "Historial de Extracciones",
-    "empty": "No hay extracciones guardadas",
-    "confirm_clear": "¿Estás seguro de que quieres borrar todo el historial? Esta acción no se puede deshacer.",
-    "extracted_at": "Extraído el"
+    "title": "Tu Historial",
+    "empty": "Aún no hay capturas guardadas",
+    "confirm_clear": "¿Borrar todo el historial? No se puede deshacer.",
+    "extracted_at": "Capturado"
   },
   "settings": {
     "title": "Configuración",
-    "subtitle": "Configurar el comportamiento de la extensión de extracción de comentarios.",
-    "card_title": "Extracción de Comentarios",
-    "card_subtitle": "Controla cómo Seryon lee los comentarios de videos abiertos.",
-    "card_note": "Estas configuraciones afectan cómo la extensión desplaza y recopila comentarios cuando activas una extracción.",
+    "subtitle": "Personaliza cómo funciona Seryon para ti",
+    "card_title": "Captura de Comentarios",
+    "card_subtitle": "Configura cómo Seryon recopila comentarios de los vídeos",
+    "card_note": "Estas opciones controlan cómo la extensión navega y recopila comentarios durante la captura.",
+    "card_chip": "Seryon • Web",
+    "smart_extraction_mode": "Extracción Inteligente (Automática)",
+    "smart_extraction_helper": "Detecta automáticamente nuevos comentarios y actualiza los existentes de manera eficiente.",
     "language": "Idioma",
     "language_selector": "Idioma",
-    "extraction_mode": "Modo de Extracción",
-    "extraction_mode_description": "Elige cómo la extensión debe extraer los comentarios de YouTube.",
+    "extraction_mode": "Modo de Captura",
+    "extraction_mode_description": "Elige cómo se deben recopilar los comentarios de YouTube.",
     "mode_incremental": "Incremental",
-    "mode_incremental_description": "Extrae comentarios mientras carga la página. Más rápido para pocos comentarios.",
-    "mode_incremental_full": "Incremental – extrae mientras se carga la página",
+    "mode_incremental_description": "Captura comentarios mientras carga la página. Ideal para vídeos con pocos comentarios.",
+    "mode_incremental_full": "Incremental – captura mientras se carga la página",
     "mode_batch": "Lote",
     "mode_bulk": "Lote (Recomendado)",
-    "mode_bulk_description": "Carga todos los comentarios primero, luego extrae. Más preciso y confiable para vídeos con muchos comentarios.",
-    "mode_batch_full": "Lote – extracción profunda para hilos largos",
-    "advanced": "Configuración Avanzada",
-    "advanced_description": "Ajustes finos para optimizar la extracción.",
-    "scroll_delay": "Retraso base de desplazamiento (ms)",
-    "scroll_delay_hint": "Tiempo de espera entre cada desplazamiento. El sistema aumenta automáticamente este retraso si YouTube carga comentarios lentamente.",
+    "mode_bulk_description": "Carga todos los comentarios primero, luego captura. Más completo y confiable para vídeos con muchos comentarios.",
+    "mode_batch_full": "Lote – captura completa para hilos largos",
+    "advanced": "Opciones Avanzadas",
+    "advanced_description": "Ajuste fino del proceso de captura.",
     "current_value": "{{value}}ms",
-    "status_saved": "Todos los cambios están guardados en este perfil del navegador.",
+    "status_saved": "Tu configuración está guardada en este perfil del navegador.",
     "status_unsaved": "Tienes cambios sin guardar.",
     "save_button": "Guardar cambios",
     "save": "Guardar Configuración",
     "saving": "Guardando...",
-    "save_success": "✓ ¡Configuración guardada con éxito!",
-    "save_error": "✗ Error al guardar la configuración",
+    "save_success": "¡Configuración guardada!",
+    "save_error": "No se pudo guardar",
     "restore_defaults": "Restaurar Predeterminados",
     "restore_message": "Configuración restablecida. Haz clic en \"Guardar\" para confirmar.",
-    "version": "Seryon Extension v1.0.0",
-    "github": "GitHub"
+    "version": "Seryon v1.0.0",
+    "github": "GitHub",
+    "appearance_title": "Apariencia",
+    "theme": "Tema",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro",
+    "theme_system": "Sistema",
+    "preview_title": "Vista Previa",
+    "preview_success": "Éxito",
+    "preview_success_desc": "Así se ven los mensajes de éxito con tu tema actual.",
+    "preview_warning": "Atención",
+    "preview_warning_desc": "Así se ven los avisos con tu tema actual.",
+    "preview_info": "Información",
+    "preview_info_desc": "Así se ve la información con tu tema actual.",
+    "ai_title": "Gemini AI",
+    "ai_subtitle": "Configura el análisis de comentarios con IA",
+    "ai_note": "Usa Gemini AI de Google para analizar el sentimiento de los comentarios, categorizar temas y obtener información. Tu clave API está cifrada y almacenada solo en tu navegador.",
+    "api_key": "Clave API",
+    "api_key_placeholder": "Ingresa tu clave API de Gemini",
+    "api_key_placeholder_existing": "Ingresa nueva clave para reemplazar la existente",
+    "api_key_helper": "Obtén tu clave API gratuita en",
+    "key_configured": "Configurada",
+    "model": "Modelo",
+    "model_flash": "Gemini 2.5 Flash (Recomendado)",
+    "model_pro": "Gemini 2.0 Flash",
+    "test_connection": "Probar Conexión",
+    "testing": "Probando conexión...",
+    "test_success": "¡Conexión exitosa! Clave API válida.",
+    "test_failed": "Conexión fallida. Verifica tu clave API.",
+    "privacy_consent": "Acepto enviar datos de comentarios a la API Gemini de Google para su análisis",
+    "privacy_link": "Ver Términos de Servicio de Gemini",
+    "remove_key": "Eliminar Clave",
+    "key_saved": "Clave API guardada de forma segura",
+    "key_removed": "Clave API eliminada",
+    "key_encrypted": "Tu clave API está cifrada",
+    "key_not_configured": "Ninguna clave API configurada",
+    "api_key_required": "Por favor, ingresa una clave API"
   },
   "nav": {
     "home": "Inicio",
@@ -152,11 +201,12 @@
     "general": "General",
     "extraction": "Extracción",
     "appearance": "Apariencia",
+    "ai": "IA",
     "about": "Acerca de"
   },
   "placeholder": {
-    "title": "En Construcción",
-    "coming_soon": "Esta función estará disponible próximamente."
+    "title": "Próximamente",
+    "coming_soon": "Estamos trabajando en esta función. ¡Mantente atento!"
   },
   "languages": {
     "en": "English",
@@ -170,20 +220,70 @@
     "ru": "Русский"
   },
   "errors": {
-    "connection": "Error al conectar con la página. Recarga la página de YouTube.",
-    "extraction": "Error de extracción: {{message}}",
-    "history_load": "Error al cargar el historial",
-    "history_clear": "Error al limpiar el historial",
-    "already_extracting": "Extracción ya en progreso",
-    "page_not_supported": "La página actual no está soportada. Por favor, navega a un vídeo de YouTube.",
+    "connection": "No pudimos conectar con la página. Intenta recargar YouTube.",
+    "extraction": "Algo salió mal: {{message}}",
+    "extraction_failed": "La captura falló: {{error}}",
+    "extraction_timeout": "Está tardando más de lo esperado. Por favor, inténtalo de nuevo.",
+    "history_load": "No se pudo cargar tu historial",
+    "history_clear": "No se pudo limpiar el historial",
+    "already_extracting": "Ya estamos trabajando en una captura. Espera un momento.",
+    "page_not_supported": "Esta página no es compatible. Ve a un vídeo de YouTube para empezar.",
     "no_active_tab": "No se encontró pestaña activa",
-    "content_script_failed": "Error al comunicar con el script de contenido. Por favor, recarga la página.",
-    "max_retries": "Se alcanzó el número máximo de intentos",
-    "invalid_response": "Respuesta inválida del script de contenido"
+    "no_compatible_extractor": "Esta página aún no es compatible. Navega a un vídeo de YouTube.",
+    "content_script_failed": "Perdimos la conexión con la página. Recarga e inténtalo de nuevo.",
+    "max_retries": "Lo intentamos varias veces, pero no pudimos completar",
+    "invalid_response": "Recibimos una respuesta inesperada. Inténtalo de nuevo.",
+    "selector_not_found": "No encontramos {{selector}} en la página. YouTube puede haber cambiado.",
+    "comments_disabled": "Los comentarios están desactivados en este vídeo.",
+    "retry_failed": "El intento {{attempt}} no funcionó: {{message}}"
   },
   "tooltips": {
-    "youtube_active": "YouTube activo",
-    "sync_now": "Sincronizar ahora",
-    "time_since_sync": "Tiempo desde la última sincronización"
+    "youtube_active": "YouTube listo",
+    "sync_now": "Actualizar ahora",
+    "time_since_sync": "Tiempo desde la última captura"
+  },
+  "sidebar": {
+    "footer_title": "Asistente de Comentarios Seryon",
+    "footer_experimental": "Experimental"
+  },
+  "overlay": {
+    "title": "Seryon",
+    "status": {
+      "extracted": "Comentarios extraídos",
+      "not_extracted": "Sin extracción aún",
+      "extracting": "Extrayendo...",
+      "error": "Extracción fallida"
+    },
+    "tabs": {
+      "all": "Todos los Comentarios",
+      "categories": "Categorías",
+      "tone": "Tono",
+      "audience": "Audiencia",
+      "settings": "Configuración"
+    },
+    "actions": {
+      "tag": "Etiquetar",
+      "copy": "Copiar",
+      "flag": "Marcar",
+      "copied": "¡Copiado!"
+    },
+    "stats": {
+      "total": "Total",
+      "positive": "Positivo",
+      "negative": "Negativo",
+      "neutral": "Neutral"
+    },
+    "search": {
+      "placeholder": "Buscar comentarios..."
+    },
+    "extract": {
+      "button": "Extraer Comentarios",
+      "view": "Ver Comentarios"
+    },
+    "drawer": {
+      "close": "Cerrar",
+      "switch_position": "Cambiar posición"
+    },
+    "no_comments": "Aún no se han extraído comentarios"
   }
 }

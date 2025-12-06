@@ -14,7 +14,15 @@ chrome.runtime.onInstalled.addListener((details) => {
 
 // Listener para mensagens
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  console.log("Message received:", message);
+  console.log("[Seryon Background] Message received:", message);
+
+  // Handle openOptionsPage request from content script
+  if (message.type === 'openOptionsPage') {
+    chrome.runtime.openOptionsPage();
+    sendResponse({ success: true });
+    return true;
+  }
+
   sendResponse({ success: true });
   return true;
 });

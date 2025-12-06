@@ -1,16 +1,16 @@
 /**
  * Options Page Styles - Seryon Extension
- * Dark Liquid Glass Theme - Matching Popup Design
+ * Lemonade Theme - Matching Popup Design
  */
 
-// Importa design system do popup
-@use '../../popup/styles/variables' as vars;
-@use '../../popup/styles/mixins';
+// Importa design system
+@use '../styles/variables' as vars;
+@use '../styles/mixins';
 
 :host {
   display: block;
   min-height: 100vh;
-  background: var(--bg-shell);
+  background: var(--color-base-100);
   font-family: var(--font-family);
 }
 
@@ -18,7 +18,7 @@
   max-width: 800px;
   margin: 0 auto;
   min-height: 100vh;
-  background: var(--bg-shell);
+  background: var(--color-base-100);
 }
 
 // ============================================================================
@@ -26,9 +26,9 @@
 // ============================================================================
 
 .options-header {
-  background: var(--bg-header);
-  border-bottom: 1px solid var(--border-highlight);
-  color: var(--text-main);
+  background: var(--color-base-100);
+  border-bottom: var(--app-border-width) solid var(--app-border);
+  color: var(--app-text);
   padding: var(--s-6) var(--s-5);
   text-align: center;
 
@@ -36,19 +36,19 @@
     width: 55px;
     height: auto;
     margin-bottom: var(--s-3);
-    filter: drop-shadow(0 8px 21px rgba(255, 0, 0, 0.3));
+    filter: drop-shadow(0 8px 21px color-mix(in oklch, var(--color-primary) 30%, transparent));
   }
 
   h1 {
     font-size: 24px;
     font-weight: 700;
-    color: var(--text-main);
+    color: var(--app-text);
     margin: 0 0 var(--s-2) 0;
     letter-spacing: 0.02em;
   }
 
   .subtitle {
-    color: var(--text-muted);
+    color: var(--app-text-muted);
     font-size: 13px;
     line-height: 1.5;
     max-width: 500px;
@@ -66,7 +66,7 @@
   margin: 0 auto;
   overflow-y: auto;
 
-  @include mixins.scrollbar-dark;
+  @include mixins.scrollbar-themed;
 }
 
 // ============================================================================
@@ -83,13 +83,13 @@
   h2 {
     font-size: 16px;
     font-weight: 600;
-    color: var(--text-main);
+    color: var(--app-text);
     margin: 0 0 var(--s-3) 0;
     letter-spacing: 0.01em;
   }
 
   .section-description {
-    color: var(--text-muted);
+    color: var(--app-text-muted);
     font-size: 13px;
     margin-bottom: var(--s-4);
     line-height: 1.6;
@@ -117,29 +117,29 @@ mat-card-content {
   width: 100%;
   padding: var(--s-4);
   font-size: 14px;
-  background: var(--bg-input);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  color: var(--text-main);
+  background: var(--color-base-200);
+  border: var(--app-border-width) solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-text);
   cursor: pointer;
   transition: all 150ms ease;
   font-family: var(--font-family);
   font-weight: 500;
 
   &:hover {
-    border-color: var(--border-highlight);
-    background: var(--bg-card);
+    border-color: var(--app-border-highlight);
+    background: var(--color-base-300);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--accent-red);
-    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 20%, transparent);
   }
 
   option {
-    background: var(--bg-card-darker);
-    color: var(--text-main);
+    background: var(--color-base-100);
+    color: var(--app-text);
     padding: var(--s-3);
     font-size: 14px;
   }
@@ -162,13 +162,13 @@ mat-card-content {
   gap: var(--s-1);
 
   strong {
-    color: var(--text-main);
+    color: var(--app-text);
     font-size: 14px;
     font-weight: 600;
   }
 
   .setting-hint {
-    color: var(--text-muted);
+    color: var(--app-text-muted);
     font-size: 12px;
     font-weight: normal;
     line-height: 1.5;
@@ -184,10 +184,10 @@ mat-card-content {
 
 .number-input {
   padding: var(--s-3);
-  background: var(--bg-input);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  color: var(--text-main);
+  background: var(--color-base-200);
+  border: var(--app-border-width) solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-text);
   font-size: 14px;
   width: 150px;
   font-family: var(--font-family);
@@ -195,13 +195,13 @@ mat-card-content {
   transition: all 150ms ease;
 
   &:hover {
-    border-color: var(--border-highlight);
+    border-color: var(--app-border-highlight);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--accent-red);
-    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 20%, transparent);
   }
 
   // Remove spinner arrows
@@ -217,7 +217,7 @@ mat-card-content {
 }
 
 .current-value {
-  color: var(--text-muted);
+  color: var(--app-text-muted);
   font-weight: 500;
   font-size: 13px;
 }
@@ -231,21 +231,21 @@ mat-card-content {
   @include mixins.fade-in;
   margin-top: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--radius-sm);
+  border-radius: var(--app-radius-sm);
   text-align: center;
   font-size: 13px;
   font-weight: 500;
 
   &.success {
-    background: rgba(34, 197, 94, 0.1);
+    background: var(--app-success-bg);
     color: var(--color-success);
-    border: 1px solid rgba(34, 197, 94, 0.3);
+    border: var(--app-border-width) solid color-mix(in oklch, var(--color-success) 40%, transparent);
   }
 
   &.error {
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--app-error-bg);
     color: var(--color-error);
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: var(--app-border-width) solid color-mix(in oklch, var(--color-error) 40%, transparent);
   }
 }
 
@@ -254,22 +254,22 @@ mat-card-content {
 // ============================================================================
 
 .options-footer {
-  background: var(--bg-card-darker);
-  border-top: 1px solid var(--border-soft);
+  background: var(--color-base-100);
+  border-top: var(--app-border-width) solid var(--app-border);
   padding: var(--s-4);
   text-align: center;
-  color: var(--text-muted);
+  color: var(--app-text-muted);
   font-size: 12px;
 
   a {
-    color: var(--accent-red);
+    color: var(--color-primary);
     text-decoration: none;
     font-weight: 600;
     transition: all 150ms ease;
 
     &:hover {
       text-decoration: underline;
-      color: var(--accent-red-light);
+      color: color-mix(in oklch, var(--color-primary) 80%, var(--color-base-content));
     }
   }
 }
@@ -321,5 +321,75 @@ mat-card-content {
 [dir="rtl"] {
   .input-row {
     flex-direction: row-reverse;
+  }
+}
+
+// ============================================================================
+// Theme Toggle
+// ============================================================================
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+
+  .theme-toggle-button {
+    @include mixins.icon-button;
+    width: 40px;
+    height: 40px;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    &:hover {
+      background: var(--color-base-300);
+      border-color: var(--color-primary);
+    }
+  }
+
+  .theme-label {
+    color: var(--app-text-muted);
+    font-size: 13px;
+  }
+}
+
+// Mixin for scrollbar (backward compatibility)
+@mixin scrollbar-themed {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--color-base-100);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--app-border);
+    border-radius: 4px;
+
+    &:hover {
+      background: var(--app-border-highlight);
+    }
+  }
+}
+
+// Mixin for fade-in animation
+@mixin fade-in {
+  animation: fadeIn 300ms ease-out forwards;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
