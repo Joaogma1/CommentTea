@@ -70,10 +70,11 @@ export class AppComponent implements OnInit {
   readonly showHistory = signal<boolean>(false);
   readonly hasExtractedBefore = signal<boolean>(false);
   readonly isLoadingState = signal<boolean>(true);
+  readonly hasYoutubeApiKey = signal<boolean>(false);
 
   // Computed signals
   readonly isSupported = computed(() => this.platformInfo()?.isSupported ?? false);
-  readonly canExtract = computed(() => this.isSupported() && !this.isExtracting() && !this.isAnalyzing());
+  readonly canExtract = computed(() => this.isSupported() && !this.isExtracting() && !this.isAnalyzing() && this.hasYoutubeApiKey());
   readonly platformStatusIcon = computed(() => this.isSupported() ? 'check_circle' : 'warning');
   readonly platformStatusColor = computed(() => this.isSupported() ? 'primary' : 'warn');
   readonly platformStatusText = computed(() => {
@@ -141,7 +142,25 @@ export class AppComponent implements OnInit {
       this.checkExtractionHistory();
       this.autoScrollToComments();
       this.setupAnalyzingListener();
+      this.checkYoutubeApiKey();
     }, 100);
+  }
+
+  /**
+   * Verifica se a API key do YouTube está configurada
+   */
+  private checkYoutubeApiKey(): void {
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+      chrome.storage.sync.get(['youtube_api_settings'], (result) => {
+        const settings = result['youtube_api_settings'] as { encryptedApiKey?: string } | undefined;
+        const hasKey = !!(settings && settings.encryptedApiKey);
+        this.hasYoutubeApiKey.set(hasKey);
+        console.log('[AppComponent] YouTube API key configured:', hasKey);
+      });
+    } else {
+      // Fallback para desenvolvimento local
+      this.hasYoutubeApiKey.set(false);
+    }
   }
 
   /**

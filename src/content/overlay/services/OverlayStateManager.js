@@ -16,8 +16,11 @@
  * @property {Object|null} extractionResult - Resultado da extracao atual
  * @property {boolean} hasExtraction - Se existe extracao para o video atual
  * @property {boolean} isExtracting - Se esta extraindo comentarios
+ * @property {number} extractionProgress - Progresso da extracao (0-100)
+ * @property {string} extractionMessage - Mensagem de progresso da extracao
  * @property {Object|null} aiInsights - Resultado da analise AI
  * @property {boolean} isAnalyzing - Se esta analisando com AI
+ * @property {boolean} peaceMode - Mostrar apenas comentarios positivos
  */
 
 /**
@@ -43,8 +46,11 @@ export class OverlayStateManager {
       extractionResult: null,
       hasExtraction: false,
       isExtracting: false,
+      extractionProgress: 0,
+      extractionMessage: '',
       aiInsights: null,
-      isAnalyzing: false
+      isAnalyzing: false,
+      peaceMode: false
     };
 
     /**
@@ -183,7 +189,23 @@ export class OverlayStateManager {
    * @param {boolean} isExtracting
    */
   setExtracting(isExtracting) {
-    this.setState({ isExtracting });
+    this.setState({
+      isExtracting,
+      extractionProgress: isExtracting ? 0 : 0,
+      extractionMessage: isExtracting ? '' : ''
+    });
+  }
+
+  /**
+   * Define progresso da extracao
+   * @param {number} progress - Progresso entre 0 e 100
+   * @param {string} message - Mensagem de progresso (chave i18n)
+   */
+  setExtractionProgress(progress, message = '') {
+    this.setState({
+      extractionProgress: progress,
+      extractionMessage: message
+    });
   }
 
   /**
@@ -275,6 +297,7 @@ export class OverlayStateManager {
    */
   async loadState() {
     try {
+      // Load UI state from local storage
       const result = await chrome.storage.local.get([this.STORAGE_KEY]);
       const persistedState = result[this.STORAGE_KEY];
 
@@ -287,6 +310,13 @@ export class OverlayStateManager {
           activeView: persistedState.activeView ?? this.state.activeView
         };
       }
+
+      // Load Peace Mode setting from sync storage (gemini_settings)
+      const syncResult = await chrome.storage.sync.get(['gemini_settings']);
+      const geminiSettings = syncResult.gemini_settings;
+      if (geminiSettings && typeof geminiSettings.peaceMode === 'boolean') {
+        this.state.peaceMode = geminiSettings.peaceMode;
+      }
     } catch (error) {
       console.warn('[Seryon Overlay] Failed to load persisted state:', error);
     }
@@ -298,12 +328,23 @@ export class OverlayStateManager {
    */
   setupStorageListener() {
     chrome.storage.onChanged.addListener((changes, namespace) => {
+      // Listen for local storage changes (UI state)
       if (namespace === 'local' && changes[this.STORAGE_KEY]) {
         // Atualiza estado se foi modificado externamente
         const newState = changes[this.STORAGE_KEY].newValue;
         if (newState) {
           const previousState = { ...this.state };
           this.state = { ...this.state, ...newState };
+          this.notifyListeners(previousState);
+        }
+      }
+
+      // Listen for sync storage changes (gemini_settings including peaceMode)
+      if (namespace === 'sync' && changes.gemini_settings) {
+        const newGeminiSettings = changes.gemini_settings.newValue;
+        if (newGeminiSettings && typeof newGeminiSettings.peaceMode === 'boolean') {
+          const previousState = { ...this.state };
+          this.state.peaceMode = newGeminiSettings.peaceMode;
           this.notifyListeners(previousState);
         }
       }

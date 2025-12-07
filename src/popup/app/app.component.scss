@@ -989,6 +989,26 @@
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
 }
 
+// Warning variant - for when API key is not configured
+.bottom-cta-warning {
+  background: linear-gradient(135deg,
+      var(--color-warning) 0%,
+      color-mix(in oklch, var(--color-warning) 85%, var(--color-error)) 50%,
+      color-mix(in oklch, var(--color-warning) 70%, var(--color-error)) 100%
+    );
+  box-shadow: var(--app-shadow-button),
+    0 0 21px color-mix(in oklch, var(--color-warning) 30%, transparent);
+
+  &:hover {
+    box-shadow: var(--app-shadow-button-hover),
+      0 0 34px color-mix(in oklch, var(--color-warning) 50%, transparent);
+  }
+
+  .bottom-cta-inner {
+    color: var(--color-warning-content, #000);
+  }
+}
+
 // ============================================================================
 // Analyzing Indicator
 // ============================================================================

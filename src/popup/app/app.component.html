@@ -358,15 +358,30 @@
   </main>
 
   <!-- Bottom CTA Button -->
-  @if (canExtract() && !showResults() && !showHistory()) {
-  <div class="bottom-cta" (click)="onExtractComments()"
-    [title]="(hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate"
-    [attr.aria-label]="(hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate">
-    <div class="bottom-cta-inner">
-      <mat-icon class="bottom-cta-icon">{{ hasExtractedBefore() ? 'sync' : 'arrow_downward' }}</mat-icon>
-      <span>{{ (hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate }}</span>
-    </div>
-  </div>
+  @if (!showResults() && !showHistory() && isSupported()) {
+    @if (hasYoutubeApiKey()) {
+      <!-- Extract button when API key is configured -->
+      @if (!isExtracting() && !isAnalyzing()) {
+      <div class="bottom-cta" (click)="onExtractComments()"
+        [title]="(hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate"
+        [attr.aria-label]="(hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate">
+        <div class="bottom-cta-inner">
+          <mat-icon class="bottom-cta-icon">{{ hasExtractedBefore() ? 'sync' : 'arrow_downward' }}</mat-icon>
+          <span>{{ (hasExtractedBefore() ? 'buttons.resync' : 'buttons.extract') | translate }}</span>
+        </div>
+      </div>
+      }
+    } @else {
+      <!-- API key required message -->
+      <div class="bottom-cta bottom-cta-warning" (click)="openOptionsPage()"
+        [title]="'buttons.open_settings' | translate"
+        [attr.aria-label]="'buttons.open_settings' | translate">
+        <div class="bottom-cta-inner">
+          <mat-icon class="bottom-cta-icon">key</mat-icon>
+          <span>{{ 'errors.api_key_required_action' | translate }}</span>
+        </div>
+      </div>
+    }
   }
 
 </div>

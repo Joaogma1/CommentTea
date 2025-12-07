@@ -41,6 +41,7 @@ export class AiTabComponent {
 
   // Modelos disponiveis
   readonly models: { value: GeminiModel; label: string }[] = [
+    { value: 'gemini-3-pro', label: 'settings.model_gemini3_pro' },
     { value: 'gemini-2.5-flash', label: 'settings.model_flash' },
     { value: 'gemini-2.0-flash', label: 'settings.model_pro' }
   ];
@@ -48,9 +49,10 @@ export class AiTabComponent {
   // Form group
   readonly formGroup = new FormGroup({
     apiKey: new FormControl<string>('', { nonNullable: true }),
-    model: new FormControl<GeminiModel>('gemini-2.5-flash', { nonNullable: true }),
+    model: new FormControl<GeminiModel>('gemini-3-pro', { nonNullable: true }),
     privacyConsent: new FormControl<boolean>(false, { nonNullable: true }),
-    enabled: new FormControl<boolean>(false, { nonNullable: true })
+    enabled: new FormControl<boolean>(false, { nonNullable: true }),
+    peaceMode: new FormControl<boolean>(false, { nonNullable: true })
   });
 
   // Signal reativo para os valores do form
@@ -74,11 +76,12 @@ export class AiTabComponent {
     const formValue = this.formValues();
     const savedSettings = this.settingsService.settings().gemini;
 
-    // Se tem chave existente, so considera mudanca no modelo e consent
+    // Se tem chave existente, so considera mudanca no modelo, consent, e peaceMode
     if (this.hasExistingKey()) {
       return formValue.model !== savedSettings.model ||
              formValue.privacyConsent !== savedSettings.privacyConsent ||
-             formValue.enabled !== savedSettings.enabled;
+             formValue.enabled !== savedSettings.enabled ||
+             formValue.peaceMode !== savedSettings.peaceMode;
     }
 
     // Se nao tem chave, considera mudanca se digitou uma nova
@@ -109,6 +112,7 @@ export class AiTabComponent {
         model: settings.model,
         privacyConsent: settings.privacyConsent,
         enabled: settings.enabled,
+        peaceMode: settings.peaceMode ?? false,
         apiKey: '' // Nunca preenche a chave por seguranca
       }, { emitEvent: false });
     });
@@ -178,9 +182,10 @@ export class AiTabComponent {
       await this.settingsService.saveSettings({
         gemini: {
           encryptedApiKey,
-          model: formValue.model ?? 'gemini-2.5-flash',
+          model: formValue.model ?? 'gemini-3-pro',
           privacyConsent: formValue.privacyConsent ?? false,
           enabled: formValue.enabled ?? false,
+          peaceMode: formValue.peaceMode ?? false,
           lastValidated: encryptedApiKey ? new Date().toISOString() : null
         }
       });

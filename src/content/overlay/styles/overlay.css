@@ -1257,6 +1257,62 @@
 }
 
 /* ============================================================================
+   EXTRACTION PROGRESS BAR
+   ============================================================================ */
+.seryon-extraction-progress {
+  padding: 12px 16px;
+  background: color-mix(in oklch, var(--app-surface-2) 52%, transparent);
+  border-bottom: var(--app-border-width) solid var(--app-border);
+}
+
+.seryon-extraction-progress.hidden {
+  display: none;
+}
+
+.seryon-progress-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.seryon-progress-icon {
+  color: var(--app-primary);
+  font-size: 20px !important;
+}
+
+.seryon-progress-icon.spinning {
+  animation: spin 1s linear infinite;
+}
+
+.seryon-progress-text {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-text);
+}
+
+.seryon-progress-percent {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--app-primary);
+}
+
+.seryon-progress-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--app-bg) 55%, transparent);
+  overflow: hidden;
+}
+
+.seryon-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--app-primary), var(--app-secondary));
+  transition: width 0.3s ease;
+}
+
+/* ============================================================================
    LOADING STATE
    ============================================================================ */
 .seryon-loading {
@@ -1744,4 +1800,191 @@
 .seryon-bottom-bar.position-right .seryon-primary-chip,
 .seryon-bottom-bar.position-left .seryon-primary-chip {
   padding: 7px 8px;
+}
+
+/* ============================================================================
+   EXPANDABLE TOPICS IN CATEGORIES VIEW
+   ============================================================================ */
+.seryon-view-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--app-muted);
+  margin: 0 0 8px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--app-surface-2) 30%, transparent);
+}
+
+.seryon-view-hint .material-icons {
+  font-size: 14px;
+}
+
+.seryon-topic-card {
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.seryon-topic-card:hover {
+  background: color-mix(in oklch, var(--app-surface-2) 60%, transparent);
+}
+
+.seryon-topic-card.expanded {
+  background: color-mix(in oklch, var(--app-surface-2) 65%, transparent);
+  border-color: color-mix(in oklch, var(--app-primary) 40%, transparent);
+}
+
+.topic-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topic-expand-icon {
+  font-size: 20px !important;
+  color: var(--app-muted);
+  transition: transform 220ms ease;
+}
+
+.seryon-topic-card.expanded .topic-expand-icon {
+  transform: rotate(180deg);
+}
+
+.topic-comments-hint {
+  margin-left: 4px;
+  color: var(--app-primary);
+  font-weight: 500;
+}
+
+/* Topic Comments Container */
+.seryon-topic-comments {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: var(--app-border-width) solid var(--app-border);
+  animation: fadeIn 220ms ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.topic-comments-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.topic-comments-title .material-icons {
+  font-size: 14px;
+}
+
+.topic-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seryon-topic-comment {
+  padding: 10px;
+  border-radius: 10px;
+  border: var(--app-border-width) solid var(--app-border);
+  background: color-mix(in oklch, var(--app-bg) 55%, transparent);
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.seryon-topic-comment:hover {
+  background: color-mix(in oklch, var(--app-surface-2) 70%, transparent);
+  border-color: color-mix(in oklch, var(--app-primary) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.topic-comment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.topic-comment-author {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.topic-comment-likes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--app-muted);
+}
+
+.topic-comment-likes .material-icons {
+  font-size: 12px;
+}
+
+.topic-comment-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: color-mix(in oklch, var(--app-text) 85%, transparent);
+}
+
+.topic-comments-more {
+  padding: 8px 12px;
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--app-primary);
+  background: color-mix(in oklch, var(--app-primary) 10%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.topic-comments-more:hover {
+  background: color-mix(in oklch, var(--app-primary) 18%, transparent);
+}
+
+/* Spinning animation for loading buttons */
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+/* ============================================================================
+   PEACE MODE BADGE
+   ============================================================================ */
+.seryon-peace-mode-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,
+    color-mix(in oklch, #4ade80 15%, transparent),
+    color-mix(in oklch, #22c55e 10%, transparent)
+  );
+  border: 1px solid color-mix(in oklch, #22c55e 30%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  color: #22c55e;
+}
+
+.seryon-peace-mode-badge .material-icons {
+  font-size: 16px;
 }

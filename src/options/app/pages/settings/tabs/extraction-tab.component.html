@@ -36,21 +36,69 @@
       </div>
     </div>
 
-    <!-- Extraction Mode (Read-only/Automatic) -->
-    <div class="field-group">
+    <!-- YouTube API Key (required for extraction) -->
+    <div class="field-group youtube-api-section">
       <div class="field-label-row">
-        <mat-icon>auto_awesome_motion</mat-icon>
-        <div class="field-label">{{ 'settings.extraction_mode' | translate }}</div>
+        <mat-icon>key</mat-icon>
+        <div class="field-label">{{ 'settings.youtube_api_key' | translate }}</div>
+        @if (hasYoutubeApiKey()) {
+        <span class="key-configured-badge">{{ 'settings.youtube_api_key_configured' | translate }}</span>
+        }
       </div>
       <div class="field-control">
-        <mat-form-field appearance="outline" class="full-width disabled-look">
-          <!-- Mocking a select look or just text -->
-          <input matInput [value]="'settings.smart_extraction_mode' | translate" disabled readonly class="smart-mode-input">
-          <mat-icon matSuffix class="smart-mode-icon">auto_awesome</mat-icon>
+        <mat-form-field appearance="outline" class="full-width">
+          <input matInput
+                 formControlName="youtubeApiKey"
+                 [type]="showYoutubeApiKey() ? 'text' : 'password'"
+                 [placeholder]="hasYoutubeApiKey() ? ('settings.youtube_api_key_placeholder_existing' | translate) : ('settings.youtube_api_key_placeholder' | translate)">
+          <button mat-icon-button matSuffix type="button" (click)="toggleYoutubeApiKeyVisibility()">
+            <mat-icon>{{ showYoutubeApiKey() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
         </mat-form-field>
         <div class="field-helper">
-          {{ 'settings.smart_extraction_helper' | translate }}
+          {{ 'settings.youtube_api_key_helper' | translate }}
+          <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="api-link">
+            {{ 'settings.google_cloud_console' | translate }}
+          </a>
         </div>
+        <div class="field-helper setup-steps">
+          {{ 'settings.youtube_api_key_setup_steps' | translate }}
+        </div>
+        <div class="field-helper quota-note">
+          {{ 'settings.youtube_api_quota_note' | translate }}
+        </div>
+
+        <!-- YouTube API Actions -->
+        <div class="api-actions">
+          <button type="button" class="btn-secondary" (click)="testYoutubeApiConnection()" [disabled]="isTestingYoutubeApi()">
+            @if (isTestingYoutubeApi()) {
+            <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+            <mat-icon>play_arrow</mat-icon>
+            }
+            <span>{{ 'settings.test_connection' | translate }}</span>
+          </button>
+          @if (hasYoutubeApiKey()) {
+          <button type="button" class="btn-danger-outline" (click)="removeYoutubeApiKey()">
+            <mat-icon>delete</mat-icon>
+            <span>{{ 'settings.remove_key' | translate }}</span>
+          </button>
+          }
+        </div>
+
+        <!-- YouTube API Status -->
+        @if (youtubeApiStatus()) {
+        <div class="api-status" [class.success]="youtubeApiStatusType() === 'success'" [class.error]="youtubeApiStatusType() === 'error'">
+          {{ youtubeApiStatus() | translate }}
+        </div>
+        }
+
+        <!-- Warning when no API key is configured -->
+        @if (!hasYoutubeApiKey()) {
+        <div class="api-status warning">
+          {{ 'settings.youtube_api_required_warning' | translate }}
+        </div>
+        }
       </div>
     </div>
 

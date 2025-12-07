@@ -20,6 +20,13 @@ export class CategoriesView extends IView {
    */
   constructor(controller) {
     super(controller);
+
+    /**
+     * @private
+     * @type {Set}
+     * @description Set of expanded topic names
+     */
+    this.expandedTopics = new Set();
   }
 
   /**
@@ -71,12 +78,13 @@ export class CategoriesView extends IView {
   renderTopics(insights) {
     const t = this.t;
     const topics = insights.topics || [];
+    const analyzedComments = insights.analyzedComments || [];
 
     if (topics.length === 0) {
       this.container.innerHTML = `
         <div class="seryon-empty-state">
           <span class="material-icons">category</span>
-          <p>No topics identified in the analysis</p>
+          <p>${t('ai.topics.no_topics')}</p>
         </div>
       `;
       return;
@@ -93,17 +101,25 @@ export class CategoriesView extends IView {
           ${t('ai.topics.title')}
         </h3>
 
+        <p class="seryon-view-hint">
+          <span class="material-icons">touch_app</span>
+          ${t('ai.topics.click_to_expand')}
+        </p>
+
         <div class="seryon-topics-list">
-          ${sortedTopics.map(topic => this.renderTopicCard(topic, maxCount)).join('')}
+          ${sortedTopics.map(topic => this.renderTopicCard(topic, maxCount, analyzedComments)).join('')}
         </div>
 
         <!-- Metadata -->
         <div class="seryon-analysis-meta">
           <span class="material-icons">schedule</span>
-          Analyzed ${this.formatTimeAgo(insights.analyzedAt)}
+          ${t('ai.analyzed_at', { time: this.formatTimeAgo(insights.analyzedAt) })}
         </div>
       </div>
     `;
+
+    // Setup click handlers for topic expansion
+    this.setupTopicHandlers(analyzedComments);
   }
 
   /**
@@ -111,29 +127,157 @@ export class CategoriesView extends IView {
    * @private
    * @param {Object} topic
    * @param {number} maxCount
+   * @param {Array} analyzedComments
    * @returns {string}
    */
-  renderTopicCard(topic, maxCount) {
+  renderTopicCard(topic, maxCount, analyzedComments) {
+    const t = this.t;
     const percentage = Math.round((topic.count / maxCount) * 100);
     const sentimentColor = this.getSentimentColor(topic.sentiment);
     const sentimentIcon = this.getSentimentIcon(topic.sentiment);
+    const isExpanded = this.expandedTopics.has(topic.name);
+    const commentIds = Array.isArray(topic.comment_ids) ? topic.comment_ids : [];
+    const hasComments = commentIds.length > 0 && analyzedComments.length > 0;
+
+    // Get related comments for this topic
+    const relatedComments = hasComments
+      ? commentIds.map(idx => analyzedComments[idx]).filter(Boolean)
+      : [];
 
     return `
-      <div class="seryon-topic-card">
-        <div class="seryon-topic-header">
+      <div class="seryon-topic-card ${isExpanded ? 'expanded' : ''}" data-topic-name="${this.escapeHtml(topic.name)}">
+        <div class="seryon-topic-header" style="cursor: ${hasComments ? 'pointer' : 'default'}">
           <span class="topic-name">${this.escapeHtml(topic.name)}</span>
-          <span class="topic-sentiment" style="color: ${sentimentColor}">
-            <span class="material-icons">${sentimentIcon}</span>
-          </span>
+          <div class="topic-header-right">
+            <span class="topic-sentiment" style="color: ${sentimentColor}">
+              <span class="material-icons">${sentimentIcon}</span>
+            </span>
+            ${hasComments ? `<span class="material-icons topic-expand-icon">${isExpanded ? 'expand_less' : 'expand_more'}</span>` : ''}
+          </div>
         </div>
         <div class="seryon-topic-bar">
           <div class="bar-fill" style="width: ${percentage}%; background: ${sentimentColor}"></div>
         </div>
         <div class="seryon-topic-count">
-          ${topic.count} mentions
+          ${t('ai.topics.mentions', { count: topic.count })}
+          ${hasComments ? `<span class="topic-comments-hint">(${relatedComments.length})</span>` : ''}
         </div>
+
+        ${isExpanded && hasComments ? this.renderTopicComments(relatedComments) : ''}
       </div>
     `;
+  }
+
+  /**
+   * Renderiza comentarios relacionados a um topico
+   * @private
+   * @param {Array} comments
+   * @returns {string}
+   */
+  renderTopicComments(comments) {
+    const t = this.t;
+
+    if (comments.length === 0) return '';
+
+    // Limit to first 5 comments, show "more" link if needed
+    const displayComments = comments.slice(0, 5);
+    const remaining = comments.length - 5;
+
+    return `
+      <div class="seryon-topic-comments">
+        <h5 class="topic-comments-title">
+          <span class="material-icons">comment</span>
+          ${t('ai.topics.related_comments')}
+        </h5>
+        <div class="topic-comments-list">
+          ${displayComments.map(comment => this.renderTopicComment(comment)).join('')}
+        </div>
+        ${remaining > 0 ? `
+          <div class="topic-comments-more">
+            ${t('ai.topics.show_more', { count: remaining })}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /**
+   * Renderiza um comentario compacto dentro de um topico
+   * @private
+   * @param {Object} comment
+   * @returns {string}
+   */
+  renderTopicComment(comment) {
+    const text = (comment.text || '').substring(0, 150);
+    const author = comment.author || 'Unknown';
+    const likes = comment.likes || 0;
+
+    return `
+      <div class="seryon-topic-comment" data-comment-id="${comment.id || ''}">
+        <div class="topic-comment-header">
+          <span class="topic-comment-author">${this.escapeHtml(author)}</span>
+          <span class="topic-comment-likes">
+            <span class="material-icons">thumb_up</span>
+            ${likes}
+          </span>
+        </div>
+        <p class="topic-comment-text">${this.escapeHtml(text)}${text.length >= 150 ? '...' : ''}</p>
+      </div>
+    `;
+  }
+
+  /**
+   * Setup click handlers for topic expansion
+   * @private
+   * @param {Array} analyzedComments
+   */
+  setupTopicHandlers(analyzedComments) {
+    const topicCards = this.container.querySelectorAll('.seryon-topic-card');
+
+    topicCards.forEach(card => {
+      const header = card.querySelector('.seryon-topic-header');
+      const topicName = card.dataset.topicName;
+      const hasExpandIcon = card.querySelector('.topic-expand-icon');
+
+      if (header && hasExpandIcon) {
+        header.addEventListener('click', () => {
+          this.toggleTopic(topicName);
+        });
+      }
+    });
+
+    // Setup click handlers for "go to comment" on topic comments
+    const topicComments = this.container.querySelectorAll('.seryon-topic-comment[data-comment-id]');
+    topicComments.forEach(commentEl => {
+      const commentId = commentEl.dataset.commentId;
+      if (commentId) {
+        commentEl.style.cursor = 'pointer';
+        commentEl.addEventListener('click', async () => {
+          // Find the comment data
+          const comment = analyzedComments.find(c => c.id === commentId);
+          await this.controller.navigateToComment(commentId, comment);
+        });
+      }
+    });
+  }
+
+  /**
+   * Toggle topic expansion
+   * @private
+   * @param {string} topicName
+   */
+  toggleTopic(topicName) {
+    if (this.expandedTopics.has(topicName)) {
+      this.expandedTopics.delete(topicName);
+    } else {
+      this.expandedTopics.add(topicName);
+    }
+
+    // Re-render the view with current state
+    const state = this.getState();
+    if (state.aiInsights) {
+      this.renderTopics(state.aiInsights);
+    }
   }
 
   /**
@@ -164,38 +308,6 @@ export class CategoriesView extends IView {
       neutral: 'sentiment_neutral'
     };
     return icons[sentiment] || icons.neutral;
-  }
-
-  /**
-   * Formata data relativa
-   * @private
-   * @param {string} isoDate
-   * @returns {string}
-   */
-  formatTimeAgo(isoDate) {
-    if (!isoDate) return 'unknown';
-
-    const date = new Date(isoDate);
-    const now = new Date();
-    const diffMs = now - date;
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    return `${Math.floor(diffMins / 1440)}d ago`;
-  }
-
-  /**
-   * Escapa HTML
-   * @private
-   * @param {string} text
-   * @returns {string}
-   */
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 
   /**

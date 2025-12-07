@@ -18,6 +18,7 @@ import { CategoriesView } from './views/CategoriesView.js';
 import { ToneView } from './views/ToneView.js';
 import { AudienceView } from './views/AudienceView.js';
 import { GeminiService } from '../../services/ai/GeminiService.js';
+import { YouTubeAPIExtractor } from '../../services/extractors/YouTubeAPIExtractor.js';
 
 /**
  * @class OverlayController
@@ -328,19 +329,29 @@ export class OverlayController {
    */
   setupExtractionListener() {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (message.type === 'extraction_complete' || message.type === 'service_progress') {
-        if (message.type === 'extraction_complete' && message.result) {
-          this.stateManager.setExtractionResult(message.result);
-        }
+      // Handle extraction progress updates
+      if (message.type === 'extraction_progress') {
+        // Progress is 0-1, convert to 0-100
+        const progressPercent = Math.round((message.progress || 0) * 100);
+        this.stateManager.setExtracting(true);
+        this.stateManager.setExtractionProgress(progressPercent, message.message || '');
+      }
 
-        if (message.type === 'service_progress') {
-          // Atualiza status de extracao
-          if (message.progress < 100) {
-            this.stateManager.setExtracting(true);
-          } else {
-            // Recarrega extracao quando completa
-            this.checkExistingExtraction();
-          }
+      // Handle extraction complete
+      if (message.type === 'extraction_complete') {
+        if (message.result) {
+          this.stateManager.setExtractionResult(message.result);
+        } else {
+          this.stateManager.setExtracting(false);
+        }
+      }
+
+      // Handle service progress (legacy)
+      if (message.type === 'service_progress') {
+        if (message.progress < 100) {
+          this.stateManager.setExtracting(true);
+        } else {
+          this.checkExistingExtraction();
         }
       }
     });
@@ -360,8 +371,48 @@ export class OverlayController {
     this.stateManager.setExtracting(true);
 
     try {
-      // Usa o servico de extracao diretamente (estamos no mesmo contexto)
-      const result = await this.extractionService.extractComments('incremental');
+      // Load YouTube API settings
+      let youtubeApiSettings = null;
+
+      try {
+        const result = await chrome.storage.sync.get(['youtube_api_settings']);
+        youtubeApiSettings = result.youtube_api_settings;
+      } catch (error) {
+        console.warn('[Seryon Overlay] Failed to load YouTube API settings from storage:', error);
+      }
+
+      // Check if API key is configured (required for extraction)
+      if (!youtubeApiSettings?.encryptedApiKey) {
+        console.error('[Seryon Overlay] No YouTube API key configured');
+        this.stateManager.setExtracting(false);
+        // Could show an error message here
+        return;
+      }
+
+      // Decrypt the API key
+      const apiKey = await this.decryptApiKey(youtubeApiSettings.encryptedApiKey);
+      if (!apiKey) {
+        console.error('[Seryon Overlay] Failed to decrypt API key');
+        this.stateManager.setExtracting(false);
+        return;
+      }
+
+      // Create API extractor and run extraction
+      const apiExtractor = new YouTubeAPIExtractor(apiKey);
+      const result = await apiExtractor.extract({});
+
+      // Save result to storage
+      await this.extractionService.saveExtractionResult(result);
+
+      // Broadcast extraction_complete
+      try {
+        chrome.runtime.sendMessage({
+          type: 'extraction_complete',
+          result: result.toJSON()
+        });
+      } catch (broadcastError) {
+        console.debug('[Seryon Overlay] Could not broadcast extraction complete:', broadcastError.message);
+      }
 
       console.log('[Seryon Overlay] Extraction complete:', result);
       this.stateManager.setExtractionResult(result.toJSON ? result.toJSON() : result);
@@ -373,6 +424,65 @@ export class OverlayController {
     } catch (error) {
       console.error('[Seryon Overlay] Extraction failed:', error);
       this.stateManager.setExtracting(false);
+    }
+  }
+
+  /**
+   * Decrypts an encrypted API key using Web Crypto API
+   * @private
+   * @param {string} encryptedKey - Base64 encoded encrypted key (IV + ciphertext)
+   * @returns {Promise<string|null>} Decrypted API key or null if failed
+   */
+  async decryptApiKey(encryptedKey) {
+    if (!encryptedKey) {
+      return null;
+    }
+
+    try {
+      const extensionId = chrome.runtime.id;
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+
+      // Decode from base64
+      const combined = Uint8Array.from(atob(encryptedKey), c => c.charCodeAt(0));
+
+      // Extract IV (first 12 bytes) and ciphertext (rest)
+      const iv = combined.slice(0, 12);
+      const ciphertext = combined.slice(12);
+
+      // Derive key from extension ID using PBKDF2
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(extensionId),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+
+      const derivedKey = await crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: encoder.encode('seryon-youtube-api-salt-v1'),
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+
+      // Decrypt
+      const decrypted = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        derivedKey,
+        ciphertext
+      );
+
+      return decoder.decode(decrypted);
+    } catch (error) {
+      console.error('[Seryon Overlay] Failed to decrypt API key:', error);
+      return null;
     }
   }
 
@@ -400,6 +510,65 @@ export class OverlayController {
    */
   toggle() {
     this.stateManager.toggleOpen();
+  }
+
+  /**
+   * Navigates to a specific comment on the YouTube page
+   * @param {string} commentId - The comment ID to navigate to
+   * @param {Object} [commentData] - Optional comment data containing parentId
+   * @returns {Promise<{success: boolean, message: string}>}
+   */
+  async navigateToComment(commentId, commentData = null) {
+    if (!commentId) {
+      return { success: false, message: 'No comment ID provided' };
+    }
+
+    console.log('[Seryon Overlay] Navigating to comment:', commentId);
+
+    try {
+      // Get the YouTube extractor
+      const extractor = this.extractionService.extractors?.find(e => e.canExtract && e.canExtract());
+
+      if (!extractor || typeof extractor.scrollToComment !== 'function') {
+        return { success: false, message: 'No compatible extractor available' };
+      }
+
+      // Get parent ID if this is a reply
+      const parentId = commentData?.parentId || null;
+
+      // Scroll to find the comment
+      const result = await extractor.scrollToComment(commentId, {
+        parentCommentId: parentId,
+        maxScrolls: 100,
+        scrollDelayMs: 800
+      });
+
+      if (result.found && result.element) {
+        // Scroll the element into view
+        result.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Visual highlight
+        const originalOutline = result.element.style.outline;
+        const originalTransition = result.element.style.transition;
+        result.element.style.transition = 'outline 0.3s ease';
+        result.element.style.outline = '3px solid var(--app-primary, #06b6d4)';
+
+        // Remove highlight after 3 seconds
+        setTimeout(() => {
+          result.element.style.outline = originalOutline;
+          result.element.style.transition = originalTransition;
+        }, 3000);
+
+        console.log('[Seryon Overlay] Successfully navigated to comment');
+        return { success: true, message: 'Comment found' };
+      } else {
+        console.log('[Seryon Overlay] Comment not found on page');
+        return { success: false, message: 'Comment not found on page' };
+      }
+    } catch (error) {
+      console.error('[Seryon Overlay] Navigation failed:', error);
+      return { success: false, message: error.message };
+    }
   }
 
   /**

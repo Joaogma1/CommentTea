@@ -176,7 +176,8 @@
     "api_key_helper": "यहां से अपनी मुफ्त API कुंजी प्राप्त करें",
     "key_configured": "कॉन्फ़िगर किया गया",
     "model": "मॉडल",
-    "model_flash": "Gemini 2.5 Flash (अनुशंसित)",
+    "model_gemini3_pro": "Gemini 3 Pro (अनुशंसित)",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "कनेक्शन परीक्षण करें",
     "testing": "कनेक्शन परीक्षण हो रहा है...",
@@ -189,7 +190,23 @@
     "key_removed": "API कुंजी हटाई गई",
     "key_encrypted": "आपकी API कुंजी एन्क्रिप्टेड है",
     "key_not_configured": "कोई API कुंजी कॉन्फ़िगर नहीं है",
-    "api_key_required": "कृपया एक API कुंजी दर्ज करें"
+    "api_key_required": "कृपया एक API कुंजी दर्ज करें",
+    "peace_mode": "शांति मोड",
+    "peace_mode_description": "केवल सकारात्मक टिप्पणियां दिखाएं",
+    "peace_mode_helper": "AI विश्लेषण की आवश्यकता है। शांत पढ़ने का अनुभव बनाता है।",
+    "youtube_api_key": "YouTube API कुंजी",
+    "youtube_api_key_helper": "यहां से अपनी मुफ्त API कुंजी प्राप्त करें",
+    "youtube_api_key_setup_steps": "सेटअप: 1) Google Cloud Console में प्रोजेक्ट बनाएं, 2) 'YouTube Data API v3' सक्षम करें, 3) क्रेडेंशियल्स → API कुंजी बनाएं। सार्वजनिक टिप्पणियां पढ़ने के लिए OAuth की आवश्यकता नहीं है।",
+    "youtube_api_key_placeholder": "अपनी YouTube API कुंजी दर्ज करें",
+    "youtube_api_key_placeholder_existing": "मौजूदा को बदलने के लिए नई कुंजी दर्ज करें",
+    "youtube_api_key_configured": "कॉन्फ़िगर किया गया",
+    "youtube_api_key_removed": "API कुंजी हटाई गई",
+    "youtube_api_key_required": "कृपया एक API कुंजी दर्ज करें",
+    "youtube_api_test_success": "कनेक्शन सफल! API कुंजी मान्य है।",
+    "youtube_api_test_failed": "कनेक्शन विफल। कृपया अपनी API कुंजी जांचें।",
+    "youtube_api_quota_note": "मुफ्त कोटा: 10,000 यूनिट/दिन। प्रत्येक निष्कर्षण ~1 यूनिट प्रति 100 टिप्पणियां उपयोग करता है।",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "टिप्पणियां निकालने के लिए YouTube API कुंजी आवश्यक है। कृपया ऊपर अपनी कुंजी कॉन्फ़िगर करें।"
   },
   "nav": {
     "home": "होम",
@@ -235,7 +252,8 @@
     "invalid_response": "कंटेंट स्क्रिप्ट से अमान्य प्रतिक्रिया",
     "selector_not_found": "पेज पर {{selector}} नहीं मिला। YouTube अपडेट हो सकता है।",
     "comments_disabled": "इस वीडियो के लिए टिप्पणियां अक्षम हैं।",
-    "retry_failed": "प्रयास {{attempt}} विफल: {{message}}"
+    "retry_failed": "प्रयास {{attempt}} विफल: {{message}}",
+    "api_key_required_action": "API कुंजी कॉन्फ़िगर करें"
   },
   "tooltips": {
     "youtube_active": "YouTube सक्रिय",
@@ -245,6 +263,46 @@
   "sidebar": {
     "footer_title": "Seryon टिप्पणी सहायक",
     "footer_experimental": "प्रायोगिक"
+  },
+  "ai": {
+    "analyze_button": "AI से विश्लेषण करें",
+    "analyzing": "विश्लेषण हो रहा है...",
+    "no_analysis": "जानकारी देखने के लिए AI विश्लेषण चलाएं",
+    "analysis_complete": "विश्लेषण पूर्ण!",
+    "analysis_failed": "विश्लेषण विफल",
+    "analyzed_at": "{{time}} पर विश्लेषित",
+    "comments_analyzed": "({{count}} टिप्पणियां)",
+    "sentiment_breakdown": "भावना विभाजन",
+    "no_audience": "कोई दर्शक खंड पहचाना नहीं गया",
+    "sentiment": {
+      "positive": "सकारात्मक",
+      "negative": "नकारात्मक",
+      "neutral": "तटस्थ",
+      "mixed": "मिश्रित"
+    },
+    "topics": {
+      "title": "विषय",
+      "mentions": "{{count}} उल्लेख",
+      "no_topics": "विश्लेषण में कोई विषय पहचाना नहीं गया",
+      "related_comments": "संबंधित टिप्पणियां",
+      "show_more": "{{count}} और दिखाएं",
+      "click_to_expand": "संबंधित टिप्पणियां देखने के लिए क्लिक करें"
+    },
+    "audience": {
+      "title": "दर्शक खंड"
+    },
+    "recommendations": {
+      "title": "सिफारिशें",
+      "opportunities": "सामग्री के अवसर",
+      "concerns": "दर्शकों की चिंताएं"
+    }
+  },
+  "time": {
+    "unknown": "अज्ञात",
+    "just_now": "अभी-अभी",
+    "minutes_ago": "{{count}}मि पहले",
+    "hours_ago": "{{count}}घं पहले",
+    "days_ago": "{{count}}दि पहले"
   },
   "overlay": {
     "title": "Seryon",
@@ -265,13 +323,15 @@
       "tag": "टैग",
       "copy": "कॉपी",
       "flag": "फ्लैग",
-      "copied": "कॉपी हो गया!"
+      "copied": "कॉपी हो गया!",
+      "goto": "टिप्पणी पर जाएं"
     },
     "stats": {
       "total": "कुल",
       "positive": "सकारात्मक",
       "negative": "नकारात्मक",
-      "neutral": "तटस्थ"
+      "neutral": "तटस्थ",
+      "showing": "दिखा रहा है"
     },
     "search": {
       "placeholder": "टिप्पणियां खोजें..."

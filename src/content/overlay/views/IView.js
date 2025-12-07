@@ -116,4 +116,37 @@ export class IView {
     if (innerHTML) element.innerHTML = innerHTML;
     return element;
   }
+
+  /**
+   * Formata data relativa com i18n
+   * @protected
+   * @param {string} isoDate - Data em formato ISO
+   * @returns {string}
+   */
+  formatTimeAgo(isoDate) {
+    const t = this.t;
+    if (!isoDate) return t('time.unknown');
+
+    const date = new Date(isoDate);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+
+    if (diffMins < 1) return t('time.just_now');
+    if (diffMins < 60) return t('time.minutes_ago', { count: diffMins });
+    if (diffMins < 1440) return t('time.hours_ago', { count: Math.floor(diffMins / 60) });
+    return t('time.days_ago', { count: Math.floor(diffMins / 1440) });
+  }
+
+  /**
+   * Escapa HTML para prevenir XSS
+   * @protected
+   * @param {string} text - Texto a escapar
+   * @returns {string}
+   */
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
 }

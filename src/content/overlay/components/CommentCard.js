@@ -90,13 +90,17 @@ export class CommentCard {
         <div class="seryon-comment-text">${this.formatCommentText(comment.text || '')}</div>
 
         <div class="seryon-comment-actions">
-          <button class="seryon-small-btn" data-action="tag" type="button">
-            <span class="material-icons">label</span>
-            ${t('overlay.actions.tag')}
+          <button class="seryon-small-btn" data-action="goto" type="button" title="${t('overlay.actions.goto')}">
+            <span class="material-icons">open_in_new</span>
+            ${t('overlay.actions.goto')}
           </button>
           <button class="seryon-small-btn" data-action="copy" type="button">
             <span class="material-icons">content_copy</span>
             ${t('overlay.actions.copy')}
+          </button>
+          <button class="seryon-small-btn" data-action="tag" type="button">
+            <span class="material-icons">label</span>
+            ${t('overlay.actions.tag')}
           </button>
           <button class="seryon-small-btn" data-action="flag" type="button">
             <span class="material-icons">flag</span>
@@ -156,6 +160,11 @@ export class CommentCard {
     const t = this.controller.i18nService.t;
 
     switch (action) {
+      case 'goto':
+        // Navigate to comment on YouTube page
+        await this.navigateToComment(btn);
+        break;
+
       case 'copy':
         await this.copyToClipboard();
         // Feedback visual
@@ -176,6 +185,39 @@ export class CommentCard {
         console.log('[Seryon] Flag action for comment:', this.comment.id);
         break;
     }
+  }
+
+  /**
+   * Navigates to this comment on the YouTube page
+   * @private
+   * @param {HTMLElement} btn - The button element for visual feedback
+   */
+  async navigateToComment(btn) {
+    const t = this.controller.i18nService.t;
+    const originalHTML = btn.innerHTML;
+
+    // Show loading state
+    btn.innerHTML = `<span class="material-icons spin">sync</span>`;
+    btn.disabled = true;
+
+    try {
+      const result = await this.controller.navigateToComment(this.comment.id, this.comment);
+
+      if (result.success) {
+        btn.innerHTML = `<span class="material-icons">check</span>`;
+      } else {
+        btn.innerHTML = `<span class="material-icons">error_outline</span>`;
+      }
+    } catch (error) {
+      console.error('[Seryon] Navigation failed:', error);
+      btn.innerHTML = `<span class="material-icons">error_outline</span>`;
+    }
+
+    // Restore original after delay
+    setTimeout(() => {
+      btn.innerHTML = originalHTML;
+      btn.disabled = false;
+    }, 2000);
   }
 
   /**

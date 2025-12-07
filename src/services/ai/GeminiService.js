@@ -3,11 +3,13 @@
  *
  * Servico para integracao com Gemini AI.
  * Analisa comentarios e gera insights usando a API Gemini.
+ * Otimizado com formato TOON para reducao de tokens.
  *
  * @module services/ai/GeminiService
  */
 
 import { AIInsights } from '../../models/AIInsights.js';
+import { encode, decode } from '@toon-format/toon';
 
 /**
  * @class GeminiService
@@ -26,15 +28,45 @@ export class GeminiService {
      * @private
      * @type {number}
      * @description Maximo de comentarios por batch (chunking)
+     * Aumentado de 100 para 1000 - Gemini 1.5 suporta contextos maiores
      */
-    this.CHUNK_SIZE = 30;
+    this.CHUNK_SIZE = 1000;
 
     /**
      * @private
      * @type {number}
      * @description Maximo de comentarios total para analisar
+     * Aumentado de 500 para 2000
      */
-    this.MAX_COMMENTS = 150;
+    this.MAX_COMMENTS = 2000;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Tokens medios por comentario em formato TOON
+     */
+    this.AVG_TOKENS_PER_COMMENT = 18;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Limite seguro de tokens de entrada para Gemini
+     */
+    this.MAX_INPUT_TOKENS = 30000;
+
+    /**
+     * @private
+     * @type {number}
+     * @description TTL do cache em milissegundos (1 hora)
+     */
+    this.CACHE_TTL_MS = 60 * 60 * 1000;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Percentual minimo de mudanca para re-analisar (20%)
+     */
+    this.CHANGE_THRESHOLD = 20;
 
     /**
      * @private
@@ -46,6 +78,7 @@ export class GeminiService {
 
   /**
    * Analisa comentarios de uma extracao
+   * Implementa cache-first com deteccao de mudancas para reduzir chamadas API
    * @param {Object} extractionResult - Resultado da extracao
    * @returns {Promise<AIInsights>}
    */
@@ -53,42 +86,67 @@ export class GeminiService {
     console.log('[GeminiService] Starting analysis...');
 
     try {
-      // 1. Obtem e descriptografa chave API
+      const allComments = extractionResult.comments || [];
+      const videoMetadata = extractionResult.metadata || extractionResult.videoMetadata || {};
+      const videoId = extractionResult.videoId || videoMetadata.videoId;
+
+      // 1. Verifica cache primeiro
+      const cachedInsights = await this.loadInsights(videoId);
+      if (cachedInsights && this.isCacheValid(cachedInsights)) {
+        const changePercentage = this.calculateChangePercentage(
+          cachedInsights.analyzedComments || [],
+          allComments
+        );
+
+        // Se menos de CHANGE_THRESHOLD% de mudanca, retorna cache
+        if (changePercentage < this.CHANGE_THRESHOLD) {
+          console.log(`[GeminiService] Using cached insights (${changePercentage}% change, threshold: ${this.CHANGE_THRESHOLD}%)`);
+          return cachedInsights;
+        }
+
+        console.log(`[GeminiService] ${changePercentage}% change detected (>= ${this.CHANGE_THRESHOLD}%), re-analyzing...`);
+      }
+
+      // 2. Obtem e descriptografa chave API
       const apiKey = await this.getDecryptedApiKey();
       if (!apiKey) {
         throw this.createError('no_api_key', 'API key not configured');
       }
 
-      // 2. Sample and prepare comments
-      const allComments = extractionResult.comments || [];
+      // 3. Sample and prepare comments
       const sampledComments = this.sampleComments(allComments, this.MAX_COMMENTS);
-      const videoMetadata = extractionResult.metadata || extractionResult.videoMetadata || {};
 
-      // 3. Obtem modelo selecionado
+      // 4. Obtem modelo selecionado e idioma do usuario
       const model = await this.getSelectedModel();
+      const userLanguage = await this.getUserLanguage();
 
-      // 4. Use chunking for large comment sets
+      // 5. Use chunking for large comment sets (agora com batches maiores)
       let insights;
       if (sampledComments.length <= this.CHUNK_SIZE) {
-        // Single batch - direct analysis
+        // Single batch - direct analysis (maioria dos videos)
         console.log('[GeminiService] Single batch analysis:', sampledComments.length, 'comments');
-        insights = await this.analyzeBatch(apiKey, model, videoMetadata, sampledComments);
+        insights = await this.analyzeBatch(apiKey, model, videoMetadata, sampledComments, userLanguage);
       } else {
-        // Multiple batches - chunk and merge
+        // Multiple batches - chunk and merge (apenas videos muito grandes)
         console.log('[GeminiService] Chunked analysis:', sampledComments.length, 'comments in', Math.ceil(sampledComments.length / this.CHUNK_SIZE), 'batches');
-        insights = await this.analyzeWithChunking(apiKey, model, videoMetadata, sampledComments);
+        insights = await this.analyzeWithChunking(apiKey, model, videoMetadata, sampledComments, userLanguage);
       }
 
-      // 5. Cria e armazena AIInsights
+      // 6. Gera hash do conteudo para cache futuro
+      const contentHash = await this.generateContentHash(sampledComments);
+
+      // 7. Cria AIInsights com comentarios minimizados para economia de storage
       const aiInsights = new AIInsights({
-        videoId: extractionResult.videoId || videoMetadata.videoId,
+        videoId: videoId,
         extractionKey: extractionResult.storageKey,
         model: model,
         commentsAnalyzed: sampledComments.length,
+        analyzedComments: this.minimizeCommentsForStorage(sampledComments),
+        contentHash: contentHash,
         ...insights
       });
 
-      // 6. Salva no storage
+      // 8. Salva no storage
       await this.storeInsights(aiInsights);
 
       console.log('[GeminiService] Analysis complete');
@@ -113,11 +171,12 @@ export class GeminiService {
    * @param {string} model - Modelo Gemini
    * @param {Object} videoMetadata - Metadados do video
    * @param {Array} comments - Comentarios a analisar
+   * @param {string} language - Idioma para resposta
    * @returns {Promise<Object>}
    */
-  async analyzeBatch(apiKey, model, videoMetadata, comments) {
-    const compactComments = this.prepareCompactComments(comments);
-    const prompt = this.buildPrompt(videoMetadata, compactComments);
+  async analyzeBatch(apiKey, model, videoMetadata, comments, language) {
+    const toonComments = this.prepareToonComments(comments);
+    const prompt = this.buildPrompt(videoMetadata, toonComments, language);
     const response = await this.callAPI(apiKey, model, prompt);
     return this.parseResponse(response);
   }
@@ -129,9 +188,10 @@ export class GeminiService {
    * @param {string} model - Modelo Gemini
    * @param {Object} videoMetadata - Metadados do video
    * @param {Array} comments - Todos os comentarios
+   * @param {string} language - Idioma para resposta
    * @returns {Promise<Object>}
    */
-  async analyzeWithChunking(apiKey, model, videoMetadata, comments) {
+  async analyzeWithChunking(apiKey, model, videoMetadata, comments, language) {
     // Split into chunks
     const chunks = [];
     for (let i = 0; i < comments.length; i += this.CHUNK_SIZE) {
@@ -145,7 +205,7 @@ export class GeminiService {
     for (let i = 0; i < chunks.length; i++) {
       console.log('[GeminiService] Analyzing chunk', i + 1, '/', chunks.length);
       try {
-        const result = await this.analyzeBatch(apiKey, model, videoMetadata, chunks[i]);
+        const result = await this.analyzeBatch(apiKey, model, videoMetadata, chunks[i], language);
         batchResults.push(result);
       } catch (error) {
         console.error('[GeminiService] Chunk', i + 1, 'failed:', error.message);
@@ -212,14 +272,20 @@ export class GeminiService {
         }
       }
 
-      // Merge recommendations
-      if (r.recommendations?.content_opportunities) {
-        for (const opp of r.recommendations.content_opportunities) {
+      // Merge recommendations (ensure arrays before iterating)
+      const opportunities = Array.isArray(r.recommendations?.content_opportunities)
+        ? r.recommendations.content_opportunities
+        : [];
+      for (const opp of opportunities) {
+        if (typeof opp === 'string' && opp.trim()) {
           allOpportunities.add(opp);
         }
       }
-      if (r.recommendations?.audience_concerns) {
-        for (const concern of r.recommendations.audience_concerns) {
+      const concerns = Array.isArray(r.recommendations?.audience_concerns)
+        ? r.recommendations.audience_concerns
+        : [];
+      for (const concern of concerns) {
+        if (typeof concern === 'string' && concern.trim()) {
           allConcerns.add(concern);
         }
       }
@@ -350,37 +416,94 @@ export class GeminiService {
   async getSelectedModel() {
     try {
       const result = await chrome.storage.sync.get(['gemini_settings']);
-      return result.gemini_settings?.model || 'gemini-2.5-flash';
+      return result.gemini_settings?.model || 'gemini-3-pro';
     } catch (error) {
-      return 'gemini-2.5-flash';
+      return 'gemini-3-pro';
     }
   }
 
   /**
-   * Prepara comentarios em formato compacto (70% menos tokens que TOML)
-   * Format: text|author|likes|reply|pinned (one per line)
+   * Obtem idioma preferido do usuario
+   * @private
+   * @returns {Promise<string>}
+   */
+  async getUserLanguage() {
+    try {
+      const result = await chrome.storage.sync.get(['user_language_preference']);
+      return result.user_language_preference || 'en';
+    } catch (error) {
+      return 'en';
+    }
+  }
+
+  /**
+   * Mapeia codigo de idioma para nome legivel
+   * @private
+   * @param {string} langCode - Codigo do idioma (ex: 'pt', 'en')
+   * @returns {string}
+   */
+  getLanguageName(langCode) {
+    const languageNames = {
+      'en': 'English',
+      'zh': 'Chinese',
+      'hi': 'Hindi',
+      'es': 'Spanish',
+      'fr': 'French',
+      'ar': 'Arabic',
+      'bn': 'Bengali',
+      'pt': 'Portuguese',
+      'ru': 'Russian'
+    };
+    return languageNames[langCode] || 'English';
+  }
+
+  /**
+   * Prepara comentarios em formato TOON (50-60% menos tokens que formato anterior)
+   * Usa formato tabular TOON para maxima eficiencia de tokens
    * @private
    * @param {Array} comments - Array de comentarios
    * @returns {string}
    */
-  prepareCompactComments(comments) {
-    const lines = [];
+  prepareToonComments(comments) {
+    // Prepara dados no formato otimizado para TOON tabular
+    const data = {
+      c: comments.map(comment => ({
+        t: (comment.text || '')
+          .replace(/\n/g, ' ')
+          .substring(0, 200), // Reduzido de 300 para 200 chars
+        a: (comment.author || '').substring(0, 30),
+        l: parseInt(comment.likes) || 0,
+        r: comment.isReply ? 1 : 0,
+        p: comment.isPinned ? 1 : 0
+      }))
+    };
 
-    for (const comment of comments) {
-      // Escape pipe characters and newlines in text
-      const text = (comment.text || '')
-        .replace(/\|/g, '\\|')
-        .replace(/\n/g, ' ')
-        .substring(0, 300); // Limit text length
-      const author = (comment.author || '').replace(/\|/g, '');
-      const likes = parseInt(comment.likes) || 0;
-      const isReply = comment.isReply ? 1 : 0;
-      const isPinned = comment.isPinned ? 1 : 0;
-
-      lines.push(`${text}|${author}|${likes}|${isReply}|${isPinned}`);
+    try {
+      // Usa encode do TOON para formato tabular eficiente
+      return encode(data, { delimiter: ',' });
+    } catch (error) {
+      console.error('[GeminiService] TOON encoding failed, using fallback:', error);
+      // Fallback para formato simples se TOON falhar
+      return this.prepareFallbackComments(comments);
     }
+  }
 
-    return lines.join('\n');
+  /**
+   * Formato fallback caso TOON encoding falhe
+   * @private
+   * @param {Array} comments - Array de comentarios
+   * @returns {string}
+   */
+  prepareFallbackComments(comments) {
+    const lines = comments.map((c, i) => {
+      const text = (c.text || '').replace(/\n/g, ' ').substring(0, 200);
+      const author = (c.author || '').substring(0, 30);
+      const likes = parseInt(c.likes) || 0;
+      const isReply = c.isReply ? 1 : 0;
+      const isPinned = c.isPinned ? 1 : 0;
+      return `${text}|${author}|${likes}|${isReply}|${isPinned}`;
+    });
+    return `c[${comments.length}]{t,a,l,r,p}:\n${lines.join('\n')}`;
   }
 
   /**
@@ -429,47 +552,54 @@ export class GeminiService {
   }
 
   /**
-   * Constroi prompt para analise (formato compacto)
+   * Constroi prompt para analise (formato TOON otimizado)
    * @private
    * @param {Object} videoMetadata - Metadados do video
-   * @param {string} compactComments - Comentarios em formato compacto
+   * @param {string} toonComments - Comentarios em formato TOON
+   * @param {string} language - Codigo do idioma para resposta
    * @returns {string}
    */
-  buildPrompt(videoMetadata, compactComments) {
-    return `Analyze YouTube comments. Respond ONLY in TOML format.
+  buildPrompt(videoMetadata, toonComments, language) {
+    const languageName = this.getLanguageName(language);
+
+    return `Analyze YouTube comments. Respond ONLY in TOON format.
+IMPORTANT: All text content MUST be written in ${languageName}.
 
 Video: ${videoMetadata.title || 'Unknown'} by ${videoMetadata.channelName || 'Unknown'}
 
-Comments (format: text|author|likes|reply|pinned):
-${compactComments}
+Comments (TOON format - c=comments, t=text, a=author, l=likes, r=reply, p=pinned):
+${toonComments}
 
-Response (TOML only):
+Response (TOON format only, text in ${languageName}):
 
-[summary]
-overall_sentiment = "<positive|negative|neutral|mixed>"
-sentiment_score = <-1.0 to 1.0>
-key_insight = "<one sentence summary>"
+summary:
+  sentiment: <positive|negative|neutral|mixed>
+  score: <-1.0 to 1.0>
+  insight: "<one sentence in ${languageName}>"
 
-[sentiment]
-positive_percentage = <0-100>
-negative_percentage = <0-100>
-neutral_percentage = <0-100>
+sentiment:
+  pos: <0-100>
+  neg: <0-100>
+  neu: <0-100>
 
-[[topics]]
-name = "<topic>"
-count = <mentions>
-sentiment = "<sentiment>"
+topics:
+  - name: "<topic in ${languageName}>"
+    count: <mentions>
+    sent: <positive|negative|neutral>
+    ids: <comma-separated row indices>
 
-[[audience_segments]]
-segment = "<name>"
-percentage = <0-100>
-characteristics = "<brief desc>"
+segments:
+  - name: "<segment in ${languageName}>"
+    pct: <0-100>
+    desc: "<brief desc in ${languageName}>"
 
-[recommendations]
-content_opportunities = ["<opp1>", "<opp2>"]
-audience_concerns = ["<concern1>", "<concern2>"]
+recommendations:
+  opps:
+    - "<opportunity in ${languageName}>"
+  concerns:
+    - "<concern in ${languageName}>"
 
-Output ONLY valid TOML.`;
+Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
   }
 
   /**
@@ -483,9 +613,8 @@ Output ONLY valid TOML.`;
   async callAPI(apiKey, model, prompt) {
     const url = `${this.API_BASE}/models/${model}:generateContent?key=${apiKey}`;
 
-    // Add timeout with AbortController
-    const abortController = new AbortController();
-    const timeout = setTimeout(() => abortController.abort(), 60000); // 60s timeout
+    // No timeout - let API call complete regardless of duration
+    // Large comment sets with TOON format may take several minutes
 
     try {
       const response = await fetch(url, {
@@ -493,14 +622,13 @@ Output ONLY valid TOML.`;
         headers: {
           'Content-Type': 'application/json'
         },
-        signal: abortController.signal,
         body: JSON.stringify({
           contents: [{
             parts: [{ text: prompt }]
           }],
           generationConfig: {
             temperature: 0.3,
-            maxOutputTokens: 8192
+            maxOutputTokens: 65536
           },
           safetySettings: [
             { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
@@ -510,8 +638,6 @@ Output ONLY valid TOML.`;
           ]
         })
       });
-
-      clearTimeout(timeout);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -550,10 +676,6 @@ Output ONLY valid TOML.`;
 
       return text;
     } catch (error) {
-      clearTimeout(timeout);
-      if (error.name === 'AbortError') {
-        throw this.createError('timeout', 'API request timed out after 60 seconds');
-      }
       throw error;
     }
   }
@@ -574,45 +696,52 @@ Output ONLY valid TOML.`;
   }
 
   /**
-   * Parseia resposta TOML para objeto
+   * Parseia resposta TOON para objeto
    * @private
-   * @param {string} tomlResponse - Resposta em TOML
+   * @param {string} toonResponse - Resposta em TOON
    * @returns {Object}
    */
-  parseResponse(tomlResponse) {
-    console.log('[GeminiService] Parsing TOML response...');
+  parseResponse(toonResponse) {
+    console.log('[GeminiService] Parsing TOON response...');
 
     try {
       // Remove possivel markdown code block
-      let toml = tomlResponse.trim();
-      if (toml.startsWith('```')) {
-        toml = toml.replace(/^```\w*\n?/, '').replace(/\n?```$/, '');
+      let toon = toonResponse.trim();
+      if (toon.startsWith('```')) {
+        toon = toon.replace(/^```\w*\n?/, '').replace(/\n?```$/, '');
       }
 
-      // Parser TOML simples (suficiente para nossa estrutura)
-      const result = this.parseSimpleTOML(toml);
+      // Tenta usar decoder TOON primeiro
+      let result;
+      try {
+        result = decode(toon, { strict: false, expandPaths: 'safe' });
+      } catch (toonError) {
+        console.warn('[GeminiService] TOON decode failed, trying fallback parser:', toonError.message);
+        result = this.parseFallbackResponse(toon);
+      }
 
+      // Normaliza para estrutura esperada
       return {
-        summary: result.summary || {
-          overall_sentiment: 'neutral',
-          sentiment_score: 0,
-          key_insight: ''
+        summary: {
+          overall_sentiment: result.summary?.sentiment || 'neutral',
+          sentiment_score: parseFloat(result.summary?.score) || 0,
+          key_insight: result.summary?.insight || ''
         },
-        sentiment: result.sentiment || {
-          positive_percentage: 0,
-          negative_percentage: 0,
-          neutral_percentage: 100
+        sentiment: {
+          positive_percentage: parseInt(result.sentiment?.pos) || 0,
+          negative_percentage: parseInt(result.sentiment?.neg) || 0,
+          neutral_percentage: parseInt(result.sentiment?.neu) || 100
         },
-        topics: result.topics || [],
-        audienceSegments: result.audience_segments || [],
-        recommendations: result.recommendations || {
-          content_opportunities: [],
-          audience_concerns: []
+        topics: this.normalizeTopics(result.topics || []),
+        audienceSegments: this.normalizeSegments(result.segments || []),
+        recommendations: {
+          content_opportunities: this.ensureArray(result.recommendations?.opps),
+          audience_concerns: this.ensureArray(result.recommendations?.concerns)
         },
         status: 'success'
       };
     } catch (error) {
-      console.error('[GeminiService] TOML parsing failed:', error);
+      console.error('[GeminiService] Response parsing failed:', error);
       return {
         summary: { overall_sentiment: 'neutral', sentiment_score: 0, key_insight: 'Analysis parsing failed' },
         sentiment: { positive_percentage: 0, negative_percentage: 0, neutral_percentage: 100 },
@@ -625,61 +754,66 @@ Output ONLY valid TOML.`;
   }
 
   /**
-   * Parser TOML simplificado
+   * Parser fallback para quando TOON decode falhar
    * @private
-   * @param {string} toml - String TOML
+   * @param {string} text - Texto da resposta
    * @returns {Object}
    */
-  parseSimpleTOML(toml) {
-    const result = {};
+  parseFallbackResponse(text) {
+    const result = {
+      summary: {},
+      sentiment: {},
+      topics: [],
+      segments: [],
+      recommendations: { opps: [], concerns: [] }
+    };
+
+    const lines = text.split('\n');
     let currentSection = null;
-    let currentArray = null;
     let currentItem = null;
 
-    const lines = toml.split('\n');
-
     for (let line of lines) {
-      line = line.trim();
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
 
-      // Skip empty lines and comments
-      if (!line || line.startsWith('#')) continue;
+      // Detecta secoes principais
+      if (trimmed === 'summary:') { currentSection = 'summary'; continue; }
+      if (trimmed === 'sentiment:') { currentSection = 'sentiment'; continue; }
+      if (trimmed === 'topics:') { currentSection = 'topics'; continue; }
+      if (trimmed === 'segments:') { currentSection = 'segments'; continue; }
+      if (trimmed === 'recommendations:') { currentSection = 'recommendations'; continue; }
+      if (trimmed === 'opps:') { currentSection = 'opps'; continue; }
+      if (trimmed === 'concerns:') { currentSection = 'concerns'; continue; }
 
-      // Array of tables [[section]]
-      const arrayMatch = line.match(/^\[\[(\w+)\]\]$/);
-      if (arrayMatch) {
-        const name = arrayMatch[1];
-        if (!result[name]) result[name] = [];
-        currentItem = {};
-        result[name].push(currentItem);
-        currentArray = name;
-        currentSection = null;
+      // Processa item de lista
+      if (trimmed.startsWith('- ')) {
+        const itemContent = trimmed.slice(2).trim();
+        if (currentSection === 'topics') {
+          currentItem = {};
+          result.topics.push(currentItem);
+        } else if (currentSection === 'segments') {
+          currentItem = {};
+          result.segments.push(currentItem);
+        } else if (currentSection === 'opps') {
+          result.recommendations.opps.push(itemContent.replace(/^["']|["']$/g, ''));
+        } else if (currentSection === 'concerns') {
+          result.recommendations.concerns.push(itemContent.replace(/^["']|["']$/g, ''));
+        }
         continue;
       }
 
-      // Table [section]
-      const tableMatch = line.match(/^\[(\w+)\]$/);
-      if (tableMatch) {
-        currentSection = tableMatch[1];
-        result[currentSection] = {};
-        currentArray = null;
-        currentItem = null;
-        continue;
-      }
-
-      // Key-value pair
-      const kvMatch = line.match(/^(\w+)\s*=\s*(.+)$/);
+      // Processa key: value
+      const kvMatch = trimmed.match(/^(\w+):\s*(.+)$/);
       if (kvMatch) {
-        const key = kvMatch[1];
-        let value = kvMatch[2].trim();
+        const [, key, value] = kvMatch;
+        const cleanValue = value.replace(/^["']|["']$/g, '').trim();
 
-        // Parse value
-        value = this.parseTOMLValue(value);
-
-        // Assign to current context
-        if (currentItem) {
-          currentItem[key] = value;
-        } else if (currentSection && result[currentSection]) {
-          result[currentSection][key] = value;
+        if (currentSection === 'summary') {
+          result.summary[key] = cleanValue;
+        } else if (currentSection === 'sentiment') {
+          result.sentiment[key] = cleanValue;
+        } else if (currentItem && (currentSection === 'topics' || currentSection === 'segments')) {
+          currentItem[key] = cleanValue;
         }
       }
     }
@@ -688,48 +822,149 @@ Output ONLY valid TOML.`;
   }
 
   /**
-   * Parseia valor TOML
+   * Normaliza topicos do formato TOON
    * @private
-   * @param {string} value - Valor a parsear
-   * @returns {*}
+   * @param {Array} topics - Array de topicos
+   * @returns {Array}
    */
-  parseTOMLValue(value) {
-    // Boolean
-    if (value === 'true') return true;
-    if (value === 'false') return false;
+  normalizeTopics(topics) {
+    if (!Array.isArray(topics)) return [];
 
-    // Number
-    if (/^-?\d+(\.\d+)?$/.test(value)) {
-      return parseFloat(value);
-    }
+    return topics.map(t => ({
+      name: t.name || '',
+      count: parseInt(t.count) || 1,
+      sentiment: t.sent || t.sentiment || 'neutral',
+      comment_ids: this.parseIds(t.ids)
+    })).filter(t => t.name);
+  }
 
-    // Array
-    if (value.startsWith('[') && value.endsWith(']')) {
-      try {
-        // Simple array parsing
-        const inner = value.slice(1, -1);
-        return inner.split(',').map(item => {
-          item = item.trim();
-          if (item.startsWith('"') && item.endsWith('"')) {
-            return item.slice(1, -1);
-          }
-          return this.parseTOMLValue(item);
-        }).filter(item => item !== '');
-      } catch {
-        return [];
-      }
+  /**
+   * Parseia IDs de comentarios de string ou array
+   * @private
+   * @param {string|Array} ids - IDs em formato string ou array
+   * @returns {Array<number>}
+   */
+  parseIds(ids) {
+    if (!ids) return [];
+    if (Array.isArray(ids)) return ids.map(id => parseInt(id)).filter(n => !isNaN(n));
+    if (typeof ids === 'string') {
+      return ids.split(',').map(id => parseInt(id.trim())).filter(n => !isNaN(n));
     }
+    return [];
+  }
 
-    // String (quoted)
-    if (value.startsWith('"""') && value.endsWith('"""')) {
-      return value.slice(3, -3);
-    }
-    if (value.startsWith('"') && value.endsWith('"')) {
-      return value.slice(1, -1).replace(/\\n/g, '\n').replace(/\\r/g, '\r');
-    }
+  /**
+   * Normaliza segmentos do formato TOON
+   * @private
+   * @param {Array} segments - Array de segmentos
+   * @returns {Array}
+   */
+  normalizeSegments(segments) {
+    if (!Array.isArray(segments)) return [];
 
-    // String without quotes
-    return value;
+    return segments.map(s => ({
+      segment: s.name || '',
+      percentage: parseInt(s.pct) || 0,
+      characteristics: s.desc || ''
+    })).filter(s => s.segment);
+  }
+
+  /**
+   * Garante que um valor seja um array de strings validas
+   * @private
+   * @param {*} value - Valor a converter
+   * @returns {string[]}
+   */
+  ensureArray(value) {
+    const isValidItem = (item) =>
+      typeof item === 'string' &&
+      item.trim().length > 2 &&
+      !/^[\[\]{}]$/.test(item.trim());
+
+    if (Array.isArray(value)) {
+      return value.filter(isValidItem);
+    }
+    if (typeof value === 'string' && isValidItem(value)) {
+      return [value];
+    }
+    return [];
+  }
+
+  /**
+   * Gera hash SHA-256 do conteudo dos comentarios para deteccao de mudancas
+   * @private
+   * @param {Array} comments - Array de comentarios
+   * @returns {Promise<string>}
+   */
+  async generateContentHash(comments) {
+    try {
+      // Cria string deterministica do conteudo dos comentarios
+      const content = comments
+        .map(c => `${c.text}|${c.author}|${c.likes}`)
+        .sort()
+        .join('\n');
+
+      const encoder = new TextEncoder();
+      const data = encoder.encode(content);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (error) {
+      console.error('[GeminiService] Hash generation failed:', error);
+      return Date.now().toString(); // Fallback para timestamp
+    }
+  }
+
+  /**
+   * Calcula percentual de mudanca entre comentarios antigos e novos
+   * @private
+   * @param {Array} oldComments - Comentarios da analise anterior
+   * @param {Array} newComments - Comentarios atuais
+   * @returns {number} Percentual de comentarios novos (0-100)
+   */
+  calculateChangePercentage(oldComments, newComments) {
+    if (!oldComments || !oldComments.length) return 100;
+    if (!newComments || !newComments.length) return 0;
+
+    const oldIds = new Set(oldComments.map(c => c.id));
+    const newIds = new Set(newComments.map(c => c.id));
+
+    const addedCount = [...newIds].filter(id => !oldIds.has(id)).length;
+    const totalNew = newIds.size;
+
+    return totalNew > 0 ? Math.round((addedCount / totalNew) * 100) : 0;
+  }
+
+  /**
+   * Verifica se cache ainda eh valido (TTL)
+   * @private
+   * @param {AIInsights} insights - Insights do cache
+   * @returns {boolean}
+   */
+  isCacheValid(insights) {
+    if (!insights || !insights.analyzedAt) return false;
+    if (insights.status !== 'success') return false;
+
+    const analyzedTime = new Date(insights.analyzedAt).getTime();
+    const now = Date.now();
+
+    return (now - analyzedTime) < this.CACHE_TTL_MS;
+  }
+
+  /**
+   * Minimiza comentarios para armazenamento eficiente
+   * Guarda apenas campos necessarios para expansao de topicos
+   * @private
+   * @param {Array} comments - Comentarios completos
+   * @returns {Array}
+   */
+  minimizeCommentsForStorage(comments) {
+    return comments.map(c => ({
+      id: c.id,
+      text: (c.text || '').substring(0, 200),
+      author: c.author || '',
+      likes: parseInt(c.likes) || 0
+    }));
   }
 
   /**

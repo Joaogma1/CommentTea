@@ -76,7 +76,7 @@ export class AudienceView extends IView {
       this.container.innerHTML = `
         <div class="seryon-empty-state">
           <span class="material-icons">group</span>
-          <p>No audience segments identified</p>
+          <p>${t('ai.no_audience')}</p>
         </div>
       `;
       return;
@@ -111,7 +111,7 @@ export class AudienceView extends IView {
         <!-- Metadata -->
         <div class="seryon-analysis-meta">
           <span class="material-icons">schedule</span>
-          Analyzed ${this.formatTimeAgo(insights.analyzedAt)}
+          ${t('ai.analyzed_at', { time: this.formatTimeAgo(insights.analyzedAt) })}
         </div>
       </div>
     `;
@@ -173,38 +173,6 @@ export class AudienceView extends IView {
         <p class="segment-description">${this.escapeHtml(segment.characteristics || '')}</p>
       </div>
     `;
-  }
-
-  /**
-   * Formata data relativa
-   * @private
-   * @param {string} isoDate
-   * @returns {string}
-   */
-  formatTimeAgo(isoDate) {
-    if (!isoDate) return 'unknown';
-
-    const date = new Date(isoDate);
-    const now = new Date();
-    const diffMs = now - date;
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    return `${Math.floor(diffMins / 1440)}d ago`;
-  }
-
-  /**
-   * Escapa HTML
-   * @private
-   * @param {string} text
-   * @returns {string}
-   */
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 
   /**

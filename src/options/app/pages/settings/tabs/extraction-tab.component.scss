@@ -210,6 +210,109 @@
   @include mixins.button-primary;
 }
 
+.btn-secondary {
+  @include mixins.button-secondary;
+}
+
+.btn-danger-outline {
+  @include mixins.button-secondary;
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--color-error) 10%, transparent);
+  }
+}
+
+// YouTube API Section
+.youtube-api-section {
+  background: var(--color-base-100);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  margin-top: 8px;
+}
+
+.key-configured-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--color-success) 15%, transparent);
+  color: var(--color-success);
+  margin-left: auto;
+}
+
+.api-link {
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.setup-steps {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: color-mix(in oklch, var(--color-info) 8%, transparent);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-info);
+  line-height: 1.5;
+}
+
+.quota-note {
+  margin-top: 6px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.api-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    mat-spinner {
+      margin-right: 4px;
+    }
+  }
+}
+
+.api-status {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  background: var(--color-base-200);
+  color: var(--text-muted);
+
+  &.success {
+    background: color-mix(in oklch, var(--color-success) 15%, transparent);
+    color: var(--color-success);
+  }
+
+  &.error {
+    background: color-mix(in oklch, var(--color-error) 15%, transparent);
+    color: var(--color-error);
+  }
+}
+
 // Responsive
 @include mixins.mobile {
   .card {

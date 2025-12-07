@@ -82,6 +82,22 @@
       </div>
     </div>
 
+    <!-- Peace Mode -->
+    @if (hasExistingKey()) {
+      <div class="field-group peace-mode-group">
+        <div class="field-label-row">
+          <mat-icon>spa</mat-icon>
+          <div class="field-label">{{ 'settings.peace_mode' | translate }}</div>
+        </div>
+        <mat-checkbox formControlName="peaceMode" color="primary">
+          <span class="consent-text">{{ 'settings.peace_mode_description' | translate }}</span>
+        </mat-checkbox>
+        <div class="field-helper">
+          {{ 'settings.peace_mode_helper' | translate }}
+        </div>
+      </div>
+    }
+
     <!-- Test Connection Button -->
     <div class="action-row">
       <button type="button" class="btn-secondary" (click)="testConnection()"

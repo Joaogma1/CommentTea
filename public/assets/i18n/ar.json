@@ -176,7 +176,8 @@
     "api_key_helper": "احصل على مفتاح API المجاني من",
     "key_configured": "تم التكوين",
     "model": "النموذج",
-    "model_flash": "Gemini 2.5 Flash (موصى به)",
+    "model_gemini3_pro": "Gemini 3 Pro (موصى به)",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "اختبار الاتصال",
     "testing": "جاري اختبار الاتصال...",
@@ -189,7 +190,23 @@
     "key_removed": "تمت إزالة مفتاح API",
     "key_encrypted": "مفتاح API الخاص بك مشفر",
     "key_not_configured": "لم يتم تكوين مفتاح API",
-    "api_key_required": "الرجاء إدخال مفتاح API"
+    "api_key_required": "الرجاء إدخال مفتاح API",
+    "peace_mode": "وضع السلام",
+    "peace_mode_description": "إظهار التعليقات الإيجابية فقط",
+    "peace_mode_helper": "يتطلب تحليل الذكاء الاصطناعي. يخلق تجربة قراءة أكثر هدوءاً.",
+    "youtube_api_key": "مفتاح YouTube API",
+    "youtube_api_key_helper": "احصل على مفتاح API المجاني من",
+    "youtube_api_key_setup_steps": "الإعداد: 1) أنشئ مشروعاً في Google Cloud Console، 2) فعّل 'YouTube Data API v3'، 3) انتقل إلى بيانات الاعتماد → إنشاء مفتاح API. لا حاجة لـ OAuth لقراءة التعليقات العامة.",
+    "youtube_api_key_placeholder": "أدخل مفتاح YouTube API الخاص بك",
+    "youtube_api_key_placeholder_existing": "أدخل مفتاحًا جديدًا لاستبدال الحالي",
+    "youtube_api_key_configured": "تم التكوين",
+    "youtube_api_key_removed": "تمت إزالة مفتاح API",
+    "youtube_api_key_required": "الرجاء إدخال مفتاح API",
+    "youtube_api_test_success": "نجح الاتصال! مفتاح API صالح.",
+    "youtube_api_test_failed": "فشل الاتصال. يرجى التحقق من مفتاح API الخاص بك.",
+    "youtube_api_quota_note": "الحصة المجانية: 10,000 وحدة/يوم. كل استخراج يستخدم ~1 وحدة لكل 100 تعليق.",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "مفتاح YouTube API مطلوب لاستخراج التعليقات. يرجى تكوين المفتاح أعلاه."
   },
   "nav": {
     "home": "الرئيسية",
@@ -235,7 +252,8 @@
     "invalid_response": "استجابة غير صالحة من سكريبت المحتوى",
     "selector_not_found": "تعذر العثور على {{selector}} في الصفحة. قد يكون يوتيوب قد تم تحديثه.",
     "comments_disabled": "التعليقات معطلة لهذا الفيديو.",
-    "retry_failed": "فشلت المحاولة {{attempt}}: {{message}}"
+    "retry_failed": "فشلت المحاولة {{attempt}}: {{message}}",
+    "api_key_required_action": "تكوين مفتاح API"
   },
   "tooltips": {
     "youtube_active": "يوتيوب نشط",
@@ -245,6 +263,46 @@
   "sidebar": {
     "footer_title": "مساعد التعليقات Seryon",
     "footer_experimental": "تجريبي"
+  },
+  "ai": {
+    "analyze_button": "التحليل بالذكاء الاصطناعي",
+    "analyzing": "جاري التحليل...",
+    "no_analysis": "قم بتشغيل تحليل الذكاء الاصطناعي لرؤية الرؤى",
+    "analysis_complete": "اكتمل التحليل!",
+    "analysis_failed": "فشل التحليل",
+    "analyzed_at": "تم التحليل {{time}}",
+    "comments_analyzed": "({{count}} تعليق)",
+    "sentiment_breakdown": "تفصيل المشاعر",
+    "no_audience": "لم يتم تحديد أي شرائح جمهور",
+    "sentiment": {
+      "positive": "إيجابي",
+      "negative": "سلبي",
+      "neutral": "محايد",
+      "mixed": "مختلط"
+    },
+    "topics": {
+      "title": "المواضيع",
+      "mentions": "{{count}} إشارات",
+      "no_topics": "لم يتم تحديد أي مواضيع في التحليل",
+      "related_comments": "التعليقات ذات الصلة",
+      "show_more": "إظهار {{count}} المزيد",
+      "click_to_expand": "انقر لرؤية التعليقات ذات الصلة"
+    },
+    "audience": {
+      "title": "شرائح الجمهور"
+    },
+    "recommendations": {
+      "title": "التوصيات",
+      "opportunities": "فرص المحتوى",
+      "concerns": "مخاوف الجمهور"
+    }
+  },
+  "time": {
+    "unknown": "غير معروف",
+    "just_now": "الآن",
+    "minutes_ago": "منذ {{count}}د",
+    "hours_ago": "منذ {{count}}س",
+    "days_ago": "منذ {{count}}ي"
   },
   "overlay": {
     "title": "Seryon",
@@ -265,13 +323,15 @@
       "tag": "وسم",
       "copy": "نسخ",
       "flag": "إبلاغ",
-      "copied": "تم النسخ!"
+      "copied": "تم النسخ!",
+      "goto": "الانتقال إلى التعليق"
     },
     "stats": {
       "total": "المجموع",
       "positive": "إيجابي",
       "negative": "سلبي",
-      "neutral": "محايد"
+      "neutral": "محايد",
+      "showing": "عرض"
     },
     "search": {
       "placeholder": "البحث في التعليقات..."

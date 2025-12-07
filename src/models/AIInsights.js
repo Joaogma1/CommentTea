@@ -110,6 +110,21 @@ export class AIInsights {
      * @description Numero de comentarios analisados
      */
     this.commentsAnalyzed = data.commentsAnalyzed || 0;
+
+    /**
+     * @public
+     * @type {Array}
+     * @description Comentarios analisados (para expansao de topicos)
+     * Formato minimizado: [{id, text, author, likes}] para economia de storage
+     */
+    this.analyzedComments = data.analyzedComments || [];
+
+    /**
+     * @public
+     * @type {string}
+     * @description Hash SHA-256 do conteudo dos comentarios para deteccao de mudancas
+     */
+    this.contentHash = data.contentHash || '';
   }
 
   /**
@@ -160,7 +175,9 @@ export class AIInsights {
       recommendations: this.recommendations,
       status: this.status,
       error: this.error,
-      commentsAnalyzed: this.commentsAnalyzed
+      commentsAnalyzed: this.commentsAnalyzed,
+      analyzedComments: this.analyzedComments,
+      contentHash: this.contentHash
     };
   }
 

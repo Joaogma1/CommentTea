@@ -176,7 +176,8 @@
     "api_key_helper": "Obtenez votre clé API gratuite sur",
     "key_configured": "Configurée",
     "model": "Modèle",
-    "model_flash": "Gemini 2.5 Flash (Recommandé)",
+    "model_gemini3_pro": "Gemini 3 Pro (Recommandé)",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "Tester la Connexion",
     "testing": "Test de connexion...",
@@ -189,7 +190,23 @@
     "key_removed": "Clé API supprimée",
     "key_encrypted": "Votre clé API est chiffrée",
     "key_not_configured": "Aucune clé API configurée",
-    "api_key_required": "Veuillez entrer une clé API"
+    "api_key_required": "Veuillez entrer une clé API",
+    "peace_mode": "Mode Paisible",
+    "peace_mode_description": "Afficher uniquement les commentaires positifs",
+    "peace_mode_helper": "Nécessite une analyse IA. Crée une expérience de lecture plus calme.",
+    "youtube_api_key": "Clé API YouTube",
+    "youtube_api_key_helper": "Obtenez votre clé API gratuite sur",
+    "youtube_api_key_setup_steps": "Configuration : 1) Créez un projet dans Google Cloud Console, 2) Activez 'YouTube Data API v3', 3) Allez dans Identifiants → Créer une clé API. Pas besoin d'OAuth pour lire les commentaires publics.",
+    "youtube_api_key_placeholder": "Entrez votre clé API YouTube",
+    "youtube_api_key_placeholder_existing": "Entrez une nouvelle clé pour remplacer l'existante",
+    "youtube_api_key_configured": "Configurée",
+    "youtube_api_key_removed": "Clé API supprimée",
+    "youtube_api_key_required": "Veuillez entrer une clé API",
+    "youtube_api_test_success": "Connexion réussie ! La clé API est valide.",
+    "youtube_api_test_failed": "Échec de la connexion. Vérifiez votre clé API.",
+    "youtube_api_quota_note": "Quota gratuit : 10 000 unités/jour. Chaque extraction utilise ~1 unité pour 100 commentaires.",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "Une clé API YouTube est requise pour extraire les commentaires. Configurez votre clé ci-dessus."
   },
   "nav": {
     "home": "Accueil",
@@ -235,7 +252,8 @@
     "invalid_response": "Réponse invalide du script de contenu",
     "selector_not_found": "Impossible de trouver {{selector}} sur la page. YouTube a peut-être été mis à jour.",
     "comments_disabled": "Les commentaires sont désactivés pour cette vidéo.",
-    "retry_failed": "La tentative {{attempt}} a échoué : {{message}}"
+    "retry_failed": "La tentative {{attempt}} a échoué : {{message}}",
+    "api_key_required_action": "Configurer la clé API"
   },
   "tooltips": {
     "youtube_active": "YouTube actif",
@@ -245,6 +263,46 @@
   "sidebar": {
     "footer_title": "Assistant de Commentaires Seryon",
     "footer_experimental": "Expérimental"
+  },
+  "ai": {
+    "analyze_button": "Analyser avec l'IA",
+    "analyzing": "Analyse en cours...",
+    "no_analysis": "Exécutez l'analyse IA pour voir les informations",
+    "analysis_complete": "Analyse terminée !",
+    "analysis_failed": "Analyse échouée",
+    "analyzed_at": "Analysé {{time}}",
+    "comments_analyzed": "({{count}} commentaires)",
+    "sentiment_breakdown": "Répartition des Sentiments",
+    "no_audience": "Aucun segment d'audience identifié",
+    "sentiment": {
+      "positive": "Positif",
+      "negative": "Négatif",
+      "neutral": "Neutre",
+      "mixed": "Mixte"
+    },
+    "topics": {
+      "title": "Sujets",
+      "mentions": "{{count}} mentions",
+      "no_topics": "Aucun sujet identifié dans l'analyse",
+      "related_comments": "Commentaires Associés",
+      "show_more": "Afficher {{count}} de plus",
+      "click_to_expand": "Cliquez pour voir les commentaires associés"
+    },
+    "audience": {
+      "title": "Segments d'Audience"
+    },
+    "recommendations": {
+      "title": "Recommandations",
+      "opportunities": "Opportunités de Contenu",
+      "concerns": "Préoccupations de l'Audience"
+    }
+  },
+  "time": {
+    "unknown": "inconnu",
+    "just_now": "à l'instant",
+    "minutes_ago": "il y a {{count}}m",
+    "hours_ago": "il y a {{count}}h",
+    "days_ago": "il y a {{count}}j"
   },
   "overlay": {
     "title": "Seryon",
@@ -265,13 +323,15 @@
       "tag": "Étiqueter",
       "copy": "Copier",
       "flag": "Signaler",
-      "copied": "Copié !"
+      "copied": "Copié !",
+      "goto": "Aller au commentaire"
     },
     "stats": {
       "total": "Total",
       "positive": "Positif",
       "negative": "Négatif",
-      "neutral": "Neutre"
+      "neutral": "Neutre",
+      "showing": "Affichés"
     },
     "search": {
       "placeholder": "Rechercher des commentaires..."

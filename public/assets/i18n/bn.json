@@ -176,7 +176,8 @@
     "api_key_helper": "এখান থেকে আপনার বিনামূল্যে API কী পান",
     "key_configured": "কনফিগার করা হয়েছে",
     "model": "মডেল",
-    "model_flash": "Gemini 2.5 Flash (সুপারিশকৃত)",
+    "model_gemini3_pro": "Gemini 3 Pro (সুপারিশকৃত)",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "সংযোগ পরীক্ষা করুন",
     "testing": "সংযোগ পরীক্ষা করা হচ্ছে...",
@@ -189,7 +190,23 @@
     "key_removed": "API কী সরানো হয়েছে",
     "key_encrypted": "আপনার API কী এনক্রিপ্ট করা আছে",
     "key_not_configured": "কোনো API কী কনফিগার করা নেই",
-    "api_key_required": "অনুগ্রহ করে একটি API কী লিখুন"
+    "api_key_required": "অনুগ্রহ করে একটি API কী লিখুন",
+    "peace_mode": "শান্তি মোড",
+    "peace_mode_description": "শুধুমাত্র ইতিবাচক মন্তব্য দেখান",
+    "peace_mode_helper": "AI বিশ্লেষণ প্রয়োজন। একটি শান্ত পড়ার অভিজ্ঞতা তৈরি করে।",
+    "youtube_api_key": "YouTube API কী",
+    "youtube_api_key_helper": "এখান থেকে আপনার বিনামূল্যে API কী পান",
+    "youtube_api_key_setup_steps": "সেটআপ: 1) Google Cloud Console-এ প্রকল্প তৈরি করুন, 2) 'YouTube Data API v3' সক্রিয় করুন, 3) ক্রেডেনশিয়াল → API কী তৈরিতে যান। সর্বজনীন মন্তব্য পড়তে OAuth প্রয়োজন নেই।",
+    "youtube_api_key_placeholder": "আপনার YouTube API কী লিখুন",
+    "youtube_api_key_placeholder_existing": "বিদ্যমানটি প্রতিস্থাপন করতে নতুন কী লিখুন",
+    "youtube_api_key_configured": "কনফিগার করা হয়েছে",
+    "youtube_api_key_removed": "API কী সরানো হয়েছে",
+    "youtube_api_key_required": "অনুগ্রহ করে একটি API কী লিখুন",
+    "youtube_api_test_success": "সংযোগ সফল! API কী বৈধ।",
+    "youtube_api_test_failed": "সংযোগ ব্যর্থ। অনুগ্রহ করে আপনার API কী পরীক্ষা করুন।",
+    "youtube_api_quota_note": "বিনামূল্যে কোটা: প্রতিদিন 10,000 ইউনিট। প্রতি 100 মন্তব্যে ~1 ইউনিট ব্যবহার হয়।",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "মন্তব্য নিষ্কাশন করতে YouTube API কী প্রয়োজন। অনুগ্রহ করে উপরে আপনার কী কনফিগার করুন।"
   },
   "nav": {
     "home": "হোম",
@@ -235,7 +252,8 @@
     "invalid_response": "কন্টেন্ট স্ক্রিপ্ট থেকে অবৈধ প্রতিক্রিয়া",
     "selector_not_found": "পৃষ্ঠায় {{selector}} খুঁজে পাওয়া যায়নি। YouTube আপডেট হয়ে থাকতে পারে।",
     "comments_disabled": "এই ভিডিওর জন্য মন্তব্য নিষ্ক্রিয়।",
-    "retry_failed": "প্রচেষ্টা {{attempt}} ব্যর্থ: {{message}}"
+    "retry_failed": "প্রচেষ্টা {{attempt}} ব্যর্থ: {{message}}",
+    "api_key_required_action": "API কী কনফিগার করুন"
   },
   "tooltips": {
     "youtube_active": "YouTube সক্রিয়",
@@ -245,6 +263,46 @@
   "sidebar": {
     "footer_title": "Seryon মন্তব্য সহায়ক",
     "footer_experimental": "পরীক্ষামূলক"
+  },
+  "ai": {
+    "analyze_button": "AI দিয়ে বিশ্লেষণ করুন",
+    "analyzing": "বিশ্লেষণ হচ্ছে...",
+    "no_analysis": "অন্তর্দৃষ্টি দেখতে AI বিশ্লেষণ চালান",
+    "analysis_complete": "বিশ্লেষণ সম্পূর্ণ!",
+    "analysis_failed": "বিশ্লেষণ ব্যর্থ",
+    "analyzed_at": "{{time}} তে বিশ্লেষণ করা হয়েছে",
+    "comments_analyzed": "({{count}} মন্তব্য)",
+    "sentiment_breakdown": "অনুভূতি বিভাজন",
+    "no_audience": "কোনো দর্শক বিভাগ চিহ্নিত করা হয়নি",
+    "sentiment": {
+      "positive": "ইতিবাচক",
+      "negative": "নেতিবাচক",
+      "neutral": "নিরপেক্ষ",
+      "mixed": "মিশ্র"
+    },
+    "topics": {
+      "title": "বিষয়",
+      "mentions": "{{count}} উল্লেখ",
+      "no_topics": "বিশ্লেষণে কোনো বিষয় চিহ্নিত করা হয়নি",
+      "related_comments": "সংশ্লিষ্ট মন্তব্য",
+      "show_more": "আরও {{count}} দেখান",
+      "click_to_expand": "সংশ্লিষ্ট মন্তব্য দেখতে ক্লিক করুন"
+    },
+    "audience": {
+      "title": "দর্শক বিভাগ"
+    },
+    "recommendations": {
+      "title": "সুপারিশ",
+      "opportunities": "বিষয়বস্তুর সুযোগ",
+      "concerns": "দর্শকদের উদ্বেগ"
+    }
+  },
+  "time": {
+    "unknown": "অজানা",
+    "just_now": "এইমাত্র",
+    "minutes_ago": "{{count}}মি আগে",
+    "hours_ago": "{{count}}ঘ আগে",
+    "days_ago": "{{count}}দি আগে"
   },
   "overlay": {
     "title": "Seryon",
@@ -265,13 +323,15 @@
       "tag": "ট্যাগ",
       "copy": "কপি",
       "flag": "ফ্ল্যাগ",
-      "copied": "কপি হয়েছে!"
+      "copied": "কপি হয়েছে!",
+      "goto": "মন্তব্যে যান"
     },
     "stats": {
       "total": "মোট",
       "positive": "ইতিবাচক",
       "negative": "নেতিবাচক",
-      "neutral": "নিরপেক্ষ"
+      "neutral": "নিরপেক্ষ",
+      "showing": "দেখাচ্ছে"
     },
     "search": {
       "placeholder": "মন্তব্য খুঁজুন..."

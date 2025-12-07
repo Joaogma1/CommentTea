@@ -12,11 +12,30 @@ import {SupportedLanguage} from '../../../shared/i18n/i18n.config';
  */
 const LANGUAGE_STORAGE_KEY = 'user_language_preference';
 const GEMINI_SETTINGS_KEY = 'gemini_settings';
+const SCROLL_DELAY_STORAGE_KEY = 'scroll_delay';
+const EXTRACTION_METHOD_KEY = 'extraction_method';
+const YOUTUBE_API_SETTINGS_KEY = 'youtube_api_settings';
 
 /**
  * Modelos disponíveis do Gemini
  */
-export type GeminiModel = 'gemini-2.5-flash' | 'gemini-2.0-flash';
+export type GeminiModel = 'gemini-3-pro' | 'gemini-2.5-flash' | 'gemini-2.0-flash';
+
+/**
+ * Métodos de extração disponíveis
+ * Note: DOM scraping has been removed; only API extraction is supported
+ */
+export type ExtractionMethod = 'api';
+
+/**
+ * Interface para configurações da YouTube Data API
+ */
+export interface YouTubeAPISettings {
+  /** Chave API criptografada (nunca armazena em texto plano) */
+  encryptedApiKey: string | null;
+  /** Timestamp da última validação bem-sucedida da chave */
+  lastValidated: string | null;
+}
 
 /**
  * Interface para configurações do Gemini AI
@@ -32,6 +51,8 @@ export interface GeminiSettings {
   privacyConsent: boolean;
   /** Timestamp da última validação bem-sucedida da chave */
   lastValidated: string | null;
+  /** Peace Mode - mostrar apenas comentários positivos */
+  peaceMode: boolean;
 }
 
 /**
@@ -40,6 +61,9 @@ export interface GeminiSettings {
 export interface SeryonSettings {
   language: SupportedLanguage;
   gemini: GeminiSettings;
+  scrollDelay: number; // in milliseconds
+  extractionMethod: ExtractionMethod;
+  youtubeApi: YouTubeAPISettings;
 }
 
 /**
@@ -48,8 +72,17 @@ export interface SeryonSettings {
 const DEFAULT_GEMINI_SETTINGS: GeminiSettings = {
   encryptedApiKey: null,
   enabled: false,
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3-pro',
   privacyConsent: false,
+  lastValidated: null,
+  peaceMode: false
+};
+
+/**
+ * Configurações padrão da YouTube Data API
+ */
+const DEFAULT_YOUTUBE_API_SETTINGS: YouTubeAPISettings = {
+  encryptedApiKey: null,
   lastValidated: null
 };
 
@@ -58,7 +91,10 @@ const DEFAULT_GEMINI_SETTINGS: GeminiSettings = {
  */
 const DEFAULT_SETTINGS: SeryonSettings = {
   language: 'en',
-  gemini: DEFAULT_GEMINI_SETTINGS
+  gemini: DEFAULT_GEMINI_SETTINGS,
+  scrollDelay: 500, // Kept for backwards compatibility
+  extractionMethod: 'api',
+  youtubeApi: DEFAULT_YOUTUBE_API_SETTINGS
 };
 
 @Injectable({
@@ -89,15 +125,28 @@ export class SettingsService {
    */
   async loadSettings(): Promise<void> {
     try {
-      const result = await chrome.storage.sync.get([LANGUAGE_STORAGE_KEY, GEMINI_SETTINGS_KEY]);
+      const result = await chrome.storage.sync.get([
+        LANGUAGE_STORAGE_KEY,
+        GEMINI_SETTINGS_KEY,
+        SCROLL_DELAY_STORAGE_KEY,
+        EXTRACTION_METHOD_KEY,
+        YOUTUBE_API_SETTINGS_KEY
+      ]);
 
       const geminiSettings: GeminiSettings = result[GEMINI_SETTINGS_KEY]
         ? { ...DEFAULT_GEMINI_SETTINGS, ...result[GEMINI_SETTINGS_KEY] }
         : DEFAULT_GEMINI_SETTINGS;
 
+      const youtubeApiSettings: YouTubeAPISettings = result[YOUTUBE_API_SETTINGS_KEY]
+        ? { ...DEFAULT_YOUTUBE_API_SETTINGS, ...result[YOUTUBE_API_SETTINGS_KEY] }
+        : DEFAULT_YOUTUBE_API_SETTINGS;
+
       const loadedSettings: SeryonSettings = {
         language: result[LANGUAGE_STORAGE_KEY] || DEFAULT_SETTINGS.language,
-        gemini: geminiSettings
+        gemini: geminiSettings,
+        scrollDelay: result[SCROLL_DELAY_STORAGE_KEY] ?? DEFAULT_SETTINGS.scrollDelay,
+        extractionMethod: result[EXTRACTION_METHOD_KEY] || DEFAULT_SETTINGS.extractionMethod,
+        youtubeApi: youtubeApiSettings
       };
 
       this.settings.set(loadedSettings);
@@ -124,12 +173,20 @@ export class SettingsService {
         ...settings,
         gemini: settings.gemini
           ? { ...current.gemini, ...settings.gemini }
-          : current.gemini
+          : current.gemini,
+        youtubeApi: settings.youtubeApi
+          ? { ...current.youtubeApi, ...settings.youtubeApi }
+          : current.youtubeApi,
+        scrollDelay: settings.scrollDelay ?? current.scrollDelay,
+        extractionMethod: settings.extractionMethod ?? current.extractionMethod
       };
 
       await chrome.storage.sync.set({
         [LANGUAGE_STORAGE_KEY]: updatedSettings.language,
-        [GEMINI_SETTINGS_KEY]: updatedSettings.gemini
+        [GEMINI_SETTINGS_KEY]: updatedSettings.gemini,
+        [SCROLL_DELAY_STORAGE_KEY]: updatedSettings.scrollDelay,
+        [EXTRACTION_METHOD_KEY]: updatedSettings.extractionMethod,
+        [YOUTUBE_API_SETTINGS_KEY]: updatedSettings.youtubeApi
       });
 
       this.settings.set(updatedSettings);
@@ -169,9 +226,20 @@ export class SettingsService {
       current.gemini.enabled !== saved.gemini.enabled ||
       current.gemini.model !== saved.gemini.model ||
       current.gemini.privacyConsent !== saved.gemini.privacyConsent ||
-      current.gemini.encryptedApiKey !== saved.gemini.encryptedApiKey;
+      current.gemini.encryptedApiKey !== saved.gemini.encryptedApiKey ||
+      current.gemini.peaceMode !== saved.gemini.peaceMode;
+    const hasScrollDelayChanges = current.scrollDelay !== saved.scrollDelay;
+    const hasExtractionMethodChanges = current.extractionMethod !== saved.extractionMethod;
+    const hasYoutubeApiChanges =
+      current.youtubeApi.encryptedApiKey !== saved.youtubeApi.encryptedApiKey;
 
-    this.hasUnsavedChanges.set(hasLanguageChanges || hasGeminiChanges);
+    this.hasUnsavedChanges.set(
+      hasLanguageChanges ||
+      hasGeminiChanges ||
+      hasScrollDelayChanges ||
+      hasExtractionMethodChanges ||
+      hasYoutubeApiChanges
+    );
   }
 
   /**
@@ -197,7 +265,7 @@ export class SettingsService {
   }
 
   /**
-   * Remove a chave API
+   * Remove a chave API do Gemini
    */
   async removeApiKey(): Promise<void> {
     await this.saveSettings({
@@ -205,6 +273,26 @@ export class SettingsService {
         ...this.settings().gemini,
         encryptedApiKey: null,
         enabled: false,
+        lastValidated: null
+      }
+    });
+  }
+
+  /**
+   * Verifica se há uma chave API do YouTube configurada
+   */
+  hasYoutubeApiKey(): boolean {
+    return this.settings().youtubeApi.encryptedApiKey !== null;
+  }
+
+  /**
+   * Remove a chave API do YouTube
+   */
+  async removeYoutubeApiKey(): Promise<void> {
+    await this.saveSettings({
+      youtubeApi: {
+        ...this.settings().youtubeApi,
+        encryptedApiKey: null,
         lastValidated: null
       }
     });

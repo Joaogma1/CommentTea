@@ -177,7 +177,8 @@
     "api_key_helper": "Get your free API key from",
     "key_configured": "Configured",
     "model": "Model",
-    "model_flash": "Gemini 2.5 Flash (Recommended)",
+    "model_gemini3_pro": "Gemini 3 Pro (Recommended)",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "Test Connection",
     "testing": "Testing connection...",
@@ -190,7 +191,23 @@
     "key_removed": "API key removed",
     "key_encrypted": "Your API key is encrypted",
     "key_not_configured": "No API key configured",
-    "api_key_required": "Please enter an API key"
+    "api_key_required": "Please enter an API key",
+    "peace_mode": "Peace Mode",
+    "peace_mode_description": "Only show positive comments",
+    "peace_mode_helper": "Requires AI analysis. Creates a calmer reading experience.",
+    "youtube_api_key": "YouTube API Key",
+    "youtube_api_key_helper": "Get your free API key from",
+    "youtube_api_key_setup_steps": "Setup: 1) Create a project in Google Cloud Console, 2) Enable 'YouTube Data API v3', 3) Go to Credentials → Create API Key. No OAuth needed for reading public comments.",
+    "youtube_api_key_placeholder": "Enter your YouTube API key",
+    "youtube_api_key_placeholder_existing": "Enter new key to replace existing",
+    "youtube_api_key_configured": "Configured",
+    "youtube_api_key_removed": "API key removed",
+    "youtube_api_key_required": "Please enter an API key",
+    "youtube_api_test_success": "Connection successful! API key is valid.",
+    "youtube_api_test_failed": "Connection failed. Please check your API key.",
+    "youtube_api_quota_note": "Free quota: 10,000 units/day. Each extraction uses ~1 unit per 100 comments.",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "YouTube API key is required to extract comments. Please configure your key above."
   },
   "nav": {
     "home": "Home",
@@ -236,7 +253,8 @@
     "invalid_response": "Got an unexpected response. Please try again.",
     "selector_not_found": "Couldn't find {{selector}} on the page. YouTube may have changed.",
     "comments_disabled": "Comments are turned off for this video.",
-    "retry_failed": "Attempt {{attempt}} didn't work: {{message}}"
+    "retry_failed": "Attempt {{attempt}} didn't work: {{message}}",
+    "api_key_required_action": "Configure API Key"
   },
   "ai": {
     "analyze_button": "Analyze with AI",
@@ -244,6 +262,10 @@
     "no_analysis": "Run AI analysis to see insights",
     "analysis_complete": "Analysis complete!",
     "analysis_failed": "Analysis failed",
+    "analyzed_at": "Analyzed {{time}}",
+    "comments_analyzed": "({{count}} comments)",
+    "sentiment_breakdown": "Sentiment Breakdown",
+    "no_audience": "No audience segments identified",
     "sentiment": {
       "positive": "Positive",
       "negative": "Negative",
@@ -252,7 +274,11 @@
     },
     "topics": {
       "title": "Topics",
-      "mentions": "{{count}} mentions"
+      "mentions": "{{count}} mentions",
+      "no_topics": "No topics identified in the analysis",
+      "related_comments": "Related Comments",
+      "show_more": "Show {{count}} more",
+      "click_to_expand": "Click to see related comments"
     },
     "audience": {
       "title": "Audience Segments"
@@ -262,6 +288,13 @@
       "opportunities": "Content Opportunities",
       "concerns": "Audience Concerns"
     }
+  },
+  "time": {
+    "unknown": "unknown",
+    "just_now": "just now",
+    "minutes_ago": "{{count}}m ago",
+    "hours_ago": "{{count}}h ago",
+    "days_ago": "{{count}}d ago"
   },
   "tooltips": {
     "youtube_active": "YouTube ready",
@@ -291,13 +324,15 @@
       "tag": "Tag",
       "copy": "Copy",
       "flag": "Flag",
-      "copied": "Copied!"
+      "copied": "Copied!",
+      "goto": "Go to comment"
     },
     "stats": {
       "total": "Total",
       "positive": "Positive",
       "negative": "Negative",
-      "neutral": "Neutral"
+      "neutral": "Neutral",
+      "showing": "Showing"
     },
     "search": {
       "placeholder": "Search comments..."

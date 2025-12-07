@@ -176,7 +176,8 @@
     "api_key_helper": "Получите бесплатный API-ключ на",
     "key_configured": "Настроен",
     "model": "Модель",
-    "model_flash": "Gemini 2.5 Flash (Рекомендуется)",
+    "model_gemini3_pro": "Gemini 3 Pro (Рекомендуется)",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "Проверить подключение",
     "testing": "Проверка подключения...",
@@ -189,7 +190,23 @@
     "key_removed": "API-ключ удалён",
     "key_encrypted": "Ваш API-ключ зашифрован",
     "key_not_configured": "API-ключ не настроен",
-    "api_key_required": "Пожалуйста, введите API-ключ"
+    "api_key_required": "Пожалуйста, введите API-ключ",
+    "peace_mode": "Режим спокойствия",
+    "peace_mode_description": "Показывать только положительные комментарии",
+    "peace_mode_helper": "Требуется анализ ИИ. Создаёт более спокойное восприятие при чтении.",
+    "youtube_api_key": "API-ключ YouTube",
+    "youtube_api_key_helper": "Получите бесплатный API-ключ на",
+    "youtube_api_key_setup_steps": "Настройка: 1) Создайте проект в Google Cloud Console, 2) Включите 'YouTube Data API v3', 3) Перейдите в Учётные данные → Создать API-ключ. OAuth не требуется для чтения публичных комментариев.",
+    "youtube_api_key_placeholder": "Введите ваш API-ключ YouTube",
+    "youtube_api_key_placeholder_existing": "Введите новый ключ для замены существующего",
+    "youtube_api_key_configured": "Настроен",
+    "youtube_api_key_removed": "API-ключ удалён",
+    "youtube_api_key_required": "Пожалуйста, введите API-ключ",
+    "youtube_api_test_success": "Подключение успешно! API-ключ действителен.",
+    "youtube_api_test_failed": "Подключение не удалось. Проверьте ваш API-ключ.",
+    "youtube_api_quota_note": "Бесплатная квота: 10 000 единиц/день. Каждое извлечение использует ~1 единицу на 100 комментариев.",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "Для извлечения комментариев требуется API-ключ YouTube. Пожалуйста, настройте ключ выше."
   },
   "nav": {
     "home": "Главная",
@@ -235,7 +252,8 @@
     "invalid_response": "Неверный ответ от скрипта содержимого",
     "selector_not_found": "Не удалось найти {{selector}} на странице. Возможно, YouTube обновился.",
     "comments_disabled": "Комментарии отключены для этого видео.",
-    "retry_failed": "Попытка {{attempt}} не удалась: {{message}}"
+    "retry_failed": "Попытка {{attempt}} не удалась: {{message}}",
+    "api_key_required_action": "Настроить API-ключ"
   },
   "tooltips": {
     "youtube_active": "YouTube активен",
@@ -245,6 +263,46 @@
   "sidebar": {
     "footer_title": "Помощник комментариев Seryon",
     "footer_experimental": "Экспериментальный"
+  },
+  "ai": {
+    "analyze_button": "Анализировать с помощью ИИ",
+    "analyzing": "Анализ...",
+    "no_analysis": "Запустите анализ ИИ для получения информации",
+    "analysis_complete": "Анализ завершён!",
+    "analysis_failed": "Анализ не удался",
+    "analyzed_at": "Проанализировано {{time}}",
+    "comments_analyzed": "({{count}} комментариев)",
+    "sentiment_breakdown": "Разбивка настроений",
+    "no_audience": "Сегменты аудитории не определены",
+    "sentiment": {
+      "positive": "Позитивный",
+      "negative": "Негативный",
+      "neutral": "Нейтральный",
+      "mixed": "Смешанный"
+    },
+    "topics": {
+      "title": "Темы",
+      "mentions": "{{count}} упоминаний",
+      "no_topics": "Темы в анализе не определены",
+      "related_comments": "Связанные комментарии",
+      "show_more": "Показать ещё {{count}}",
+      "click_to_expand": "Нажмите, чтобы увидеть связанные комментарии"
+    },
+    "audience": {
+      "title": "Сегменты аудитории"
+    },
+    "recommendations": {
+      "title": "Рекомендации",
+      "opportunities": "Возможности для контента",
+      "concerns": "Проблемы аудитории"
+    }
+  },
+  "time": {
+    "unknown": "неизвестно",
+    "just_now": "только что",
+    "minutes_ago": "{{count}}м назад",
+    "hours_ago": "{{count}}ч назад",
+    "days_ago": "{{count}}д назад"
   },
   "overlay": {
     "title": "Seryon",
@@ -265,13 +323,15 @@
       "tag": "Метка",
       "copy": "Копировать",
       "flag": "Пометить",
-      "copied": "Скопировано!"
+      "copied": "Скопировано!",
+      "goto": "Перейти к комментарию"
     },
     "stats": {
       "total": "Всего",
       "positive": "Позитивные",
       "negative": "Негативные",
-      "neutral": "Нейтральные"
+      "neutral": "Нейтральные",
+      "showing": "Показано"
     },
     "search": {
       "placeholder": "Поиск комментариев..."

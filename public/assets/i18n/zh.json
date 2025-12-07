@@ -176,7 +176,8 @@
     "api_key_helper": "从以下网址获取免费API密钥",
     "key_configured": "已配置",
     "model": "模型",
-    "model_flash": "Gemini 2.5 Flash（推荐）",
+    "model_gemini3_pro": "Gemini 3 Pro（推荐）",
+    "model_flash": "Gemini 2.5 Flash",
     "model_pro": "Gemini 2.0 Flash",
     "test_connection": "测试连接",
     "testing": "正在测试连接...",
@@ -189,7 +190,23 @@
     "key_removed": "API密钥已移除",
     "key_encrypted": "您的API密钥已加密",
     "key_not_configured": "未配置API密钥",
-    "api_key_required": "请输入API密钥"
+    "api_key_required": "请输入API密钥",
+    "peace_mode": "和平模式",
+    "peace_mode_description": "仅显示正面评论",
+    "peace_mode_helper": "需要AI分析。创造更平静的阅读体验。",
+    "youtube_api_key": "YouTube API密钥",
+    "youtube_api_key_helper": "从以下网址免费获取API密钥",
+    "youtube_api_key_setup_steps": "设置步骤：1) 在Google Cloud Console创建项目，2) 启用'YouTube Data API v3'，3) 进入凭据 → 创建API密钥。读取公开评论无需OAuth。",
+    "youtube_api_key_placeholder": "输入您的YouTube API密钥",
+    "youtube_api_key_placeholder_existing": "输入新密钥以替换现有密钥",
+    "youtube_api_key_configured": "已配置",
+    "youtube_api_key_removed": "API密钥已移除",
+    "youtube_api_key_required": "请输入API密钥",
+    "youtube_api_test_success": "连接成功！API密钥有效。",
+    "youtube_api_test_failed": "连接失败。请检查您的API密钥。",
+    "youtube_api_quota_note": "免费配额：每天10,000单位。每次提取约使用1单位/100条评论。",
+    "google_cloud_console": "Google Cloud Console",
+    "youtube_api_required_warning": "需要YouTube API密钥才能提取评论。请在上方配置您的密钥。"
   },
   "nav": {
     "home": "主页",
@@ -235,7 +252,8 @@
     "invalid_response": "来自内容脚本的无效响应",
     "selector_not_found": "在页面上找不到{{selector}}。YouTube可能已更新。",
     "comments_disabled": "此视频的评论已禁用。",
-    "retry_failed": "第{{attempt}}次尝试失败：{{message}}"
+    "retry_failed": "第{{attempt}}次尝试失败：{{message}}",
+    "api_key_required_action": "配置API密钥"
   },
   "tooltips": {
     "youtube_active": "YouTube已激活",
@@ -245,6 +263,46 @@
   "sidebar": {
     "footer_title": "Seryon 评论助手",
     "footer_experimental": "实验性"
+  },
+  "ai": {
+    "analyze_button": "AI分析",
+    "analyzing": "分析中...",
+    "no_analysis": "运行AI分析以查看见解",
+    "analysis_complete": "分析完成！",
+    "analysis_failed": "分析失败",
+    "analyzed_at": "分析于{{time}}",
+    "comments_analyzed": "（{{count}}条评论）",
+    "sentiment_breakdown": "情感分布",
+    "no_audience": "未识别到受众群体",
+    "sentiment": {
+      "positive": "正面",
+      "negative": "负面",
+      "neutral": "中性",
+      "mixed": "混合"
+    },
+    "topics": {
+      "title": "主题",
+      "mentions": "{{count}}次提及",
+      "no_topics": "分析中未识别到主题",
+      "related_comments": "相关评论",
+      "show_more": "显示更多{{count}}条",
+      "click_to_expand": "点击查看相关评论"
+    },
+    "audience": {
+      "title": "受众群体"
+    },
+    "recommendations": {
+      "title": "建议",
+      "opportunities": "内容机会",
+      "concerns": "受众关注"
+    }
+  },
+  "time": {
+    "unknown": "未知",
+    "just_now": "刚刚",
+    "minutes_ago": "{{count}}分钟前",
+    "hours_ago": "{{count}}小时前",
+    "days_ago": "{{count}}天前"
   },
   "overlay": {
     "title": "Seryon",
@@ -265,13 +323,15 @@
       "tag": "标签",
       "copy": "复制",
       "flag": "标记",
-      "copied": "已复制！"
+      "copied": "已复制！",
+      "goto": "转到评论"
     },
     "stats": {
       "total": "总计",
       "positive": "正面",
       "negative": "负面",
-      "neutral": "中性"
+      "neutral": "中性",
+      "showing": "显示"
     },
     "search": {
       "placeholder": "搜索评论..."

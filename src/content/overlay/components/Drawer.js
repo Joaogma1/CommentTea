@@ -111,6 +111,17 @@ export class Drawer {
         </div>
       </div>
 
+      <div class="seryon-extraction-progress hidden" id="seryonExtractionProgress">
+        <div class="seryon-progress-content">
+          <span class="material-icons seryon-progress-icon spinning">sync</span>
+          <span class="seryon-progress-text" id="seryonProgressText">${t('overlay.status.extracting')}</span>
+          <span class="seryon-progress-percent" id="seryonProgressPercent">0%</span>
+        </div>
+        <div class="seryon-progress-bar">
+          <div class="seryon-progress-fill" id="seryonProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
       <div class="seryon-drawer-body">
         <nav class="seryon-drawer-menu" id="seryonDrawerMenu" aria-label="Drawer menu">
           <!-- Menu sera injetado aqui -->
@@ -244,9 +255,49 @@ export class Drawer {
       searchInput.value = state.searchQuery;
     }
 
+    // Atualiza barra de progresso de extracao
+    this.updateExtractionProgress(state);
+
     // Notifica view ativa sobre mudancas
     if (this.activeView?.update) {
       this.activeView.update(state);
+    }
+  }
+
+  /**
+   * Atualiza barra de progresso de extracao
+   * @private
+   * @param {Object} state - Estado atual
+   */
+  updateExtractionProgress(state) {
+    const progressEl = this.element.querySelector('#seryonExtractionProgress');
+    if (!progressEl) return;
+
+    if (state.isExtracting) {
+      progressEl.classList.remove('hidden');
+
+      // Atualiza porcentagem
+      const percentEl = this.element.querySelector('#seryonProgressPercent');
+      if (percentEl) {
+        percentEl.textContent = `${state.extractionProgress || 0}%`;
+      }
+
+      // Atualiza barra de progresso
+      const fillEl = this.element.querySelector('#seryonProgressFill');
+      if (fillEl) {
+        fillEl.style.width = `${state.extractionProgress || 0}%`;
+      }
+
+      // Atualiza texto de progresso
+      const textEl = this.element.querySelector('#seryonProgressText');
+      if (textEl && state.extractionMessage) {
+        // Tenta traduzir a mensagem se for uma chave i18n
+        const t = this.controller.i18nService.t;
+        const translatedMessage = t(state.extractionMessage) || state.extractionMessage;
+        textEl.textContent = translatedMessage;
+      }
+    } else {
+      progressEl.classList.add('hidden');
     }
   }
 

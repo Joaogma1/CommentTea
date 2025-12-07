@@ -1,6 +1,5 @@
 import { ExtractionResult } from '../models/ExtractionResult.js';
 import { CommentDiffAnalyzer } from '../utils/CommentDiffAnalyzer.js';
-import { YouTubeExtractor } from './extractors/YouTubeExtractor.js';
 import { ExtractionError } from '../errors/ExtractionError.js';
 
 /**
@@ -40,12 +39,16 @@ export class CommentExtractionService {
      * Design Decision: Extensible array allows adding new platform extractors
      * without modifying existing code (Open/Closed Principle)
      */
+    /**
+     * Note: DOM-based extractors have been removed.
+     * Extraction now uses YouTubeAPIExtractor directly via content script.
+     * This array is kept for future platform support.
+     */
     this.extractors = [
-      new YouTubeExtractor(),
+      // API extractors are instantiated directly in content/index.js
       // Future extractors can be added here:
       // new TwitterExtractor(),
       // new RedditExtractor(),
-      // new InstagramExtractor(),
     ];
 
     /**
@@ -118,13 +121,18 @@ export class CommentExtractionService {
    * @description Detects platform and executes appropriate extractor using Unified Smart Extraction
    * @param {boolean} autoRetry - Automatically retry if missing comments detected (default: true)
    * @param {number} timeoutMs - Timeout in milliseconds (default: 15 minutes)
+   * @param {Object} options - Additional extraction options
+   * @param {number} options.scrollDelay - Delay between scrolls in milliseconds (default: 1500)
    * @returns {Promise<ExtractionResult>} Extraction results
    * @throws {ExtractionError} If no compatible extractor found, already extracting, or timeout
    */
-  async extractComments(autoRetry = true, timeoutMs = DEFAULT_EXTRACTION_TIMEOUT_MS) {
+  async extractComments(autoRetry = true, timeoutMs = DEFAULT_EXTRACTION_TIMEOUT_MS, options = {}) {
     if (this.isExtracting) {
       throw ExtractionError.alreadyExtracting();
     }
+
+    // Store options for use in _performExtraction
+    this.extractionOptions = options;
 
     // Create timeout promise
     const timeoutPromise = new Promise((_, reject) => {
@@ -188,8 +196,12 @@ export class CommentExtractionService {
         console.log('[ExtractionService] Found previous extraction, using for incremental update');
       }
 
-      // Executa extração unificada (Smart Mode)
-      let result = await extractor.extract(previousExtraction);
+      // Executa extração unificada (Smart Mode) with options
+      const extractOptions = {
+        ...this.extractionOptions,
+        previousExtraction
+      };
+      let result = await extractor.extract(extractOptions);
 
       // Verifica se precisa fazer retry automático
       if (autoRetry && result.needsRetry && result.needsRetry()) {
@@ -351,10 +363,40 @@ export class CommentExtractionService {
   }
 
   /**
+   * @description Saves an extraction result to storage
+   * @param {ExtractionResult} result - The extraction result to save
+   * @returns {Promise<string>} The storage key of the saved extraction
+   */
+  async saveExtractionResult(result) {
+    try {
+      if (!result || !result.metadata) {
+        throw new Error('Invalid extraction result');
+      }
+
+      const storageKey = await this.storage.saveExtraction(result);
+      result.storageKey = storageKey;
+
+      console.log(`[ExtractionService] Saved extraction result with key: ${storageKey}`);
+      return storageKey;
+    } catch (error) {
+      console.error('[ExtractionService] Failed to save extraction result:', error);
+      throw new Error(`Failed to save extraction result: ${error.message}`);
+    }
+  }
+
+  /**
    * @description Checks if a platform is supported on the current page
    * @returns {boolean} True if current page is supported
    */
   isSupportedPage() {
+    // Check if we're on a YouTube video page (API extraction is supported)
+    if (typeof window !== 'undefined' &&
+        window.location.hostname.includes('youtube.com') &&
+        window.location.pathname.includes('/watch')) {
+      return true;
+    }
+
+    // Legacy: check registered extractors
     return this.extractors.some(e => e.canExtract());
   }
 
@@ -363,6 +405,14 @@ export class CommentExtractionService {
    * @returns {string|null} Platform name or null if not detected
    */
   getDetectedPlatform() {
+    // Check if we're on YouTube
+    if (typeof window !== 'undefined' &&
+        window.location.hostname.includes('youtube.com') &&
+        window.location.pathname.includes('/watch')) {
+      return 'youtube';
+    }
+
+    // Legacy: check registered extractors
     const extractor = this.extractors.find(e => e.canExtract());
     return extractor ? extractor.getPlatformName() : null;
   }

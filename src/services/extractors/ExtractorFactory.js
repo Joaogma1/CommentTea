@@ -176,45 +176,18 @@ export class ExtractorFactory {
   }
 }
 
-// YouTube detector function
-const youtubeDetector = () => {
-  const hostname = window.location.hostname.toLowerCase();
-  const pathname = window.location.pathname;
-
-  // Must be on YouTube
-  if (!hostname.includes('youtube.com')) {
-    return false;
-  }
-
-  // Must be on a video page (has /watch path and video ID)
-  const urlParams = new URLSearchParams(window.location.search);
-  return pathname === '/watch' && urlParams.has('v');
-};
-
-// Auto-register YouTubeExtractor with lazy loading
-// This prevents circular dependency issues
-let youtubeExtractorRegistered = false;
-
 /**
- * @description Ensures YouTube extractor is registered (call this during initialization)
- * @param {Function} YouTubeExtractor - The YouTubeExtractor class
+ * Note: DOM-based YouTubeExtractor has been removed.
+ * YouTube extraction now uses YouTubeAPIExtractor directly via content script.
+ * This factory is kept for future platform support.
  */
-export function registerYouTubeExtractor(YouTubeExtractor) {
-  if (!youtubeExtractorRegistered) {
-    ExtractorFactory.register('youtube', YouTubeExtractor, {
-      detector: youtubeDetector,
-      priority: 100 // High priority for primary supported platform
-    });
-    youtubeExtractorRegistered = true;
-  }
-}
 
 /**
  * @description Initialize factory with default extractors
  * Call this once during application bootstrap
  */
 export async function initializeExtractorFactory() {
-  // Dynamic import to avoid circular dependencies
-  const { YouTubeExtractor } = await import('./YouTubeExtractor.js');
-  registerYouTubeExtractor(YouTubeExtractor);
+  // No DOM extractors to register
+  // Future platform extractors can be registered here
+  console.log('[ExtractorFactory] Initialized (API-only mode)');
 }

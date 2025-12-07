@@ -11,6 +11,7 @@
 import { CommentExtractionService } from '../services/CommentExtractionService.js';
 import { LocalStorageAdapter } from '../services/storage/LocalStorageAdapter.js';
 import { OverlayController } from './overlay/OverlayController.js';
+import { YouTubeAPIExtractor } from '../services/extractors/YouTubeAPIExtractor.js';
 
 // Controlador do overlay
 let overlayController = null;
@@ -365,26 +366,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 /**
- * Gerencia a extração de comentários
- * @param {string} mode - Modo de extração: 'incremental' ou 'bulk'
+ * Gerencia a extração de comentários via YouTube API
+ * @param {string} mode - Modo de extração (reservado para uso futuro)
  * @param {Function} sendResponse - Callback para resposta
  */
 async function handleExtraction(mode, sendResponse) {
   try {
-    // Se modo não foi fornecido, carrega do storage
-    let extractionMode = mode;
-    if (!extractionMode) {
-      try {
-        const result = await chrome.storage.sync.get(['extractionMode']);
-        extractionMode = result.extractionMode || 'incremental';
-        console.log(`[Seryon] Loaded extraction mode from storage: ${extractionMode}`);
-      } catch (error) {
-        console.warn('[Seryon] Failed to load extraction mode from storage, using default:', error);
-        extractionMode = 'incremental';
-      }
-    }
+    // Load YouTube API settings
+    let youtubeApiSettings = null;
 
-    console.log(`[Seryon] Starting comment extraction (mode: ${extractionMode})...`);
+    try {
+      const result = await chrome.storage.sync.get(['youtube_api_settings']);
+      youtubeApiSettings = result.youtube_api_settings;
+    } catch (error) {
+      console.warn('[Seryon] Failed to load YouTube API settings from storage:', error);
+    }
 
     // Verifica se já está extraindo
     if (extractionService.isExtractionInProgress()) {
@@ -395,27 +391,64 @@ async function handleExtraction(mode, sendResponse) {
       return;
     }
 
-    // Verifica se página é suportada
-    if (!extractionService.isSupportedPage()) {
+    // Verifica se está em uma página de vídeo do YouTube
+    if (!window.location.hostname.includes('youtube.com') ||
+        !window.location.pathname.includes('/watch')) {
       sendResponse({
         success: false,
-        error: "Current page is not supported. Please navigate to a YouTube video."
+        error: "Please navigate to a YouTube video page to extract comments."
       });
       return;
     }
 
-    // Executa extração no modo apropriado
-    let result;
-    if (extractionMode === 'bulk') {
-      result = await extractionService.extractComments('bulk');
-    } else {
-      result = await extractionService.extractComments('incremental');
+    // Check if API key is configured (required for extraction)
+    if (!youtubeApiSettings?.encryptedApiKey) {
+      console.error('[Seryon] No YouTube API key configured');
+      sendResponse({
+        success: false,
+        error: 'YouTube API key required. Please configure your API key in the extension settings.',
+        errorCode: 'API_KEY_REQUIRED'
+      });
+      return;
     }
 
-    sendResponse({
-      success: true,
-      result: result.toJSON()
-    });
+    console.log(`[Seryon] Starting YouTube API extraction...`);
+
+    try {
+      // Decrypt the API key
+      const apiKey = await decryptApiKey(youtubeApiSettings.encryptedApiKey);
+      if (!apiKey) {
+        throw new Error('Failed to decrypt API key. Please re-enter your API key in settings.');
+      }
+
+      // Create API extractor and run extraction
+      const apiExtractor = new YouTubeAPIExtractor(apiKey);
+      const result = await apiExtractor.extract({});
+
+      // Save result to storage
+      await extractionService.saveExtractionResult(result);
+
+      // Broadcast extraction_complete to overlay
+      try {
+        chrome.runtime.sendMessage({
+          type: 'extraction_complete',
+          result: result.toJSON()
+        });
+      } catch (broadcastError) {
+        console.debug('[Seryon] Could not broadcast extraction complete:', broadcastError.message);
+      }
+
+      sendResponse({
+        success: true,
+        result: result.toJSON()
+      });
+    } catch (apiError) {
+      console.error('[Seryon] API extraction failed:', apiError);
+      sendResponse({
+        success: false,
+        error: `YouTube API extraction failed: ${apiError.message}`
+      });
+    }
 
   } catch (error) {
     console.error("[Seryon] Extraction failed:", error);
@@ -423,6 +456,64 @@ async function handleExtraction(mode, sendResponse) {
       success: false,
       error: error.message
     });
+  }
+}
+
+/**
+ * Decrypts an encrypted API key using Web Crypto API
+ * @param {string} encryptedKey - Base64 encoded encrypted key (IV + ciphertext)
+ * @returns {Promise<string|null>} Decrypted API key or null if failed
+ */
+async function decryptApiKey(encryptedKey) {
+  if (!encryptedKey) {
+    return null;
+  }
+
+  try {
+    const extensionId = chrome.runtime.id;
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+
+    // Decode from base64
+    const combined = Uint8Array.from(atob(encryptedKey), c => c.charCodeAt(0));
+
+    // Extract IV (first 12 bytes) and ciphertext
+    const iv = combined.slice(0, 12);
+    const ciphertext = combined.slice(12);
+
+    // Derive key using PBKDF2 (same parameters as encryption)
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(extensionId),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveKey']
+    );
+
+    const derivedKey = await crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt: encoder.encode('seryon-youtube-api-salt-v1'),
+        iterations: 100000,
+        hash: 'SHA-256'
+      },
+      keyMaterial,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+
+    // Decrypt
+    const decrypted = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      derivedKey,
+      ciphertext
+    );
+
+    return decoder.decode(decrypted);
+  } catch (error) {
+    console.error('[Seryon] Failed to decrypt API key:', error);
+    return null;
   }
 }
 

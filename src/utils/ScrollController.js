@@ -217,4 +217,174 @@ export class ScrollController {
 
     return false;
   }
+
+  /**
+   * @description Scrolls and calls callback for each batch of new items
+   * Enables interleaved processing (e.g., expand replies while scrolling)
+   * @param {Object} options - Scroll configuration
+   * @param {string} [options.containerSelector] - CSS selector for scroll container
+   * @param {string} options.itemSelector - CSS selector for items
+   * @param {Function} options.onNewItems - Callback when new items detected: async (newElements) => void
+   * @param {number} [options.maxScrolls=100] - Maximum scroll attempts
+   * @param {number} [options.delayMs=1500] - Delay between scrolls
+   * @param {number} [options.stableThreshold=5] - Stable checks before stopping
+   * @param {Function} [options.isStillLoading] - Optional callback to check if content is still loading
+   * @returns {Promise<{totalItems: number, scrolls: number, processedItems: number}>}
+   */
+  async scrollWithCallback(options) {
+    const {
+      containerSelector = null,
+      itemSelector,
+      onNewItems,
+      maxScrolls = 100,
+      delayMs = 1500,
+      stableThreshold = 5,
+      isStillLoading = null
+    } = options;
+
+    console.log(`[ScrollController] Starting scroll with callback for ${itemSelector}`);
+
+    // Track which elements we've already seen
+    const processedElements = new WeakSet();
+    let scrollCount = 0;
+    let lastItemCount = 0;
+    let stableCount = 0;
+    let totalProcessed = 0;
+
+    while (scrollCount < maxScrolls) {
+      // Get current items and find new ones
+      const allItems = document.querySelectorAll(itemSelector);
+      const newItems = [];
+
+      for (const item of allItems) {
+        if (!processedElements.has(item)) {
+          processedElements.add(item);
+          newItems.push(item);
+        }
+      }
+
+      // Process new items if callback provided
+      if (newItems.length > 0 && onNewItems) {
+        console.log(`[ScrollController] Processing ${newItems.length} new items`);
+        try {
+          await onNewItems(newItems);
+          totalProcessed += newItems.length;
+        } catch (error) {
+          console.error('[ScrollController] Error processing items:', error);
+        }
+
+        // After processing, scroll to the last item we processed
+        // This ensures we're positioned at the end of extracted content
+        // and can properly detect new items loading below
+        const lastProcessedItem = newItems[newItems.length - 1];
+        if (lastProcessedItem) {
+          lastProcessedItem.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          await this.delay(200); // Brief pause after repositioning
+        }
+      }
+
+      // Scroll to bottom to trigger loading more content
+      this._scrollToBottom(containerSelector);
+
+      // Wait for content to load
+      await this.delay(delayMs);
+
+      // Check for new items
+      const currentCount = document.querySelectorAll(itemSelector).length;
+
+      console.log(`[ScrollController] Scroll ${scrollCount + 1}: ${currentCount} items (${newItems.length} new)`);
+
+      // Check if we've reached stability
+      if (currentCount === lastItemCount) {
+        stableCount++;
+        console.log(`[ScrollController] No new items (stable: ${stableCount}/${stableThreshold})`);
+
+        if (stableCount >= stableThreshold) {
+          // Check if content is still loading (e.g., YouTube spinner visible)
+          if (isStillLoading && isStillLoading()) {
+            console.log('[ScrollController] Still loading, resetting stability count');
+            stableCount = 0;
+            await this.delay(1000);
+            lastItemCount = currentCount;
+            scrollCount++;
+            continue;
+          }
+
+          // Recovery scrolls: do 2 more aggressive scrolls with longer delay to confirm
+          console.log('[ScrollController] Starting recovery scrolls to confirm...');
+          let recoveryFoundNew = false;
+
+          for (let recovery = 0; recovery < 2; recovery++) {
+            // Aggressive scroll with larger viewport
+            window.scrollBy(0, window.innerHeight * 1.5);
+            await this.delay(delayMs * 1.5); // Longer delay for recovery
+
+            const recoveryCount = document.querySelectorAll(itemSelector).length;
+            console.log(`[ScrollController] Recovery scroll ${recovery + 1}: ${recoveryCount} items`);
+
+            if (recoveryCount > currentCount) {
+              console.log('[ScrollController] Recovery found new items, continuing...');
+              stableCount = 0;
+              recoveryFoundNew = true;
+              break;
+            }
+          }
+
+          if (!recoveryFoundNew) {
+            console.log(`[ScrollController] Content fully loaded (${currentCount} items)`);
+            break;
+          }
+        }
+      } else {
+        stableCount = 0;
+      }
+
+      lastItemCount = currentCount;
+      scrollCount++;
+
+      // Notify progress
+      this._notifyProgress({
+        current: currentCount,
+        processed: totalProcessed,
+        scrolls: scrollCount,
+        maxScrolls: maxScrolls
+      });
+
+      if (scrollCount >= maxScrolls) {
+        console.log(`[ScrollController] Reached max scrolls (${maxScrolls})`);
+        break;
+      }
+    }
+
+    // Process any remaining items after final scroll
+    const finalItems = document.querySelectorAll(itemSelector);
+    const remainingItems = [];
+    for (const item of finalItems) {
+      if (!processedElements.has(item)) {
+        processedElements.add(item);
+        remainingItems.push(item);
+      }
+    }
+
+    if (remainingItems.length > 0 && onNewItems) {
+      console.log(`[ScrollController] Processing ${remainingItems.length} remaining items`);
+      try {
+        await onNewItems(remainingItems);
+        totalProcessed += remainingItems.length;
+      } catch (error) {
+        console.error('[ScrollController] Error processing remaining items:', error);
+      }
+    }
+
+    console.log(`[ScrollController] Finished. Total: ${lastItemCount}, Processed: ${totalProcessed}, Scrolls: ${scrollCount}`);
+
+    // Scroll back to top
+    this._scrollToTop(containerSelector);
+
+    return {
+      totalItems: lastItemCount,
+      scrolls: scrollCount,
+      processedItems: totalProcessed
+    };
+  }
 }

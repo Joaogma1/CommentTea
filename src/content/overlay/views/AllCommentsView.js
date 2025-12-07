@@ -121,17 +121,24 @@ export class AllCommentsView extends IView {
 
     const statsRow = this.createElement('div', 'seryon-stats-row');
 
+    // Peace Mode indicator
+    if (state.peaceMode && state.aiInsights?.status === 'success') {
+      const peaceBadge = this.createElement('div', 'seryon-peace-mode-badge');
+      peaceBadge.innerHTML = `<span class="material-icons">spa</span> ${t('settings.peace_mode')}`;
+      this.container.appendChild(peaceBadge);
+    }
+
     // Total comments
     statsRow.appendChild(this.createStatCard(
       totalCount.toLocaleString(),
       t('overlay.stats.total')
     ));
 
-    // Showing (if filtered)
-    if (state.searchQuery && filteredCount !== totalCount) {
+    // Showing (if filtered by search or Peace Mode)
+    if ((state.searchQuery || state.peaceMode) && filteredCount !== totalCount) {
       statsRow.appendChild(this.createStatCard(
         filteredCount.toLocaleString(),
-        'Showing'
+        t('overlay.stats.showing') || 'Showing'
       ));
     }
 
@@ -353,6 +360,22 @@ export class AllCommentsView extends IView {
       return;
     }
 
+    // Re-renderiza se peaceMode mudou
+    if (state.peaceMode !== this._lastPeaceMode) {
+      this._lastPeaceMode = state.peaceMode;
+      this.render(this.container, state);
+      return;
+    }
+
+    // Re-renderiza se aiInsights mudou (para Peace Mode filtering)
+    if (state.aiInsights !== this._lastAiInsights) {
+      this._lastAiInsights = state.aiInsights;
+      if (state.peaceMode) {
+        this.render(this.container, state);
+        return;
+      }
+    }
+
     // Re-renderiza se extractionResult mudou (ex: nova extracao)
     const hasExtractionNow = state.extractionResult && state.extractionResult.comments;
     const hadExtractionBefore = this.commentCards.length > 0 || this.container.querySelector('.seryon-stats-row');
@@ -385,15 +408,57 @@ export class AllCommentsView extends IView {
   }
 
   /**
-   * Obtem comentarios filtrados pela busca
+   * Obtem comentarios filtrados pela busca e Peace Mode
    * @private
    * @param {Object} state
    * @returns {Array}
    */
   getFilteredComments(state) {
-    const comments = state.extractionResult?.comments || [];
+    let comments = state.extractionResult?.comments || [];
     const query = (state.searchQuery || '').toLowerCase().trim();
 
+    // Apply Peace Mode filter if enabled and AI insights are available
+    if (state.peaceMode && state.aiInsights?.status === 'success') {
+      const analyzedComments = state.aiInsights.analyzedComments || [];
+      const topics = state.aiInsights.topics || [];
+
+      // Collect all comment indices from positive sentiment topics
+      const positiveCommentIndices = new Set();
+      for (const topic of topics) {
+        if (topic.sentiment === 'positive' && Array.isArray(topic.comment_ids)) {
+          for (const idx of topic.comment_ids) {
+            positiveCommentIndices.add(idx);
+          }
+        }
+      }
+
+      // Also include comments with neutral sentiment if no positive found
+      if (positiveCommentIndices.size === 0) {
+        for (const topic of topics) {
+          if (topic.sentiment === 'neutral' && Array.isArray(topic.comment_ids)) {
+            for (const idx of topic.comment_ids) {
+              positiveCommentIndices.add(idx);
+            }
+          }
+        }
+      }
+
+      // Map analyzed comment indices to actual comment IDs
+      const positiveCommentIds = new Set();
+      for (const idx of positiveCommentIndices) {
+        const analyzedComment = analyzedComments[idx];
+        if (analyzedComment?.id) {
+          positiveCommentIds.add(analyzedComment.id);
+        }
+      }
+
+      // Filter to only positive comments
+      if (positiveCommentIds.size > 0) {
+        comments = comments.filter(c => positiveCommentIds.has(c.id));
+      }
+    }
+
+    // Apply search query filter
     if (!query) {
       return comments;
     }

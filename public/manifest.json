@@ -42,6 +42,7 @@
   "host_permissions": [
     "https://www.youtube.com/*",
     "https://youtube.com/*",
+    "https://www.googleapis.com/*",
     "https://generativelanguage.googleapis.com/*"
   ],
   "web_accessible_resources": [

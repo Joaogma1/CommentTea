@@ -95,7 +95,7 @@ export class ToneView extends IView {
 
         <!-- Breakdown de Sentimento -->
         <div class="seryon-sentiment-breakdown">
-          <h4>${t('overlay.stats.total')} Breakdown</h4>
+          <h4>${t('ai.sentiment_breakdown')}</h4>
           <div class="seryon-sentiment-bars">
             <div class="seryon-sentiment-bar positive">
               <div class="bar-fill" style="width: ${sentiment.positive_percentage || 0}%"></div>
@@ -127,8 +127,8 @@ export class ToneView extends IView {
         <!-- Metadata -->
         <div class="seryon-analysis-meta">
           <span class="material-icons">schedule</span>
-          Analyzed ${this.formatTimeAgo(insights.analyzedAt)}
-          (${insights.commentsAnalyzed} comments)
+          ${t('ai.analyzed_at', { time: this.formatTimeAgo(insights.analyzedAt) })}
+          ${t('ai.comments_analyzed', { count: insights.commentsAnalyzed })}
         </div>
       </div>
     `;
@@ -145,8 +145,19 @@ export class ToneView extends IView {
 
     if (!recommendations) return '';
 
-    const opportunities = recommendations.content_opportunities || [];
-    const concerns = recommendations.audience_concerns || [];
+    // Defensive array checks - ensure we always have arrays with valid content
+    // Filter out empty strings, brackets, and other invalid items
+    const isValidItem = (item) =>
+      typeof item === 'string' &&
+      item.trim().length > 2 &&
+      !item.trim().match(/^[\[\]{}]$/);
+
+    const opportunities = Array.isArray(recommendations.content_opportunities)
+      ? recommendations.content_opportunities.filter(isValidItem)
+      : [];
+    const concerns = Array.isArray(recommendations.audience_concerns)
+      ? recommendations.audience_concerns.filter(isValidItem)
+      : [];
 
     if (opportunities.length === 0 && concerns.length === 0) return '';
 
@@ -192,38 +203,6 @@ export class ToneView extends IView {
       mixed: 'var(--color-warning)'
     };
     return colors[sentiment] || colors.neutral;
-  }
-
-  /**
-   * Formata data relativa
-   * @private
-   * @param {string} isoDate
-   * @returns {string}
-   */
-  formatTimeAgo(isoDate) {
-    if (!isoDate) return 'unknown';
-
-    const date = new Date(isoDate);
-    const now = new Date();
-    const diffMs = now - date;
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    return `${Math.floor(diffMins / 1440)}d ago`;
-  }
-
-  /**
-   * Escapa HTML
-   * @private
-   * @param {string} text
-   * @returns {string}
-   */
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 
   /**
