@@ -13,6 +13,7 @@
  * @property {'bottom'|'right'|'left'} drawerPosition - Posicao do drawer
  * @property {'all'|'categories'|'tone'|'audience'|'settings'} activeView - View ativa
  * @property {string} searchQuery - Query de busca atual
+ * @property {string|null} categoryFilter - Filtro de categoria ativo
  * @property {Object|null} extractionResult - Resultado da extracao atual
  * @property {boolean} hasExtraction - Se existe extracao para o video atual
  * @property {boolean} isExtracting - Se esta extraindo comentarios
@@ -21,6 +22,14 @@
  * @property {Object|null} aiInsights - Resultado da analise AI
  * @property {boolean} isAnalyzing - Se esta analisando com AI
  * @property {boolean} peaceMode - Mostrar apenas comentarios positivos
+ * @property {'newest'|'oldest'|'likes'|'replies'} sortBy - Ordenacao de comentarios
+ * @property {number} minLikes - Filtro minimo de likes
+ * @property {number} minReplies - Filtro minimo de replies
+ * @property {'all'|'today'|'week'|'month'|'year'} timeFilter - Filtro de tempo
+ * @property {boolean} isAuthenticated - Usuario esta autenticado (Google ou anonimo)
+ * @property {boolean} isAnonymous - Usuario esta em modo anonimo
+ * @property {Object|null} authUser - Dados do usuario autenticado
+ * @property {boolean} authLoading - Carregando estado de autenticacao
  */
 
 /**
@@ -43,6 +52,7 @@ export class OverlayStateManager {
       drawerPosition: 'bottom',
       activeView: 'all',
       searchQuery: '',
+      categoryFilter: null,
       extractionResult: null,
       hasExtraction: false,
       isExtracting: false,
@@ -50,7 +60,17 @@ export class OverlayStateManager {
       extractionMessage: '',
       aiInsights: null,
       isAnalyzing: false,
-      peaceMode: false
+      peaceMode: false,
+      isYouTubeAuthenticated: false,
+      sortBy: 'newest',
+      minLikes: 0,
+      minReplies: 0,
+      timeFilter: 'all',
+      // Firebase Auth state
+      isAuthenticated: false,
+      isAnonymous: true,
+      authUser: null,
+      authLoading: true
     };
 
     /**
@@ -173,6 +193,24 @@ export class OverlayStateManager {
   }
 
   /**
+   * Define filtro de categoria
+   * @param {string|null} category - Nome da categoria ou null para limpar
+   */
+  setCategoryFilter(category) {
+    this.setState({ categoryFilter: category || null });
+  }
+
+  /**
+   * Limpa todos os filtros (categoria e busca)
+   */
+  clearFilters() {
+    this.setState({
+      categoryFilter: null,
+      searchQuery: ''
+    });
+  }
+
+  /**
    * Define resultado da extracao
    * @param {Object|null} result
    */
@@ -271,6 +309,127 @@ export class OverlayStateManager {
   }
 
   /**
+   * Define modo paz (oculta comentarios negativos)
+   * @param {boolean} enabled
+   */
+  async setPeaceMode(enabled) {
+    // Update local state
+    this.setState({ peaceMode: enabled });
+
+    // Persist to sync storage (gemini_settings)
+    try {
+      const syncResult = await chrome.storage.sync.get(['gemini_settings']);
+      const geminiSettings = syncResult.gemini_settings || {};
+      geminiSettings.peaceMode = enabled;
+      await chrome.storage.sync.set({ gemini_settings: geminiSettings });
+    } catch (error) {
+      console.warn('[Seryon Overlay] Failed to persist peace mode:', error);
+    }
+  }
+
+  /**
+   * Alterna modo paz
+   */
+  togglePeaceMode() {
+    this.setPeaceMode(!this.state.peaceMode);
+  }
+
+  /**
+   * Define ordenacao de comentarios
+   * @param {'newest'|'oldest'|'likes'|'replies'} sortBy
+   */
+  setSortBy(sortBy) {
+    const validSorts = ['newest', 'oldest', 'likes', 'replies'];
+    if (!validSorts.includes(sortBy)) {
+      console.warn(`[Seryon Overlay] Invalid sortBy: ${sortBy}`);
+      return;
+    }
+    this.setState({ sortBy });
+  }
+
+  /**
+   * Define filtro minimo de likes
+   * @param {number} minLikes
+   */
+  setMinLikes(minLikes) {
+    this.setState({ minLikes: Math.max(0, parseInt(minLikes) || 0) });
+  }
+
+  /**
+   * Define filtro minimo de replies
+   * @param {number} minReplies
+   */
+  setMinReplies(minReplies) {
+    this.setState({ minReplies: Math.max(0, parseInt(minReplies) || 0) });
+  }
+
+  /**
+   * Define filtro de tempo
+   * @param {'all'|'today'|'week'|'month'|'year'} timeFilter
+   */
+  setTimeFilter(timeFilter) {
+    const validTimeFilters = ['all', 'today', 'week', 'month', 'year'];
+    if (!validTimeFilters.includes(timeFilter)) {
+      console.warn(`[Seryon Overlay] Invalid timeFilter: ${timeFilter}`);
+      return;
+    }
+    this.setState({ timeFilter });
+  }
+
+  /**
+   * Limpa todos os filtros avancados
+   */
+  clearAdvancedFilters() {
+    this.setState({
+      sortBy: 'newest',
+      minLikes: 0,
+      minReplies: 0,
+      timeFilter: 'all'
+    });
+  }
+
+  /**
+   * Define estado de autenticacao Firebase
+   * @param {boolean} isAuthenticated - Se usuario esta autenticado
+   * @param {boolean} isAnonymous - Se usuario eh anonimo
+   * @param {Object|null} user - Dados do usuario
+   */
+  setAuthState(isAuthenticated, isAnonymous = false, user = null) {
+    this.setState({
+      isAuthenticated,
+      isAnonymous,
+      authUser: user,
+      authLoading: false,
+      // Update YouTube auth based on full Google auth
+      isYouTubeAuthenticated: isAuthenticated && !isAnonymous
+    });
+  }
+
+  /**
+   * Define estado de carregamento de autenticacao
+   * @param {boolean} loading
+   */
+  setAuthLoading(loading) {
+    this.setState({ authLoading: loading });
+  }
+
+  /**
+   * Verifica se usuario pode acessar features premium
+   * @returns {boolean}
+   */
+  canAccessPremiumFeatures() {
+    return this.state.isAuthenticated && !this.state.isAnonymous;
+  }
+
+  /**
+   * Obtem limite de extracao baseado no estado de autenticacao
+   * @returns {number}
+   */
+  getExtractionLimit() {
+    return this.canAccessPremiumFeatures() ? Infinity : 100;
+  }
+
+  /**
    * Persiste estado no chrome.storage.local
    * @private
    */
@@ -298,7 +457,7 @@ export class OverlayStateManager {
   async loadState() {
     try {
       // Load UI state from local storage
-      const result = await chrome.storage.local.get([this.STORAGE_KEY]);
+      const result = await chrome.storage.local.get([this.STORAGE_KEY, 'seryon_auth_state']);
       const persistedState = result[this.STORAGE_KEY];
 
       if (persistedState) {
@@ -311,7 +470,19 @@ export class OverlayStateManager {
         };
       }
 
-      // Load Peace Mode setting from sync storage (gemini_settings)
+      // Load Firebase auth state
+      const authState = result['seryon_auth_state'];
+      if (authState) {
+        this.state.isAuthenticated = authState.isAuthenticated ?? false;
+        this.state.isAnonymous = authState.isAnonymous ?? true;
+        this.state.authUser = authState.user ?? null;
+        this.state.isYouTubeAuthenticated = authState.isAuthenticated && !authState.isAnonymous;
+        this.state.authLoading = false;
+      } else {
+        this.state.authLoading = false;
+      }
+
+      // Load Peace Mode setting from sync storage
       const syncResult = await chrome.storage.sync.get(['gemini_settings']);
       const geminiSettings = syncResult.gemini_settings;
       if (geminiSettings && typeof geminiSettings.peaceMode === 'boolean') {
@@ -319,6 +490,7 @@ export class OverlayStateManager {
       }
     } catch (error) {
       console.warn('[Seryon Overlay] Failed to load persisted state:', error);
+      this.state.authLoading = false;
     }
   }
 
@@ -339,6 +511,28 @@ export class OverlayStateManager {
         }
       }
 
+      // Listen for Firebase auth state changes
+      if (namespace === 'local' && changes['seryon_auth_state']) {
+        const newAuthState = changes['seryon_auth_state'].newValue;
+        const previousState = { ...this.state };
+
+        if (newAuthState) {
+          this.state.isAuthenticated = newAuthState.isAuthenticated ?? false;
+          this.state.isAnonymous = newAuthState.isAnonymous ?? true;
+          this.state.authUser = newAuthState.user ?? null;
+          this.state.isYouTubeAuthenticated = newAuthState.isAuthenticated && !newAuthState.isAnonymous;
+          this.state.authLoading = false;
+        } else {
+          this.state.isAuthenticated = false;
+          this.state.isAnonymous = true;
+          this.state.authUser = null;
+          this.state.isYouTubeAuthenticated = false;
+          this.state.authLoading = false;
+        }
+
+        this.notifyListeners(previousState);
+      }
+
       // Listen for sync storage changes (gemini_settings including peaceMode)
       if (namespace === 'sync' && changes.gemini_settings) {
         const newGeminiSettings = changes.gemini_settings.newValue;
@@ -347,6 +541,19 @@ export class OverlayStateManager {
           this.state.peaceMode = newGeminiSettings.peaceMode;
           this.notifyListeners(previousState);
         }
+      }
+    });
+
+    // Also listen for runtime messages for auth state changes
+    chrome.runtime.onMessage.addListener((message) => {
+      if (message.type === 'auth:stateChanged' && message.state) {
+        const previousState = { ...this.state };
+        this.state.isAuthenticated = message.state.isAuthenticated ?? false;
+        this.state.isAnonymous = message.state.isAnonymous ?? true;
+        this.state.authUser = message.state.user ?? null;
+        this.state.isYouTubeAuthenticated = message.state.isAuthenticated && !message.state.isAnonymous;
+        this.state.authLoading = false;
+        this.notifyListeners(previousState);
       }
     });
   }

@@ -19,6 +19,7 @@ import { ToneView } from './views/ToneView.js';
 import { AudienceView } from './views/AudienceView.js';
 import { GeminiService } from '../../services/ai/GeminiService.js';
 import { YouTubeAPIExtractor } from '../../services/extractors/YouTubeAPIExtractor.js';
+import { YouTubeInteractionService } from '../../services/youtube/YouTubeInteractionService.js';
 
 /**
  * @class OverlayController
@@ -73,6 +74,13 @@ export class OverlayController {
      * @description Servico de AI para analise de comentarios
      */
     this.geminiService = new GeminiService();
+
+    /**
+     * @public
+     * @type {YouTubeInteractionService}
+     * @description Servico para interacoes com YouTube (reply, like)
+     */
+    this.interactionService = new YouTubeInteractionService();
 
     /**
      * @public
@@ -241,12 +249,42 @@ export class OverlayController {
         console.log('[Seryon Overlay] Found existing extraction:', latestExtraction.storageKey);
 
         this.stateManager.setExtractionResult(latestExtraction.toJSON ? latestExtraction.toJSON() : latestExtraction);
+
+        // Tambem carrega AI insights cacheados para este video
+        await this.loadCachedAIInsights(videoId);
       } else {
         console.log('[Seryon Overlay] No existing extraction for this video');
         this.stateManager.clearExtraction();
       }
     } catch (error) {
       console.warn('[Seryon Overlay] Failed to check extraction history:', error);
+    }
+  }
+
+  /**
+   * Carrega AI insights cacheados para um video
+   * @private
+   * @param {string} videoId - ID do video
+   */
+  async loadCachedAIInsights(videoId) {
+    try {
+      const cachedInsights = await this.geminiService.loadInsights(videoId);
+
+      if (cachedInsights && cachedInsights.status === 'success') {
+        console.log('[Seryon Overlay] Found cached AI insights for video:', videoId);
+
+        // Define insights no estado
+        this.stateManager.setAIInsights(cachedInsights);
+
+        // Enriquece comentarios com metadados AI (categories, isHarmful, suggestedResponse)
+        if (cachedInsights.commentsMeta && cachedInsights.commentsMeta.length > 0) {
+          this.enrichCommentsWithAIMetadata(cachedInsights);
+        }
+      } else {
+        console.log('[Seryon Overlay] No cached AI insights for video:', videoId);
+      }
+    } catch (error) {
+      console.warn('[Seryon Overlay] Failed to load cached AI insights:', error);
     }
   }
 
@@ -510,6 +548,85 @@ export class OverlayController {
    */
   toggle() {
     this.stateManager.toggleOpen();
+  }
+
+  /**
+   * Enriches comments in extraction result with AI metadata (categories, isHarmful, suggestedResponse)
+   * Call this after AI analysis completes to apply per-comment metadata.
+   * @param {Object} aiInsights - The AI insights containing commentsMeta
+   */
+  enrichCommentsWithAIMetadata(aiInsights) {
+    if (!aiInsights || !aiInsights.commentsMeta) {
+      console.log('[Seryon Overlay] No commentsMeta to enrich comments with');
+      return;
+    }
+
+    const state = this.stateManager.getState();
+    if (!state.extractionResult || !state.extractionResult.comments) {
+      console.log('[Seryon Overlay] No extraction result to enrich');
+      return;
+    }
+
+    const commentsMeta = aiInsights.commentsMeta;
+    const analyzedComments = aiInsights.analyzedComments || [];
+    const topics = aiInsights.topics || [];
+    const comments = state.extractionResult.comments;
+
+    console.log(`[Seryon Overlay] Enriching ${comments.length} comments with AI metadata`);
+
+    // Build a map of comment id -> metadata from commentsMeta
+    const metadataMap = new Map();
+
+    for (const meta of commentsMeta) {
+      // Get the analyzed comment at this index
+      const analyzedComment = analyzedComments[meta.idx];
+      if (analyzedComment && analyzedComment.id) {
+        metadataMap.set(analyzedComment.id, {
+          categories: meta.categories || [],
+          sentiment: meta.sentiment || 'neutral',
+          isHarmful: meta.isHarmful || false,
+          suggestedResponse: meta.suggestedResponse || null
+        });
+      }
+    }
+
+    // Fallback: Mark comments in negative topics as harmful if not already set
+    const negativeCommentIds = new Set();
+    for (const topic of topics) {
+      if (topic.sentiment === 'negative' && Array.isArray(topic.comment_ids)) {
+        for (const idx of topic.comment_ids) {
+          const analyzedComment = analyzedComments[idx];
+          if (analyzedComment?.id) {
+            negativeCommentIds.add(analyzedComment.id);
+          }
+        }
+      }
+    }
+
+    // Apply metadata to each comment
+    let enrichedCount = 0;
+    for (const comment of comments) {
+      const metadata = metadataMap.get(comment.id);
+
+      if (metadata) {
+        comment.categories = metadata.categories;
+        comment.sentiment = metadata.sentiment;
+        comment.isHarmful = metadata.isHarmful;
+        comment.suggestedResponse = metadata.suggestedResponse;
+        enrichedCount++;
+      } else if (negativeCommentIds.has(comment.id)) {
+        // Fallback: mark as negative sentiment based on topic
+        comment.sentiment = 'negative';
+        comment.isHarmful = true;
+      }
+    }
+
+    console.log(`[Seryon Overlay] Enriched ${enrichedCount} comments with AI metadata`);
+
+    // Update the state with enriched extraction result
+    this.stateManager.setState({
+      extractionResult: { ...state.extractionResult }
+    });
   }
 
   /**

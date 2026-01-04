@@ -194,6 +194,18 @@
     "peace_mode": "وضع السلام",
     "peace_mode_description": "إظهار التعليقات الإيجابية فقط",
     "peace_mode_helper": "يتطلب تحليل الذكاء الاصطناعي. يخلق تجربة قراءة أكثر هدوءاً.",
+    "notification_sound": "صوت الإشعار",
+    "notification_sound_desc": "تشغيل صوت عند اكتمال تحليل الذكاء الاصطناعي",
+    "youtube_account": "حساب YouTube",
+    "youtube_account_subtitle": "اتصل للرد على التعليقات والإعجاب بها",
+    "youtube_connected": "متصل",
+    "youtube_connect": "الاتصال بواسطة Google",
+    "youtube_disconnect": "قطع الاتصال",
+    "youtube_connect_description": "سجّل الدخول بواسطة Google للرد على التعليقات والإعجاب بها مباشرة من Seryon.",
+    "youtube_connect_success": "تم توصيل حساب YouTube بنجاح",
+    "youtube_connect_error": "فشل في توصيل حساب YouTube",
+    "youtube_disconnect_success": "تم فصل حساب YouTube",
+    "youtube_disconnect_error": "فشل في فصل حساب YouTube",
     "youtube_api_key": "مفتاح YouTube API",
     "youtube_api_key_helper": "احصل على مفتاح API المجاني من",
     "youtube_api_key_setup_steps": "الإعداد: 1) أنشئ مشروعاً في Google Cloud Console، 2) فعّل 'YouTube Data API v3'، 3) انتقل إلى بيانات الاعتماد → إنشاء مفتاح API. لا حاجة لـ OAuth لقراءة التعليقات العامة.",
@@ -286,7 +298,8 @@
       "no_topics": "لم يتم تحديد أي مواضيع في التحليل",
       "related_comments": "التعليقات ذات الصلة",
       "show_more": "إظهار {{count}} المزيد",
-      "click_to_expand": "انقر لرؤية التعليقات ذات الصلة"
+      "click_to_expand": "انقر لرؤية التعليقات ذات الصلة",
+      "view_comments": "عرض التعليقات"
     },
     "audience": {
       "title": "شرائح الجمهور"
@@ -295,7 +308,10 @@
       "title": "التوصيات",
       "opportunities": "فرص المحتوى",
       "concerns": "مخاوف الجمهور"
-    }
+    },
+    "rate_limited_waiting": "تم تجاوز الحد، في انتظار {{seconds}} ثانية...",
+    "analyzing_batch": "تحليل الدفعة {{current}}/{{total}}...",
+    "rate_limit_info": "واجهة API المجانية لها حدود. قد يستغرق التحليل وقتًا أطول للعديد من التعليقات."
   },
   "time": {
     "unknown": "غير معروف",
@@ -303,6 +319,50 @@
     "minutes_ago": "منذ {{count}}د",
     "hours_ago": "منذ {{count}}س",
     "days_ago": "منذ {{count}}ي"
+  },
+  "auth": {
+    "sign_in": "تسجيل الدخول",
+    "sign_out": "تسجيل الخروج",
+    "sign_in_google": "تسجيل الدخول بـ Google",
+    "signing_in": "جاري تسجيل الدخول...",
+    "signed_in": "تم تسجيل الدخول",
+    "signed_in_as": "تم تسجيل الدخول كـ {{name}}",
+    "sign_in_success": "تم تسجيل الدخول بنجاح!",
+    "sign_out_success": "تم تسجيل الخروج بنجاح",
+    "account": "الحساب",
+    "account_section_title": "حسابك",
+    "account_section_subtitle": "سجّل الدخول للميزات المميزة",
+    "loading": "جاري التحميل...",
+    "unlock_feature": "فتح هذه الميزة",
+    "sign_in_to_unlock": "سجّل الدخول بـ Google لفتح هذه الميزة والحصول على الوصول الكامل إلى Seryon.",
+    "sign_in_description": "سجّل الدخول بـ Google لفتح الميزات المميزة واستخراج التعليقات غير المحدود.",
+    "premium_unlocked": "تم فتح الميزات المميزة",
+    "privacy_note": "نحن نصل فقط إلى معلومات ملفك الشخصي الأساسية.",
+    "extraction_limited": "عرض أول {{limit}} تعليق",
+    "extraction_limited_banner": "يمكن للمستخدمين المجهولين عرض ما يصل إلى {{limit}} تعليق. سجّل الدخول للوصول غير المحدود.",
+    "sign_in_for_more": "سجّل الدخول للوصول غير المحدود",
+    "benefits": {
+      "peace_mode": "وضع السلام للقراءة الهادئة",
+      "advanced_filters": "فلاتر تعليقات متقدمة",
+      "unlimited_extraction": "استخراج تعليقات غير محدود"
+    },
+    "feature_descriptions": {
+      "peace_mode": "وضع السلام يعرض فقط التعليقات الإيجابية لتجربة قراءة أكثر هدوءاً.",
+      "filter_category": "تصفية التعليقات حسب الفئة للعثور على ما تبحث عنه.",
+      "filter_min_likes": "تصفية لعرض التعليقات الشائعة فقط بحد أدنى من الإعجابات.",
+      "filter_min_replies": "تصفية التعليقات حسب عدد الردود للعثور على نقاشات نشطة.",
+      "filter_time": "تصفية التعليقات حسب الفترة الزمنية.",
+      "unlimited_extraction": "استخراج تعليقات غير محدودة من أي فيديو.",
+      "youtube_reply": "الرد على تعليقات YouTube مباشرة من Seryon.",
+      "youtube_like": "إعجاب بتعليقات YouTube مباشرة من Seryon."
+    },
+    "error": {
+      "sign_in_failed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+      "sign_out_failed": "فشل تسجيل الخروج. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "common": {
+    "close": "إغلاق"
   },
   "overlay": {
     "title": "Seryon",
@@ -324,10 +384,15 @@
       "copy": "نسخ",
       "flag": "إبلاغ",
       "copied": "تم النسخ!",
-      "goto": "الانتقال إلى التعليق"
+      "goto": "الانتقال إلى التعليق",
+      "reply": "رد",
+      "like": "إعجاب",
+      "send": "إرسال",
+      "cancel": "إلغاء"
     },
     "stats": {
       "total": "المجموع",
+      "of": "من",
       "positive": "إيجابي",
       "negative": "سلبي",
       "neutral": "محايد",
@@ -344,6 +409,31 @@
       "close": "إغلاق",
       "switch_position": "تغيير الموضع"
     },
-    "no_comments": "لم يتم استخراج أي تعليقات بعد"
+    "no_comments": "لم يتم استخراج أي تعليقات بعد",
+    "reply_placeholder": "اكتب رداً...",
+    "harmful_comment": "قد يكون هذا التعليق ضاراً",
+    "filtering_by": "التصفية حسب",
+    "clear_filters": "مسح الفلاتر",
+    "hidden_count": "{{count}} تعليقات مخفية",
+    "filter_by_category": "التصفية حسب الفئة",
+    "view_replies": "عرض",
+    "hide_replies": "إخفاء",
+    "sort": {
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "likes": "الأكثر إعجاباً",
+      "replies": "الأكثر ردوداً"
+    },
+    "time": {
+      "all": "كل الوقت",
+      "today": "اليوم",
+      "week": "هذا الأسبوع",
+      "month": "هذا الشهر",
+      "year": "هذا العام"
+    },
+    "filter": {
+      "min_likes": "أدنى إعجاب",
+      "min_replies": "أدنى ردود"
+    }
   }
 }

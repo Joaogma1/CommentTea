@@ -26,11 +26,21 @@ export class GeminiService {
 
     /**
      * @private
-     * @type {number}
-     * @description Maximo de comentarios por batch (chunking)
-     * Aumentado de 100 para 1000 - Gemini 1.5 suporta contextos maiores
+     * @type {Object}
+     * @description Tamanho de chunk por modelo - modelos menores precisam de batches menores
      */
-    this.CHUNK_SIZE = 1000;
+    this.CHUNK_SIZE_BY_MODEL = {
+      'gemini-3-pro': 500,      // Modelo maior, suporta mais contexto
+      'gemini-2.5-flash': 120,  // Modelo menor, batches reduzidos
+      'gemini-2.0-flash': 120   // Modelo menor, batches reduzidos
+    };
+
+    /**
+     * @private
+     * @type {number}
+     * @description Tamanho de chunk padrao caso modelo nao esteja mapeado
+     */
+    this.DEFAULT_CHUNK_SIZE = 120;
 
     /**
      * @private
@@ -74,16 +84,120 @@ export class GeminiService {
      * @description Salt para derivacao de chave
      */
     this.CRYPTO_SALT = 'seryon-crypto-salt-v1';
+
+    /**
+     * @private
+     * @type {number}
+     * @description Maximo de requisicoes paralelas para evitar rate limiting
+     */
+    this.MAX_CONCURRENT_REQUESTS = 3;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Tamanho minimo de chunk antes de desistir de re-chunking
+     */
+    this.MIN_CHUNK_SIZE = 50;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Profundidade maxima de recursao para re-chunking
+     */
+    this.MAX_RECHUNK_DEPTH = 3;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Delay entre batches para evitar rate limiting (ms)
+     */
+    this.BATCH_DELAY_MS = 500;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Maximo de retries por chunk em caso de rate limiting (429)
+     */
+    this.MAX_RATE_LIMIT_RETRIES = 3;
+
+    /**
+     * @private
+     * @type {number}
+     * @description Delay padrao para retry caso API nao especifique (ms)
+     */
+    this.DEFAULT_RETRY_DELAY_MS = 5000;
+
+    /**
+     * @private
+     * @type {Function|null}
+     * @description Callback para notificar progresso ao UI
+     */
+    this.progressCallback = null;
+  }
+
+  /**
+   * Retorna o tamanho de chunk apropriado para o modelo
+   * @param {string} model - Nome do modelo Gemini
+   * @returns {number} - Tamanho do chunk em numero de comentarios
+   */
+  getChunkSizeForModel(model) {
+    return this.CHUNK_SIZE_BY_MODEL[model] || this.DEFAULT_CHUNK_SIZE;
+  }
+
+  /**
+   * Extrai o delay de retry sugerido pela API em caso de rate limiting
+   * @param {Object} errorData - Dados do erro retornado pela API
+   * @returns {number} - Delay em segundos
+   */
+  extractRetryDelay(errorData) {
+    // Tenta extrair do campo "Please retry in X.XXXs" na mensagem
+    const message = errorData?.error?.message || '';
+    const messageMatch = message.match(/retry in (\d+(?:\.\d+)?)/i);
+    if (messageMatch) {
+      return Math.ceil(parseFloat(messageMatch[1]));
+    }
+
+    // Tenta extrair do campo retryDelay nos details
+    const details = errorData?.error?.details || [];
+    const retryInfo = details.find(d => d['@type']?.includes('RetryInfo'));
+    if (retryInfo?.retryDelay) {
+      const seconds = parseInt(retryInfo.retryDelay);
+      if (!isNaN(seconds)) {
+        return seconds;
+      }
+    }
+
+    // Retorna delay padrao
+    return Math.ceil(this.DEFAULT_RETRY_DELAY_MS / 1000);
+  }
+
+  /**
+   * Notifica o callback de progresso se disponivel
+   * @param {string} event - Tipo de evento (rate_limited, processing_batch, etc)
+   * @param {Object} data - Dados do evento
+   */
+  notifyProgress(event, data = {}) {
+    if (typeof this.progressCallback === 'function') {
+      try {
+        this.progressCallback(event, data);
+      } catch (error) {
+        console.warn('[GeminiService] Progress callback error:', error);
+      }
+    }
   }
 
   /**
    * Analisa comentarios de uma extracao
    * Implementa cache-first com deteccao de mudancas para reduzir chamadas API
    * @param {Object} extractionResult - Resultado da extracao
+   * @param {Function|null} progressCallback - Callback para notificar progresso ao UI
    * @returns {Promise<AIInsights>}
    */
-  async analyze(extractionResult) {
+  async analyze(extractionResult, progressCallback = null) {
     console.log('[GeminiService] Starting analysis...');
+
+    // Armazena callback para notificar progresso
+    this.progressCallback = progressCallback;
 
     try {
       const allComments = extractionResult.comments || [];
@@ -120,16 +234,23 @@ export class GeminiService {
       const model = await this.getSelectedModel();
       const userLanguage = await this.getUserLanguage();
 
-      // 5. Use chunking for large comment sets (agora com batches maiores)
+      // 4.5. Busca contexto do video (descricao + legendas)
+      const videoContext = await this.fetchVideoContext(videoId, videoMetadata);
+
+      // 5. Determina tamanho de chunk baseado no modelo
+      const chunkSize = this.getChunkSizeForModel(model);
+      console.log(`[GeminiService] Using chunk size ${chunkSize} for model ${model}`);
+
+      // 6. Use chunking for large comment sets
       let insights;
-      if (sampledComments.length <= this.CHUNK_SIZE) {
+      if (sampledComments.length <= chunkSize) {
         // Single batch - direct analysis (maioria dos videos)
         console.log('[GeminiService] Single batch analysis:', sampledComments.length, 'comments');
-        insights = await this.analyzeBatch(apiKey, model, videoMetadata, sampledComments, userLanguage);
+        insights = await this.analyzeBatch(apiKey, model, videoMetadata, sampledComments, userLanguage, videoContext);
       } else {
-        // Multiple batches - chunk and merge (apenas videos muito grandes)
-        console.log('[GeminiService] Chunked analysis:', sampledComments.length, 'comments in', Math.ceil(sampledComments.length / this.CHUNK_SIZE), 'batches');
-        insights = await this.analyzeWithChunking(apiKey, model, videoMetadata, sampledComments, userLanguage);
+        // Multiple batches - chunk and merge
+        console.log('[GeminiService] Chunked analysis:', sampledComments.length, 'comments in', Math.ceil(sampledComments.length / chunkSize), 'batches');
+        insights = await this.analyzeWithChunking(apiKey, model, videoMetadata, sampledComments, userLanguage, videoContext, chunkSize);
       }
 
       // 6. Gera hash do conteudo para cache futuro
@@ -165,6 +286,45 @@ export class GeminiService {
   }
 
   /**
+   * Busca contexto do video (descricao + legendas) para enriquecer analise AI
+   * @private
+   * @param {string} videoId - ID do video
+   * @param {Object} videoMetadata - Metadados do video
+   * @returns {Promise<Object|null>}
+   */
+  async fetchVideoContext(videoId, videoMetadata) {
+    const context = {};
+
+    try {
+      // Adiciona descricao se disponivel
+      if (videoMetadata.description) {
+        context.description = videoMetadata.description;
+        console.log('[GeminiService] Added video description to context');
+      }
+
+      // Tenta buscar legendas (requer OAuth)
+      try {
+        const { YouTubeCaptionsService } = await import('../youtube/YouTubeCaptionsService.js');
+        const captionsService = new YouTubeCaptionsService();
+        const captions = await captionsService.getCaptions(videoId);
+
+        if (captions && captions.text) {
+          context.captions = captions.text;
+          console.log(`[GeminiService] Added captions to context (${captions.language})`);
+        }
+      } catch (captionError) {
+        console.log('[GeminiService] Could not fetch captions:', captionError.message);
+        // Continua sem legendas - nao e erro critico
+      }
+
+      return Object.keys(context).length > 0 ? context : null;
+    } catch (error) {
+      console.warn('[GeminiService] Failed to fetch video context:', error);
+      return null;
+    }
+  }
+
+  /**
    * Analisa um batch de comentarios
    * @private
    * @param {string} apiKey - Chave API
@@ -172,53 +332,52 @@ export class GeminiService {
    * @param {Object} videoMetadata - Metadados do video
    * @param {Array} comments - Comentarios a analisar
    * @param {string} language - Idioma para resposta
+   * @param {Object|null} videoContext - Contexto do video (descricao, legendas)
    * @returns {Promise<Object>}
    */
-  async analyzeBatch(apiKey, model, videoMetadata, comments, language) {
+  async analyzeBatch(apiKey, model, videoMetadata, comments, language, videoContext = null) {
     const toonComments = this.prepareToonComments(comments);
-    const prompt = this.buildPrompt(videoMetadata, toonComments, language);
+    const prompt = this.buildPrompt(videoMetadata, toonComments, language, videoContext);
     const response = await this.callAPI(apiKey, model, prompt);
     return this.parseResponse(response);
   }
 
   /**
-   * Analisa comentarios com chunking
+   * Analisa comentarios com chunking paralelo
    * @private
    * @param {string} apiKey - Chave API
    * @param {string} model - Modelo Gemini
    * @param {Object} videoMetadata - Metadados do video
    * @param {Array} comments - Todos os comentarios
    * @param {string} language - Idioma para resposta
+   * @param {Object|null} videoContext - Contexto do video (descricao, legendas)
+   * @param {number} chunkSize - Tamanho do chunk baseado no modelo
    * @returns {Promise<Object>}
    */
-  async analyzeWithChunking(apiKey, model, videoMetadata, comments, language) {
-    // Split into chunks
+  async analyzeWithChunking(apiKey, model, videoMetadata, comments, language, videoContext = null, chunkSize = 120) {
+    // Split into chunks using model-specific chunk size
     const chunks = [];
-    for (let i = 0; i < comments.length; i += this.CHUNK_SIZE) {
-      chunks.push(comments.slice(i, i + this.CHUNK_SIZE));
+    for (let i = 0; i < comments.length; i += chunkSize) {
+      chunks.push(comments.slice(i, i + chunkSize));
     }
 
-    console.log('[GeminiService] Processing', chunks.length, 'chunks...');
+    console.log(`[GeminiService] Processing ${chunks.length} chunks in parallel (max ${this.MAX_CONCURRENT_REQUESTS} concurrent)...`);
 
-    // Analyze each chunk
-    const batchResults = [];
-    for (let i = 0; i < chunks.length; i++) {
-      console.log('[GeminiService] Analyzing chunk', i + 1, '/', chunks.length);
-      try {
-        const result = await this.analyzeBatch(apiKey, model, videoMetadata, chunks[i], language);
-        batchResults.push(result);
-      } catch (error) {
-        console.error('[GeminiService] Chunk', i + 1, 'failed:', error.message);
-        // Continue with other chunks
-      }
-    }
+    // Processa chunks em paralelo com re-chunking automatico
+    const batchResults = await this.processChunksInParallel(
+      chunks, apiKey, model, videoMetadata, language, videoContext
+    );
 
     if (batchResults.length === 0) {
       throw this.createError('all_chunks_failed', 'All analysis chunks failed');
     }
 
+    // Achata resultados (pode ter arrays aninhados de re-chunking)
+    const flatResults = this.flattenResults(batchResults);
+    console.log(`[GeminiService] Merging ${flatResults.length} results...`);
+
     // Merge results
-    return this.mergeResults(batchResults);
+    return this.mergeResults(flatResults);
   }
 
   /**
@@ -559,14 +718,39 @@ export class GeminiService {
    * @param {string} language - Codigo do idioma para resposta
    * @returns {string}
    */
-  buildPrompt(videoMetadata, toonComments, language) {
+  buildPrompt(videoMetadata, toonComments, language, videoContext = null) {
     const languageName = this.getLanguageName(language);
+
+    // Constroi secao de contexto do video se disponivel
+    let contextSection = '';
+    if (videoContext) {
+      const contextParts = [];
+
+      if (videoContext.description) {
+        // Trunca descricao para economizar tokens
+        const desc = videoContext.description.substring(0, 500);
+        contextParts.push(`Description: ${desc}`);
+      }
+
+      if (videoContext.captions) {
+        // Inclui trecho do transcript para contexto
+        const transcript = videoContext.captions.substring(0, 2000);
+        contextParts.push(`Transcript excerpt: ${transcript}`);
+      }
+
+      if (contextParts.length > 0) {
+        contextSection = `
+Video Context:
+${contextParts.join('\n')}
+`;
+      }
+    }
 
     return `Analyze YouTube comments. Respond ONLY in TOON format.
 IMPORTANT: All text content MUST be written in ${languageName}.
 
 Video: ${videoMetadata.title || 'Unknown'} by ${videoMetadata.channelName || 'Unknown'}
-
+${contextSection}
 Comments (TOON format - c=comments, t=text, a=author, l=likes, r=reply, p=pinned):
 ${toonComments}
 
@@ -583,15 +767,27 @@ sentiment:
   neu: <0-100>
 
 topics:
-  - name: "<topic in ${languageName}>"
-    count: <mentions>
+  - name: "<specific topic in ${languageName}>"
+    count: <number of mentions, minimum 2>
     sent: <positive|negative|neutral>
     ids: <comma-separated row indices>
 
+INSTRUCTIONS FOR topics (REQUIRED - identify 3-8 topics):
+Look for these TOPIC CATEGORIES in comments:
+- Content Quality: production value, editing, audio/video quality, pacing, length
+- Content Elements: specific subjects discussed, guests, memorable moments, highlights
+- Viewer Reactions: emotional responses (funny, touching, inspiring), value gained
+- Requests: future content requests, improvement suggestions, series requests
+- Comparisons: to previous videos, other creators, expectations
+- Technical: video/audio issues, platform comments, accessibility
+- Community: subscriber references, inside jokes, viewer discussions
+Create specific topic names based on what you find (e.g., "Audio quality praise" not just "Content Quality").
+Each topic must have at least 2 comment mentions. Include ALL matching comment indices in ids.
+
 segments:
-  - name: "<segment in ${languageName}>"
+  - name: "<audience type in ${languageName}>"
     pct: <0-100>
-    desc: "<brief desc in ${languageName}>"
+    desc: "<brief behavior description in ${languageName}>"
 
 recommendations:
   opps:
@@ -599,7 +795,50 @@ recommendations:
   concerns:
     - "<concern in ${languageName}>"
 
-Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
+comments_meta:
+  - idx: <row index from input>
+    cats: "<category1,category2>"
+    sent: <positive|negative|neutral>
+    harm: <0|1>
+    resp: "<suggested response if harm=1, empty if harm=0>"
+
+INSTRUCTIONS FOR segments (REQUIRED - always generate 3-5 segments):
+Identify distinct AUDIENCE TYPES based on comment behavior. Examples:
+- Loyal Fans: Regular viewers who praise content
+- Critics: Viewers with constructive or negative feedback
+- New Viewers: First-time commenters discovering the channel
+- Question Askers: Viewers seeking information or help
+- Engagers: Viewers discussing with other commenters
+- Casual Viewers: One-time or infrequent commenters
+Analyze comment patterns to identify which types are present and their percentage.
+
+INSTRUCTIONS FOR comments_meta (REQUIRED - process ALL comments):
+Categories to assign (1-3 per comment from this list):
+- Praise: Positive feedback, compliments, appreciation
+- Feedback: Suggestions, constructive criticism
+- Question: Asking for information or clarification
+- Discussion: Engaging with content topics or other viewers
+- Humor: Jokes, memes, playful comments
+- Complaint: Negative feedback, frustration
+- Request: Asking for specific content or features
+- Personal: Sharing personal stories or experiences
+- Technical: About video/audio quality, platform issues
+- Off-topic: Unrelated to video content
+
+Sentiment per comment (sent field - REQUIRED):
+- positive: Praise, appreciation, enthusiasm, support, excitement
+- negative: Criticism, complaints, frustration, disappointment, anger
+- neutral: Questions, observations, factual statements, off-topic
+
+Harm detection (harm=1 for):
+- Hostile, toxic, or aggressive language
+- Personal attacks or insults
+- Hate speech or discrimination
+- Spam or misleading content
+For harm=1 comments, provide a constructive, empathetic response in ${languageName}.
+For harm=0 comments, leave resp empty.
+
+Output ONLY valid TOON. Use row indices from input comments for topic ids and comments_meta idx.`;
   }
 
   /**
@@ -642,6 +881,22 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
       if (!response.ok) {
         const errorText = await response.text();
         console.error('[GeminiService] API error:', response.status, errorText);
+
+        // Detecta rate limiting (429) e extrai delay de retry
+        if (response.status === 429) {
+          let errorData = {};
+          try {
+            errorData = JSON.parse(errorText);
+          } catch (e) {
+            // Ignora erro de parse
+          }
+          const retryDelaySeconds = this.extractRetryDelay(errorData);
+          const error = this.createError('rate_limited', `Rate limited. Retry in ${retryDelaySeconds}s`);
+          error.isRateLimited = true;
+          error.retryDelayMs = retryDelaySeconds * 1000;
+          throw error;
+        }
+
         throw this.createError('api_error', `API returned ${response.status}: ${this.parseAPIError(errorText)}`);
       }
 
@@ -738,6 +993,7 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
           content_opportunities: this.ensureArray(result.recommendations?.opps),
           audience_concerns: this.ensureArray(result.recommendations?.concerns)
         },
+        commentsMeta: this.normalizeCommentsMeta(result.comments_meta || []),
         status: 'success'
       };
     } catch (error) {
@@ -748,6 +1004,7 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
         topics: [],
         audienceSegments: [],
         recommendations: { content_opportunities: [], audience_concerns: [] },
+        commentsMeta: [],
         status: 'partial'
       };
     }
@@ -765,7 +1022,8 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
       sentiment: {},
       topics: [],
       segments: [],
-      recommendations: { opps: [], concerns: [] }
+      recommendations: { opps: [], concerns: [] },
+      comments_meta: []
     };
 
     const lines = text.split('\n');
@@ -784,6 +1042,7 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
       if (trimmed === 'recommendations:') { currentSection = 'recommendations'; continue; }
       if (trimmed === 'opps:') { currentSection = 'opps'; continue; }
       if (trimmed === 'concerns:') { currentSection = 'concerns'; continue; }
+      if (trimmed === 'comments_meta:') { currentSection = 'comments_meta'; continue; }
 
       // Processa item de lista
       if (trimmed.startsWith('- ')) {
@@ -794,6 +1053,9 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
         } else if (currentSection === 'segments') {
           currentItem = {};
           result.segments.push(currentItem);
+        } else if (currentSection === 'comments_meta') {
+          currentItem = {};
+          result.comments_meta.push(currentItem);
         } else if (currentSection === 'opps') {
           result.recommendations.opps.push(itemContent.replace(/^["']|["']$/g, ''));
         } else if (currentSection === 'concerns') {
@@ -812,7 +1074,7 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
           result.summary[key] = cleanValue;
         } else if (currentSection === 'sentiment') {
           result.sentiment[key] = cleanValue;
-        } else if (currentItem && (currentSection === 'topics' || currentSection === 'segments')) {
+        } else if (currentItem && (currentSection === 'topics' || currentSection === 'segments' || currentSection === 'comments_meta')) {
           currentItem[key] = cleanValue;
         }
       }
@@ -867,6 +1129,52 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
       percentage: parseInt(s.pct) || 0,
       characteristics: s.desc || ''
     })).filter(s => s.segment);
+  }
+
+  /**
+   * Normaliza metadata de comentarios do formato TOON
+   * @private
+   * @param {Array} commentsMeta - Array de metadata de comentarios
+   * @returns {Array}
+   */
+  normalizeCommentsMeta(commentsMeta) {
+    if (!Array.isArray(commentsMeta)) return [];
+
+    return commentsMeta.map(meta => ({
+      idx: parseInt(meta.idx) || 0,
+      categories: this.parseCategories(meta.cats),
+      sentiment: this.normalizeSentiment(meta.sent),
+      isHarmful: parseInt(meta.harm) === 1,
+      suggestedResponse: meta.resp || null
+    }));
+  }
+
+  /**
+   * Normaliza valor de sentimento
+   * @private
+   * @param {string} sent - Valor de sentimento do AI
+   * @returns {string} - 'positive', 'negative', ou 'neutral'
+   */
+  normalizeSentiment(sent) {
+    const value = (sent || '').toLowerCase().trim();
+    if (value === 'positive' || value === 'pos') return 'positive';
+    if (value === 'negative' || value === 'neg') return 'negative';
+    return 'neutral';
+  }
+
+  /**
+   * Parseia categorias de string ou array
+   * @private
+   * @param {string|Array} cats - Categorias em formato string ou array
+   * @returns {string[]}
+   */
+  parseCategories(cats) {
+    if (!cats) return [];
+    if (Array.isArray(cats)) return cats.filter(c => typeof c === 'string' && c.trim());
+    if (typeof cats === 'string') {
+      return cats.split(',').map(c => c.trim()).filter(c => c);
+    }
+    return [];
   }
 
   /**
@@ -1016,5 +1324,178 @@ Output ONLY valid TOON. Use row indices from input comments for topic ids.`;
     const error = new Error(message);
     error.code = code;
     return error;
+  }
+
+  /**
+   * Utilitario para delay
+   * @private
+   * @param {number} ms - Milissegundos para aguardar
+   * @returns {Promise<void>}
+   */
+  delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * Achata array de resultados (pode conter arrays aninhados de re-chunking)
+   * @private
+   * @param {Array} results - Array de resultados (pode ter arrays aninhados)
+   * @returns {Array} Array achatado de resultados
+   */
+  flattenResults(results) {
+    const flat = [];
+
+    const flatten = (items) => {
+      for (const item of items) {
+        if (Array.isArray(item)) {
+          flatten(item);
+        } else if (item && typeof item === 'object') {
+          flat.push(item);
+        }
+      }
+    };
+
+    flatten(results);
+    return flat;
+  }
+
+  /**
+   * Processa chunks em paralelo com limite de concorrencia
+   * @private
+   * @param {Array<Array>} chunks - Array de chunks de comentarios
+   * @param {string} apiKey - Chave API
+   * @param {string} model - Modelo Gemini
+   * @param {Object} videoMetadata - Metadados do video
+   * @param {string} language - Idioma para resposta
+   * @param {Object|null} videoContext - Contexto do video
+   * @returns {Promise<Array>} Array de resultados (pode conter arrays aninhados de re-chunking)
+   */
+  async processChunksInParallel(chunks, apiKey, model, videoMetadata, language, videoContext) {
+    const results = [];
+    const totalBatches = Math.ceil(chunks.length / this.MAX_CONCURRENT_REQUESTS);
+
+    // Processa em batches de MAX_CONCURRENT_REQUESTS
+    for (let i = 0; i < chunks.length; i += this.MAX_CONCURRENT_REQUESTS) {
+      const batch = chunks.slice(i, i + this.MAX_CONCURRENT_REQUESTS);
+      const batchNum = Math.floor(i / this.MAX_CONCURRENT_REQUESTS) + 1;
+
+      console.log(`[GeminiService] Processing batch ${batchNum}/${totalBatches} (${batch.length} chunks in parallel)`);
+
+      // Notifica UI sobre progresso do batch
+      this.notifyProgress('processing_batch', {
+        current: batchNum,
+        total: totalBatches
+      });
+
+      // Usa Promise.allSettled para tolerar falhas parciais
+      const batchPromises = batch.map((chunk, batchIndex) => {
+        const chunkIndex = i + batchIndex;
+        return this.analyzeChunkWithRetry(
+          apiKey, model, videoMetadata, chunk, language, videoContext, chunkIndex, 0
+        );
+      });
+
+      const settledResults = await Promise.allSettled(batchPromises);
+
+      // Coleta resultados bem sucedidos
+      for (const result of settledResults) {
+        if (result.status === 'fulfilled' && result.value) {
+          results.push(result.value);
+        } else if (result.status === 'rejected') {
+          console.warn('[GeminiService] Chunk failed:', result.reason?.message);
+        }
+      }
+
+      // Adiciona delay entre batches para evitar rate limiting
+      if (i + this.MAX_CONCURRENT_REQUESTS < chunks.length) {
+        console.log(`[GeminiService] Waiting ${this.BATCH_DELAY_MS}ms before next batch...`);
+        await this.delay(this.BATCH_DELAY_MS);
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Analisa um chunk com re-chunking automatico em caso de MAX_TOKENS
+   * @private
+   * @param {string} apiKey - Chave API
+   * @param {string} model - Modelo Gemini
+   * @param {Object} videoMetadata - Metadados do video
+   * @param {Array} chunk - Chunk de comentarios
+   * @param {string} language - Idioma para resposta
+   * @param {Object|null} videoContext - Contexto do video
+   * @param {number} chunkIndex - Indice do chunk (para logging)
+   * @param {number} depth - Profundidade de recursao atual
+   * @param {number} rateLimitRetries - Numero de retries por rate limiting
+   * @returns {Promise<Object|Array>} Resultado ou array de resultados (se re-chunked)
+   */
+  async analyzeChunkWithRetry(apiKey, model, videoMetadata, chunk, language, videoContext, chunkIndex, depth, rateLimitRetries = 0) {
+    console.log(`[GeminiService] Analyzing chunk ${chunkIndex + 1} (${chunk.length} comments, depth=${depth})`);
+
+    try {
+      const result = await this.analyzeBatch(apiKey, model, videoMetadata, chunk, language, videoContext);
+      return result;
+    } catch (error) {
+      // Verifica se eh erro de rate limiting (429)
+      if (error.isRateLimited && rateLimitRetries < this.MAX_RATE_LIMIT_RETRIES) {
+        const waitMs = error.retryDelayMs || this.DEFAULT_RETRY_DELAY_MS;
+        const waitSeconds = Math.ceil(waitMs / 1000);
+
+        console.log(`[GeminiService] Rate limited on chunk ${chunkIndex + 1}, waiting ${waitSeconds}s before retry ${rateLimitRetries + 1}/${this.MAX_RATE_LIMIT_RETRIES}...`);
+
+        // Notifica UI sobre rate limit
+        this.notifyProgress('rate_limited', {
+          waitSeconds,
+          retry: rateLimitRetries + 1,
+          maxRetries: this.MAX_RATE_LIMIT_RETRIES
+        });
+
+        await this.delay(waitMs);
+
+        // Retry com contador incrementado
+        return this.analyzeChunkWithRetry(
+          apiKey, model, videoMetadata, chunk, language, videoContext,
+          chunkIndex, depth, rateLimitRetries + 1
+        );
+      }
+
+      // Verifica se eh erro de MAX_TOKENS (finishReason: MAX_TOKENS)
+      const isMaxTokensError =
+        error.code === 'incomplete_response' &&
+        error.message.includes('MAX_TOKENS');
+
+      if (isMaxTokensError && depth < this.MAX_RECHUNK_DEPTH && chunk.length > this.MIN_CHUNK_SIZE) {
+        console.log(`[GeminiService] MAX_TOKENS error on chunk ${chunkIndex + 1}, splitting into smaller chunks (depth=${depth + 1})...`);
+
+        // Divide chunk ao meio
+        const midpoint = Math.ceil(chunk.length / 2);
+        const subChunk1 = chunk.slice(0, midpoint);
+        const subChunk2 = chunk.slice(midpoint);
+
+        // Processa sub-chunks recursivamente em paralelo
+        const subResults = await Promise.allSettled([
+          this.analyzeChunkWithRetry(apiKey, model, videoMetadata, subChunk1, language, videoContext, chunkIndex, depth + 1, 0),
+          this.analyzeChunkWithRetry(apiKey, model, videoMetadata, subChunk2, language, videoContext, chunkIndex, depth + 1, 0)
+        ]);
+
+        // Coleta sub-resultados bem sucedidos
+        const successfulSubResults = subResults
+          .filter(r => r.status === 'fulfilled' && r.value)
+          .map(r => r.value);
+
+        if (successfulSubResults.length === 0) {
+          throw this.createError('rechunk_failed', `All sub-chunks failed for chunk ${chunkIndex + 1}`);
+        }
+
+        console.log(`[GeminiService] Re-chunking successful: ${successfulSubResults.length}/2 sub-chunks completed`);
+
+        // Retorna array de sub-resultados (sera achatado posteriormente)
+        return successfulSubResults;
+      }
+
+      // Re-lanca erro se nao for tratavel
+      throw error;
+    }
   }
 }

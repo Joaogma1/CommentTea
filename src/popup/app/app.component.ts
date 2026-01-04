@@ -22,6 +22,7 @@ import { LanguageService } from '../../shared/i18n/language.service';
 import { RtlDirective } from '../../shared/i18n/rtl.directive';
 import { ThemeService } from '../../shared/services/theme.service';
 import { ChromeMessageService } from './services/chrome-message.service';
+import { FirebaseAuthService } from './services/firebase-auth.service';
 import {
     ExtractionResult,
     ExtractionState,
@@ -107,6 +108,15 @@ export class AppComponent implements OnInit {
 
   // Theme service for toggle
   readonly themeService = inject(ThemeService);
+
+  // Firebase Auth service
+  readonly firebaseAuth = inject(FirebaseAuthService);
+
+  // Auth state signals
+  readonly isFullyAuthenticated = this.firebaseAuth.isFullyAuthenticated;
+  readonly currentUser = this.firebaseAuth.currentUser;
+  readonly isAuthLoading = this.firebaseAuth.isLoading;
+  readonly isSigningIn = signal<boolean>(false);
 
   constructor(
     private chromeMessageService: ChromeMessageService,
@@ -424,6 +434,26 @@ export class AppComponent implements OnInit {
       chrome.runtime.openOptionsPage();
     } else {
       console.error('[AppComponent] chrome.runtime.openOptionsPage not available');
+    }
+  }
+
+  /**
+   * Inicia login com Google
+   */
+  async onSignInWithGoogle(): Promise<void> {
+    if (this.isSigningIn()) return;
+
+    this.isSigningIn.set(true);
+    try {
+      const result = await this.firebaseAuth.signInWithGoogle();
+      if (!result.success && result.error && result.error !== 'Sign-in cancelled') {
+        this.showError(this.translate.instant('auth.error.sign_in_failed'));
+      }
+    } catch (error) {
+      console.error('[AppComponent] Sign-in failed:', error);
+      this.showError(this.translate.instant('auth.error.sign_in_failed'));
+    } finally {
+      this.isSigningIn.set(false);
     }
   }
 

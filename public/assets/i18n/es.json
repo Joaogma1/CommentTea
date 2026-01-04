@@ -194,6 +194,18 @@
     "peace_mode": "Modo Paz",
     "peace_mode_description": "Mostrar solo comentarios positivos",
     "peace_mode_helper": "Requiere análisis de IA. Crea una experiencia de lectura más tranquila.",
+    "notification_sound": "Sonido de Notificación",
+    "notification_sound_desc": "Reproducir un sonido cuando el análisis de IA termine",
+    "youtube_account": "Cuenta de YouTube",
+    "youtube_account_subtitle": "Conecta para responder y dar like a comentarios",
+    "youtube_connected": "Conectado",
+    "youtube_connect": "Conectar con Google",
+    "youtube_disconnect": "Desconectar",
+    "youtube_connect_description": "Inicia sesión con Google para responder y dar like a comentarios directamente desde Seryon.",
+    "youtube_connect_success": "Cuenta de YouTube conectada exitosamente",
+    "youtube_connect_error": "Error al conectar cuenta de YouTube",
+    "youtube_disconnect_success": "Cuenta de YouTube desconectada",
+    "youtube_disconnect_error": "Error al desconectar cuenta de YouTube",
     "youtube_api_key": "Clave API de YouTube",
     "youtube_api_key_helper": "Obtén tu clave API gratuita en",
     "youtube_api_key_setup_steps": "Configuración: 1) Crea un proyecto en Google Cloud Console, 2) Habilita 'YouTube Data API v3', 3) Ve a Credenciales → Crear Clave de API. No se necesita OAuth para leer comentarios públicos.",
@@ -286,7 +298,8 @@
       "no_topics": "No se identificaron temas en el análisis",
       "related_comments": "Comentarios Relacionados",
       "show_more": "Mostrar {{count}} más",
-      "click_to_expand": "Haz clic para ver comentarios relacionados"
+      "click_to_expand": "Haz clic para ver comentarios relacionados",
+      "view_comments": "Ver comentarios"
     },
     "audience": {
       "title": "Segmentos de Audiencia"
@@ -295,7 +308,10 @@
       "title": "Recomendaciones",
       "opportunities": "Oportunidades de Contenido",
       "concerns": "Preocupaciones de la Audiencia"
-    }
+    },
+    "rate_limited_waiting": "Límite alcanzado, esperando {{seconds}}s...",
+    "analyzing_batch": "Analizando lote {{current}}/{{total}}...",
+    "rate_limit_info": "La API gratuita tiene límites. El análisis puede tardar más para muchos comentarios."
   },
   "time": {
     "unknown": "desconocido",
@@ -303,6 +319,50 @@
     "minutes_ago": "hace {{count}}m",
     "hours_ago": "hace {{count}}h",
     "days_ago": "hace {{count}}d"
+  },
+  "auth": {
+    "sign_in": "Iniciar sesión",
+    "sign_out": "Cerrar sesión",
+    "sign_in_google": "Iniciar sesión con Google",
+    "signing_in": "Iniciando sesión...",
+    "signed_in": "Conectado",
+    "signed_in_as": "Conectado como {{name}}",
+    "sign_in_success": "¡Sesión iniciada con éxito!",
+    "sign_out_success": "Sesión cerrada con éxito",
+    "account": "Cuenta",
+    "account_section_title": "Tu Cuenta",
+    "account_section_subtitle": "Inicia sesión para funciones premium",
+    "loading": "Cargando...",
+    "unlock_feature": "Desbloquear Función",
+    "sign_in_to_unlock": "Inicia sesión con Google para desbloquear esta función y obtener acceso completo a Seryon.",
+    "sign_in_description": "Inicia sesión con Google para desbloquear funciones premium y extracción ilimitada de comentarios.",
+    "premium_unlocked": "Funciones premium desbloqueadas",
+    "privacy_note": "Solo accedemos a tu información básica de perfil.",
+    "extraction_limited": "Mostrando primeros {{limit}} comentarios",
+    "extraction_limited_banner": "Los usuarios anónimos pueden ver hasta {{limit}} comentarios. Inicia sesión para acceso ilimitado.",
+    "sign_in_for_more": "Inicia sesión para acceso ilimitado",
+    "benefits": {
+      "peace_mode": "Modo Paz para lectura tranquila",
+      "advanced_filters": "Filtros avanzados de comentarios",
+      "unlimited_extraction": "Extracción ilimitada de comentarios"
+    },
+    "feature_descriptions": {
+      "peace_mode": "El Modo Paz muestra solo comentarios positivos para una experiencia más tranquila.",
+      "filter_category": "Filtra comentarios por categoría para encontrar lo que buscas.",
+      "filter_min_likes": "Filtra para mostrar solo comentarios populares con un mínimo de likes.",
+      "filter_min_replies": "Filtra comentarios por número de respuestas para encontrar discusiones activas.",
+      "filter_time": "Filtra comentarios por período de tiempo.",
+      "unlimited_extraction": "Extrae comentarios ilimitados de cualquier video.",
+      "youtube_reply": "Responde a comentarios de YouTube directamente desde Seryon.",
+      "youtube_like": "Da like a comentarios de YouTube directamente desde Seryon."
+    },
+    "error": {
+      "sign_in_failed": "Error al iniciar sesión. Por favor, intenta de nuevo.",
+      "sign_out_failed": "Error al cerrar sesión. Por favor, intenta de nuevo."
+    }
+  },
+  "common": {
+    "close": "Cerrar"
   },
   "overlay": {
     "title": "Seryon",
@@ -324,10 +384,15 @@
       "copy": "Copiar",
       "flag": "Marcar",
       "copied": "¡Copiado!",
-      "goto": "Ir al comentario"
+      "goto": "Ir al comentario",
+      "reply": "Responder",
+      "like": "Me gusta",
+      "send": "Enviar",
+      "cancel": "Cancelar"
     },
     "stats": {
       "total": "Total",
+      "of": "de",
       "positive": "Positivo",
       "negative": "Negativo",
       "neutral": "Neutral",
@@ -344,6 +409,31 @@
       "close": "Cerrar",
       "switch_position": "Cambiar posición"
     },
-    "no_comments": "Aún no se han extraído comentarios"
+    "no_comments": "Aún no se han extraído comentarios",
+    "reply_placeholder": "Escribe una respuesta...",
+    "harmful_comment": "Este comentario puede ser dañino",
+    "filtering_by": "Filtrando por",
+    "clear_filters": "Limpiar Filtros",
+    "hidden_count": "{{count}} comentarios ocultos",
+    "filter_by_category": "Filtrar por categoría",
+    "view_replies": "Ver",
+    "hide_replies": "Ocultar",
+    "sort": {
+      "newest": "Más Recientes",
+      "oldest": "Más Antiguos",
+      "likes": "Más Me Gusta",
+      "replies": "Más Respuestas"
+    },
+    "time": {
+      "all": "Todo el Tiempo",
+      "today": "Hoy",
+      "week": "Esta Semana",
+      "month": "Este Mes",
+      "year": "Este Año"
+    },
+    "filter": {
+      "min_likes": "Mín. me gusta",
+      "min_replies": "Mín. respuestas"
+    }
   }
 }

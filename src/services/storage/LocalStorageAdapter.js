@@ -122,16 +122,17 @@ export class LocalStorageAdapter extends IStorage {
   }
 
   /**
-   * @description Saves an extraction result with auto-generated key
+   * @description Saves an extraction result with simple video-based key.
+   * Only one extraction per video is kept - overwrites any existing extraction.
    * @param {ExtractionResult} result - Extraction result to save
    * @returns {Promise<string>} Storage key where result was saved
    */
   async saveExtraction(result) {
     try {
       const videoId = result.metadata.videoId;
-      const timestamp = Date.now();
-      const key = `extraction_${videoId}_${timestamp}`;
+      const key = `extraction_${videoId}`;
 
+      // Simply overwrite - no need to delete old extraction with same key
       await this.save(key, result.toJSON());
 
       console.log(`[Storage] Saved extraction: ${key} (${result.comments.length} comments)`);
@@ -195,19 +196,38 @@ export class LocalStorageAdapter extends IStorage {
   }
 
   /**
-   * @description Retrieves extractions for a specific video
+   * @description Retrieves extraction for a specific video
+   * @param {string} videoId - Video ID to get extraction for
+   * @returns {Promise<Object|null>} Extraction result for the video or null
+   */
+  async getExtractionForVideo(videoId) {
+    try {
+      const key = `extraction_${videoId}`;
+      const data = await this.get(key);
+
+      if (data) {
+        console.log(`[Storage] Found extraction for video ${videoId}`);
+        return { ...data, storageKey: key };
+      }
+
+      console.log(`[Storage] No extraction found for video ${videoId}`);
+      return null;
+    } catch (error) {
+      console.error('[Storage] getExtractionForVideo failed:', error);
+      return null;
+    }
+  }
+
+  /**
+   * @description Retrieves extractions for a specific video (legacy compatibility)
    * @param {string} videoId - Video ID to filter by
-   * @returns {Promise<Object[]>} Array of extraction results for the video
+   * @returns {Promise<Object[]>} Array with single extraction or empty
+   * @deprecated Use getExtractionForVideo instead
    */
   async getExtractionsByVideo(videoId) {
     try {
-      const allExtractions = await this.getAllExtractions();
-      const filtered = allExtractions.filter(e =>
-        e.metadata && e.metadata.videoId === videoId
-      );
-
-      console.log(`[Storage] Found ${filtered.length} extractions for video ${videoId}`);
-      return filtered;
+      const extraction = await this.getExtractionForVideo(videoId);
+      return extraction ? [extraction] : [];
     } catch (error) {
       console.error('[Storage] getExtractionsByVideo failed:', error);
       return [];

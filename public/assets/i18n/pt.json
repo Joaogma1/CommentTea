@@ -194,6 +194,18 @@
     "peace_mode": "Modo Paz",
     "peace_mode_description": "Mostrar apenas comentários positivos",
     "peace_mode_helper": "Requer análise de IA. Cria uma experiência de leitura mais tranquila.",
+    "notification_sound": "Som de Notificação",
+    "notification_sound_desc": "Tocar um som quando a análise de IA terminar",
+    "youtube_account": "Conta do YouTube",
+    "youtube_account_subtitle": "Conecte para responder e curtir comentários",
+    "youtube_connected": "Conectado",
+    "youtube_connect": "Conectar com Google",
+    "youtube_disconnect": "Desconectar",
+    "youtube_connect_description": "Entre com Google para responder e curtir comentários diretamente do Seryon.",
+    "youtube_connect_success": "Conta do YouTube conectada com sucesso",
+    "youtube_connect_error": "Falha ao conectar conta do YouTube",
+    "youtube_disconnect_success": "Conta do YouTube desconectada",
+    "youtube_disconnect_error": "Falha ao desconectar conta do YouTube",
     "youtube_api_key": "Chave API do YouTube",
     "youtube_api_key_helper": "Obtenha sua chave API gratuita em",
     "youtube_api_key_setup_steps": "Configuração: 1) Crie um projeto no Google Cloud Console, 2) Ative 'YouTube Data API v3', 3) Vá em Credenciais → Criar Chave de API. Não precisa de OAuth para ler comentários públicos.",
@@ -286,7 +298,8 @@
       "no_topics": "Nenhum tópico identificado na análise",
       "related_comments": "Comentários Relacionados",
       "show_more": "Mostrar mais {{count}}",
-      "click_to_expand": "Clique para ver comentários relacionados"
+      "click_to_expand": "Clique para ver comentários relacionados",
+      "view_comments": "Ver comentários"
     },
     "audience": {
       "title": "Segmentos de Audiência"
@@ -295,7 +308,10 @@
       "title": "Recomendações",
       "opportunities": "Oportunidades de Conteúdo",
       "concerns": "Preocupações da Audiência"
-    }
+    },
+    "rate_limited_waiting": "Limite atingido, aguardando {{seconds}}s...",
+    "analyzing_batch": "Analisando lote {{current}}/{{total}}...",
+    "rate_limit_info": "A API gratuita tem limites. A análise pode demorar mais para muitos comentários."
   },
   "time": {
     "unknown": "desconhecido",
@@ -303,6 +319,50 @@
     "minutes_ago": "{{count}}m atrás",
     "hours_ago": "{{count}}h atrás",
     "days_ago": "{{count}}d atrás"
+  },
+  "auth": {
+    "sign_in": "Entrar",
+    "sign_out": "Sair",
+    "sign_in_google": "Entrar com Google",
+    "signing_in": "Entrando...",
+    "signed_in": "Conectado",
+    "signed_in_as": "Conectado como {{name}}",
+    "sign_in_success": "Login realizado com sucesso!",
+    "sign_out_success": "Logout realizado com sucesso",
+    "account": "Conta",
+    "account_section_title": "Sua Conta",
+    "account_section_subtitle": "Entre para recursos premium",
+    "loading": "Carregando...",
+    "unlock_feature": "Desbloquear Recurso",
+    "sign_in_to_unlock": "Entre com Google para desbloquear este recurso e ter acesso completo ao Seryon.",
+    "sign_in_description": "Entre com Google para desbloquear recursos premium e extração ilimitada de comentários.",
+    "premium_unlocked": "Recursos premium desbloqueados",
+    "privacy_note": "Acessamos apenas suas informações básicas de perfil.",
+    "extraction_limited": "Mostrando primeiros {{limit}} comentários",
+    "extraction_limited_banner": "Usuários anônimos podem ver até {{limit}} comentários. Entre para acesso ilimitado.",
+    "sign_in_for_more": "Entre para acesso ilimitado",
+    "benefits": {
+      "peace_mode": "Modo Paz para leitura tranquila",
+      "advanced_filters": "Filtros avançados de comentários",
+      "unlimited_extraction": "Extração ilimitada de comentários"
+    },
+    "feature_descriptions": {
+      "peace_mode": "Modo Paz mostra apenas comentários positivos para uma experiência mais tranquila.",
+      "filter_category": "Filtre comentários por categoria para encontrar o que procura.",
+      "filter_min_likes": "Filtre para mostrar apenas comentários populares com mínimo de curtidas.",
+      "filter_min_replies": "Filtre comentários por número de respostas para encontrar discussões engajadas.",
+      "filter_time": "Filtre comentários por período de tempo.",
+      "unlimited_extraction": "Extraia comentários ilimitados de qualquer vídeo.",
+      "youtube_reply": "Responda comentários do YouTube diretamente do Seryon.",
+      "youtube_like": "Curta comentários do YouTube diretamente do Seryon."
+    },
+    "error": {
+      "sign_in_failed": "Falha no login. Por favor, tente novamente.",
+      "sign_out_failed": "Falha no logout. Por favor, tente novamente."
+    }
+  },
+  "common": {
+    "close": "Fechar"
   },
   "overlay": {
     "title": "Seryon",
@@ -324,10 +384,15 @@
       "copy": "Copiar",
       "flag": "Sinalizar",
       "copied": "Copiado!",
-      "goto": "Ir para comentário"
+      "goto": "Ir para comentário",
+      "reply": "Responder",
+      "like": "Curtir",
+      "send": "Enviar",
+      "cancel": "Cancelar"
     },
     "stats": {
       "total": "Total",
+      "of": "de",
       "positive": "Positivo",
       "negative": "Negativo",
       "neutral": "Neutro",
@@ -344,6 +409,31 @@
       "close": "Fechar",
       "switch_position": "Trocar posição"
     },
-    "no_comments": "Nenhum comentário extraído ainda"
+    "no_comments": "Nenhum comentário extraído ainda",
+    "reply_placeholder": "Escreva uma resposta...",
+    "harmful_comment": "Este comentário pode ser prejudicial",
+    "filtering_by": "Filtrando por",
+    "clear_filters": "Limpar Filtros",
+    "hidden_count": "{{count}} comentários ocultos",
+    "filter_by_category": "Filtrar por categoria",
+    "view_replies": "Ver",
+    "hide_replies": "Ocultar",
+    "sort": {
+      "newest": "Mais Recentes",
+      "oldest": "Mais Antigos",
+      "likes": "Mais Curtidos",
+      "replies": "Mais Respostas"
+    },
+    "time": {
+      "all": "Todo Período",
+      "today": "Hoje",
+      "week": "Esta Semana",
+      "month": "Este Mês",
+      "year": "Este Ano"
+    },
+    "filter": {
+      "min_likes": "Mín. curtidas",
+      "min_replies": "Mín. respostas"
+    }
   }
 }

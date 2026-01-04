@@ -194,6 +194,18 @@
     "peace_mode": "和平模式",
     "peace_mode_description": "仅显示正面评论",
     "peace_mode_helper": "需要AI分析。创造更平静的阅读体验。",
+    "notification_sound": "通知声音",
+    "notification_sound_desc": "AI分析完成时播放声音",
+    "youtube_account": "YouTube账户",
+    "youtube_account_subtitle": "连接以回复和点赞评论",
+    "youtube_connected": "已连接",
+    "youtube_connect": "使用Google登录",
+    "youtube_disconnect": "断开连接",
+    "youtube_connect_description": "使用Google登录以直接从Seryon回复和点赞评论。",
+    "youtube_connect_success": "YouTube账户连接成功",
+    "youtube_connect_error": "连接YouTube账户失败",
+    "youtube_disconnect_success": "YouTube账户已断开连接",
+    "youtube_disconnect_error": "断开YouTube账户失败",
     "youtube_api_key": "YouTube API密钥",
     "youtube_api_key_helper": "从以下网址免费获取API密钥",
     "youtube_api_key_setup_steps": "设置步骤：1) 在Google Cloud Console创建项目，2) 启用'YouTube Data API v3'，3) 进入凭据 → 创建API密钥。读取公开评论无需OAuth。",
@@ -286,7 +298,8 @@
       "no_topics": "分析中未识别到主题",
       "related_comments": "相关评论",
       "show_more": "显示更多{{count}}条",
-      "click_to_expand": "点击查看相关评论"
+      "click_to_expand": "点击查看相关评论",
+      "view_comments": "查看评论"
     },
     "audience": {
       "title": "受众群体"
@@ -295,7 +308,10 @@
       "title": "建议",
       "opportunities": "内容机会",
       "concerns": "受众关注"
-    }
+    },
+    "rate_limited_waiting": "已达上限，等待{{seconds}}秒...",
+    "analyzing_batch": "正在分析批次 {{current}}/{{total}}...",
+    "rate_limit_info": "免费API有限制。分析大量评论可能需要更长时间。"
   },
   "time": {
     "unknown": "未知",
@@ -303,6 +319,50 @@
     "minutes_ago": "{{count}}分钟前",
     "hours_ago": "{{count}}小时前",
     "days_ago": "{{count}}天前"
+  },
+  "auth": {
+    "sign_in": "登录",
+    "sign_out": "退出",
+    "sign_in_google": "使用 Google 登录",
+    "signing_in": "登录中...",
+    "signed_in": "已登录",
+    "signed_in_as": "已登录为 {{name}}",
+    "sign_in_success": "登录成功！",
+    "sign_out_success": "退出成功",
+    "account": "账户",
+    "account_section_title": "您的账户",
+    "account_section_subtitle": "登录以获取高级功能",
+    "loading": "加载中...",
+    "unlock_feature": "解锁此功能",
+    "sign_in_to_unlock": "使用 Google 登录以解锁此功能并获得 Seryon 的完整访问权限。",
+    "sign_in_description": "使用 Google 登录以解锁高级功能和无限评论提取。",
+    "premium_unlocked": "高级功能已解锁",
+    "privacy_note": "我们仅访问您的基本个人资料信息。",
+    "extraction_limited": "显示前 {{limit}} 条评论",
+    "extraction_limited_banner": "匿名用户最多可查看 {{limit}} 条评论。登录以获取无限访问权限。",
+    "sign_in_for_more": "登录以获取无限访问",
+    "benefits": {
+      "peace_mode": "和平模式带来更平静的阅读体验",
+      "advanced_filters": "高级评论过滤器",
+      "unlimited_extraction": "无限评论提取"
+    },
+    "feature_descriptions": {
+      "peace_mode": "和平模式仅显示正面评论，带来更平静的阅读体验。",
+      "filter_category": "按类别过滤评论以找到您想要的内容。",
+      "filter_min_likes": "过滤以仅显示具有最低点赞数的热门评论。",
+      "filter_min_replies": "按回复数过滤评论以找到活跃的讨论。",
+      "filter_time": "按时间段过滤评论。",
+      "unlimited_extraction": "从任何视频中提取无限评论。",
+      "youtube_reply": "直接从 Seryon 回复 YouTube 评论。",
+      "youtube_like": "直接从 Seryon 点赞 YouTube 评论。"
+    },
+    "error": {
+      "sign_in_failed": "登录失败。请重试。",
+      "sign_out_failed": "退出失败。请重试。"
+    }
+  },
+  "common": {
+    "close": "关闭"
   },
   "overlay": {
     "title": "Seryon",
@@ -324,10 +384,15 @@
       "copy": "复制",
       "flag": "标记",
       "copied": "已复制！",
-      "goto": "转到评论"
+      "goto": "转到评论",
+      "reply": "回复",
+      "like": "点赞",
+      "send": "发送",
+      "cancel": "取消"
     },
     "stats": {
       "total": "总计",
+      "of": "共",
       "positive": "正面",
       "negative": "负面",
       "neutral": "中性",
@@ -344,6 +409,31 @@
       "close": "关闭",
       "switch_position": "切换位置"
     },
-    "no_comments": "尚未提取评论"
+    "no_comments": "尚未提取评论",
+    "reply_placeholder": "写回复...",
+    "harmful_comment": "此评论可能具有伤害性",
+    "filtering_by": "按...筛选",
+    "clear_filters": "清除筛选",
+    "hidden_count": "{{count}}条评论已隐藏",
+    "filter_by_category": "按类别筛选",
+    "view_replies": "查看",
+    "hide_replies": "隐藏",
+    "sort": {
+      "newest": "最新",
+      "oldest": "最早",
+      "likes": "最多点赞",
+      "replies": "最多回复"
+    },
+    "time": {
+      "all": "全部时间",
+      "today": "今天",
+      "week": "本周",
+      "month": "本月",
+      "year": "今年"
+    },
+    "filter": {
+      "min_likes": "最少点赞",
+      "min_replies": "最少回复"
+    }
   }
 }

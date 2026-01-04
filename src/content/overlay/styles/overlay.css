@@ -197,12 +197,12 @@
   transition: all 220ms ease;
 }
 
-/* Bottom Bar Position Variants */
+/* Bottom Bar Position Variants - 42% larger than original (320 * 1.42 = 454) */
 .seryon-bottom-bar.position-right {
   left: auto;
   right: 18px;
   transform: none;
-  width: min(533px, calc(100vw - 36px));
+  width: min(454px, calc(100vw - 36px));
   bottom: 18px;
   border-radius: 12px;
   border-bottom: var(--app-border-width) solid var(--app-border);
@@ -212,10 +212,79 @@
   left: 18px;
   right: auto;
   transform: none;
-  width: min(420px, calc(100vw - 36px));
+  width: min(454px, calc(100vw - 36px));
   bottom: 18px;
   border-radius: 12px;
   border-bottom: var(--app-border-width) solid var(--app-border);
+}
+
+/* Side positions - compact single row layout */
+.seryon-bottom-bar.position-right .seryon-bar-inner,
+.seryon-bottom-bar.position-left .seryon-bar-inner {
+  padding: 8px 10px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+
+.seryon-bottom-bar.position-right .seryon-bar-left,
+.seryon-bottom-bar.position-left .seryon-bar-left {
+  flex: 0 0 auto;
+}
+
+.seryon-bottom-bar.position-right .seryon-brand-badge,
+.seryon-bottom-bar.position-left .seryon-brand-badge {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.seryon-bottom-bar.position-right .seryon-bar-center,
+.seryon-bottom-bar.position-left .seryon-bar-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
+}
+
+.seryon-bottom-bar.position-right .seryon-pill,
+.seryon-bottom-bar.position-left .seryon-pill {
+  padding: 4px 8px;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.seryon-bottom-bar.position-right .seryon-pill .status-text,
+.seryon-bottom-bar.position-left .seryon-pill .status-text {
+  display: none;
+}
+
+.seryon-bottom-bar.position-right .seryon-toggle-arrow,
+.seryon-bottom-bar.position-left .seryon-toggle-arrow {
+  width: 32px;
+  height: 28px;
+}
+
+.seryon-bottom-bar.position-right .seryon-toggle-arrow .material-icons,
+.seryon-bottom-bar.position-left .seryon-toggle-arrow .material-icons {
+  font-size: 18px;
+}
+
+.seryon-bottom-bar.position-right .seryon-bar-right,
+.seryon-bottom-bar.position-left .seryon-bar-right {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.seryon-bottom-bar.position-right .seryon-icon-btn,
+.seryon-bottom-bar.position-left .seryon-icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.seryon-bottom-bar.position-right .seryon-icon-btn .material-icons,
+.seryon-bottom-bar.position-left .seryon-icon-btn .material-icons {
+  font-size: 16px;
 }
 
 .seryon-bar-inner {
@@ -232,7 +301,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 240px;
+  flex: 0 0 auto;
 }
 
 .seryon-brand-badge {
@@ -276,12 +345,12 @@
 
 /* Bar Center */
 .seryon-bar-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  flex: 1;
+  min-width: 0;
 }
 
 .seryon-pill {
@@ -361,7 +430,32 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  min-width: 240px;
+  flex: 0 0 auto;
+}
+
+/* Bottom position (expanded) - Spread elements across full width */
+.seryon-bottom-bar.position-bottom .seryon-bar-inner,
+.seryon-bottom-bar:not(.position-right):not(.position-left) .seryon-bar-inner {
+  padding: 12px 24px;
+}
+
+.seryon-bottom-bar.position-bottom .seryon-bar-left,
+.seryon-bottom-bar:not(.position-right):not(.position-left) .seryon-bar-left {
+  flex: 1 1 0;
+  justify-content: flex-start;
+}
+
+.seryon-bottom-bar.position-bottom .seryon-bar-center,
+.seryon-bottom-bar:not(.position-right):not(.position-left) .seryon-bar-center {
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+.seryon-bottom-bar.position-bottom .seryon-bar-right,
+.seryon-bottom-bar:not(.position-right):not(.position-left) .seryon-bar-right {
+  flex: 1 1 0;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .seryon-icon-btn {
@@ -464,20 +558,20 @@
   border-radius: 18px;
 }
 
-/* Right drawer - increased width by 27% (420 * 1.27 = 533) */
+/* Right drawer - matches bottom bar width (42% larger: 320 * 1.42 = 454) */
 .seryon-drawer.position-right {
   right: 18px;
-  bottom: 18px;
-  width: min(533px, calc(100vw - 36px));
+  bottom: 68px;
+  width: min(454px, calc(100vw - 36px));
   height: min(76vh, 760px);
   border-radius: 18px;
 }
 
-/* Left drawer - compact mode with icons-only menu */
+/* Left drawer - matches bottom bar width (42% larger: 320 * 1.42 = 454) */
 .seryon-drawer.position-left {
   left: 18px;
-  bottom: 18px;
-  width: min(420px, calc(100vw - 36px));
+  bottom: 68px;
+  width: min(454px, calc(100vw - 36px));
   height: min(76vh, 760px);
   border-radius: 18px;
 }
@@ -676,18 +770,21 @@
   display: none;
 }
 
-/* Left position menu styling */
-.seryon-drawer.position-left .seryon-drawer-menu {
+/* Side positions (left/right) menu styling - icons only */
+.seryon-drawer.position-left .seryon-drawer-menu,
+.seryon-drawer.position-right .seryon-drawer-menu {
   width: 60px;
   padding: 10px 6px;
 }
 
-.seryon-drawer.position-left .seryon-menu-item {
+.seryon-drawer.position-left .seryon-menu-item,
+.seryon-drawer.position-right .seryon-menu-item {
   justify-content: center;
   padding: 12px;
 }
 
-.seryon-drawer.position-left .seryon-menu-item .label {
+.seryon-drawer.position-left .seryon-menu-item .label,
+.seryon-drawer.position-right .seryon-menu-item .label {
   display: none;
 }
 
@@ -779,6 +876,15 @@
 .seryon-stat span {
   font-size: 11px;
   color: var(--app-muted);
+}
+
+/* ============================================================================
+   COMMENTS LIST
+   ============================================================================ */
+.seryon-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
 /* ============================================================================
@@ -874,6 +980,117 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* ============================================================================
+   REPLIES SECTION - Collapsible replies for comment threads
+   ============================================================================ */
+.seryon-replies-section {
+  margin-top: 12px;
+  border-top: 1px solid var(--app-border);
+  padding-top: 12px;
+}
+
+.seryon-replies-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--app-primary);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.seryon-replies-toggle:hover {
+  background: color-mix(in oklch, var(--app-primary) 15%, transparent);
+}
+
+.seryon-replies-toggle .material-icons {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.seryon-replies-section[data-collapsed="false"] .seryon-replies-toggle .material-icons {
+  transform: rotate(180deg);
+}
+
+.seryon-replies-container {
+  margin-top: 10px;
+  padding-left: 16px;
+  border-left: 2px solid var(--app-border);
+}
+
+.seryon-replies-container.hidden {
+  display: none;
+}
+
+.seryon-reply-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--app-border) 50%, transparent);
+}
+
+.seryon-reply-item:last-child {
+  border-bottom: none;
+}
+
+.seryon-reply-avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--app-surface);
+}
+
+.seryon-reply-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.seryon-reply-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.seryon-reply-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.seryon-reply-author {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.seryon-reply-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+.seryon-reply-meta .material-icons {
+  font-size: 12px;
+}
+
+.seryon-reply-text {
+  font-size: 13px;
+  color: var(--app-text);
+  line-height: 1.5;
+  word-break: break-word;
 }
 
 .seryon-small-btn {
@@ -1747,36 +1964,32 @@
 
 /* ============================================================================
    SIDE POSITION RESPONSIVE LAYOUT
-   Fixes overlap when bottom bar moves to left/right positions
+   Keeps single horizontal row for side positions
    ============================================================================ */
 .seryon-bottom-bar.position-right .seryon-bar-inner,
 .seryon-bottom-bar.position-left .seryon-bar-inner {
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 10px 12px;
+  min-height: 54px;
 }
 
 .seryon-bottom-bar.position-right .seryon-bar-left,
 .seryon-bottom-bar.position-left .seryon-bar-left {
-  min-width: unset;
-  width: 100%;
-  justify-content: flex-start;
+  flex: 0 0 auto;
 }
 
 .seryon-bottom-bar.position-right .seryon-bar-center,
 .seryon-bottom-bar.position-left .seryon-bar-center {
-  position: relative;
-  left: unset;
-  transform: none;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   justify-content: center;
 }
 
 .seryon-bottom-bar.position-right .seryon-bar-right,
 .seryon-bottom-bar.position-left .seryon-bar-right {
-  min-width: unset;
-  width: 100%;
-  justify-content: space-between;
+  flex: 0 0 auto;
 }
 
 /* Hide meta text in side positions to save space */
@@ -1785,10 +1998,16 @@
   display: none;
 }
 
-/* Hide status pill text in side positions */
+/* Hide status pill text in side positions - show only dot */
 .seryon-bottom-bar.position-right .seryon-pill .status-text,
 .seryon-bottom-bar.position-left .seryon-pill .status-text {
   display: none;
+}
+
+/* Compact pill in side positions */
+.seryon-bottom-bar.position-right .seryon-pill,
+.seryon-bottom-bar.position-left .seryon-pill {
+  padding: 6px 8px;
 }
 
 /* Compact primary chip in side positions */
@@ -1800,6 +2019,38 @@
 .seryon-bottom-bar.position-right .seryon-primary-chip,
 .seryon-bottom-bar.position-left .seryon-primary-chip {
   padding: 7px 8px;
+}
+
+/* Compact icon buttons in side positions */
+.seryon-bottom-bar.position-right .seryon-icon-btn,
+.seryon-bottom-bar.position-left .seryon-icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.seryon-bottom-bar.position-right .seryon-icon-btn .material-icons,
+.seryon-bottom-bar.position-left .seryon-icon-btn .material-icons {
+  font-size: 18px;
+}
+
+/* Compact brand badge in side positions */
+.seryon-bottom-bar.position-right .seryon-brand-badge,
+.seryon-bottom-bar.position-left .seryon-brand-badge {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+/* Compact toggle arrow in side positions */
+.seryon-bottom-bar.position-right .seryon-toggle-arrow,
+.seryon-bottom-bar.position-left .seryon-toggle-arrow {
+  width: 28px;
+  height: 28px;
+}
+
+.seryon-bottom-bar.position-right .seryon-toggle-arrow .material-icons,
+.seryon-bottom-bar.position-left .seryon-toggle-arrow .material-icons {
+  font-size: 18px;
 }
 
 /* ============================================================================
@@ -1987,4 +2238,766 @@
 
 .seryon-peace-mode-badge .material-icons {
   font-size: 16px;
+}
+
+/* ============================================================================
+   SEARCH HIGHLIGHTING
+   ============================================================================ */
+.seryon-search-highlight {
+  background-color: color-mix(in oklch, var(--app-primary) 30%, transparent);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* ============================================================================
+   COMMENT TEXT LINKS
+   ============================================================================ */
+.seryon-comment-text a,
+.seryon-comment-text .seryon-external-link {
+  color: var(--app-primary);
+  text-decoration: none;
+  word-break: break-word;
+  transition: color 150ms ease, text-decoration 150ms ease;
+}
+
+.seryon-comment-text a:hover,
+.seryon-comment-text .seryon-external-link:hover {
+  color: color-mix(in oklch, var(--app-primary) 80%, white);
+  text-decoration: underline;
+}
+
+.seryon-comment-text a:visited {
+  color: color-mix(in oklch, var(--app-primary) 70%, var(--app-muted));
+}
+
+/* External link icon indicator */
+.seryon-comment-text .seryon-external-link::after {
+  content: '↗';
+  display: inline-block;
+  font-size: 0.75em;
+  margin-left: 2px;
+  opacity: 0.7;
+  vertical-align: super;
+}
+
+/* Timestamp links (YouTube video timestamps) */
+.seryon-comment-text .seryon-timestamp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  background: color-mix(in oklch, var(--app-secondary) 20%, transparent);
+  border-radius: 4px;
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 0.9em;
+  font-weight: 500;
+  color: var(--app-secondary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.seryon-comment-text .seryon-timestamp-link:hover {
+  background: color-mix(in oklch, var(--app-secondary) 35%, transparent);
+  text-decoration: none;
+}
+
+.seryon-comment-text .seryon-timestamp-link::before {
+  content: '▶';
+  font-size: 0.7em;
+}
+
+.seryon-comment-text .seryon-timestamp-link::after {
+  content: none;
+}
+
+/* Bold and italic text */
+.seryon-comment-text b,
+.seryon-comment-text strong {
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.seryon-comment-text i,
+.seryon-comment-text em {
+  font-style: italic;
+}
+
+.seryon-comment-text u {
+  text-decoration: underline;
+}
+
+/* Handle long URLs gracefully */
+.seryon-comment-text a {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* ============================================================================
+   CATEGORY BADGES ON COMMENTS
+   ============================================================================ */
+.seryon-category-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.seryon-category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--app-accent) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--app-accent) 35%, transparent);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--app-accent);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.seryon-category-badge:hover {
+  background: color-mix(in oklch, var(--app-accent) 30%, transparent);
+  border-color: color-mix(in oklch, var(--app-accent) 50%, transparent);
+}
+
+/* ============================================================================
+   FILTER BADGES & CONTROLS
+   ============================================================================ */
+.seryon-filter-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--app-primary) 15%, transparent);
+  border: 1px solid color-mix(in oklch, var(--app-primary) 30%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-primary);
+}
+
+.seryon-filter-badge .material-icons {
+  font-size: 16px;
+}
+
+.seryon-clear-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  margin-left: auto;
+  border: none;
+  background: color-mix(in oklch, var(--app-text) 15%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.seryon-clear-filter:hover {
+  background: color-mix(in oklch, var(--app-text) 25%, transparent);
+}
+
+.seryon-clear-filter .material-icons {
+  font-size: 14px;
+  color: var(--app-text);
+}
+
+.seryon-clear-filters-btn {
+  margin-bottom: 10px;
+}
+
+/* ============================================================================
+   HIDDEN COUNT BADGE (Peace Mode)
+   ============================================================================ */
+.seryon-hidden-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--app-muted) 15%, transparent);
+  border: 1px solid color-mix(in oklch, var(--app-muted) 25%, transparent);
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+.seryon-hidden-count .material-icons {
+  font-size: 14px;
+}
+
+/* ============================================================================
+   FILTERS SECTION (After AI Analysis)
+   ============================================================================ */
+.seryon-filters-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: color-mix(in oklch, var(--app-surface) 90%, transparent);
+  border: 1px solid color-mix(in oklch, var(--app-border) 50%, transparent);
+  border-radius: 10px;
+}
+
+/* Toggle Switch */
+.seryon-filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.seryon-filter-toggle input[type="checkbox"] {
+  display: none;
+}
+
+.seryon-toggle-slider {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: color-mix(in oklch, var(--app-muted) 40%, transparent);
+  border-radius: 20px;
+  transition: background 200ms ease;
+}
+
+.seryon-toggle-slider::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 200ms ease;
+}
+
+.seryon-filter-toggle input:checked + .seryon-toggle-slider {
+  background: #22c55e;
+}
+
+.seryon-filter-toggle input:checked + .seryon-toggle-slider::before {
+  transform: translateX(16px);
+}
+
+.seryon-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-text);
+}
+
+.seryon-toggle-label .material-icons {
+  font-size: 16px;
+  color: #22c55e;
+}
+
+/* Category Dropdown */
+.seryon-filter-select-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: color-mix(in oklch, var(--app-border) 30%, transparent);
+  border-radius: 8px;
+}
+
+.seryon-filter-select-wrapper .material-icons {
+  font-size: 16px;
+  color: var(--app-muted);
+}
+
+.seryon-filter-select {
+  appearance: none;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-text);
+  cursor: pointer;
+  padding-right: 4px;
+  min-width: 100px;
+}
+
+.seryon-filter-select:focus {
+  outline: none;
+}
+
+.seryon-filter-select option {
+  background: var(--app-background);
+  color: var(--app-text);
+}
+
+/* Filter Row Layout */
+.seryon-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.seryon-filter-row:not(:last-child) {
+  margin-bottom: 8px;
+}
+
+/* Filter Input Wrapper (for number inputs) */
+.seryon-filter-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: color-mix(in oklch, var(--app-border) 30%, transparent);
+  border-radius: 8px;
+}
+
+.seryon-filter-input-wrapper .material-icons {
+  font-size: 16px;
+  color: var(--app-muted);
+}
+
+.seryon-filter-input {
+  appearance: none;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-text);
+  width: 60px;
+  padding: 2px 0;
+}
+
+.seryon-filter-input:focus {
+  outline: none;
+}
+
+.seryon-filter-input::placeholder {
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+/* Hide number input spin buttons */
+.seryon-filter-input::-webkit-outer-spin-button,
+.seryon-filter-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.seryon-filter-input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Clear Filters Button */
+.seryon-clear-filters-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: color-mix(in oklch, var(--app-destructive) 15%, transparent);
+  border: 1px solid color-mix(in oklch, var(--app-destructive) 30%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.seryon-clear-filters-btn .material-icons {
+  font-size: 16px;
+  color: var(--app-destructive);
+}
+
+.seryon-clear-filters-btn:hover {
+  background: color-mix(in oklch, var(--app-destructive) 25%, transparent);
+}
+
+/* Peace Mode Toggle Enhancement */
+.seryon-peace-toggle {
+  padding-right: 12px;
+  border-right: 1px solid color-mix(in oklch, var(--app-border) 50%, transparent);
+  margin-right: 2px;
+}
+
+/* Active Filters Row */
+.seryon-active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.seryon-filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--app-primary) 15%, transparent);
+  border: 1px solid color-mix(in oklch, var(--app-primary) 30%, transparent);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--app-primary);
+}
+
+.seryon-filter-tag .material-icons {
+  font-size: 14px;
+}
+
+.seryon-filter-tag.seryon-peace-tag {
+  background: color-mix(in oklch, #22c55e 15%, transparent);
+  border-color: color-mix(in oklch, #22c55e 30%, transparent);
+  color: #22c55e;
+}
+
+.seryon-tag-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 2px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: bold;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 140ms ease;
+}
+
+.seryon-tag-clear:hover {
+  opacity: 1;
+}
+
+.seryon-hidden-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--app-muted) 20%, transparent);
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+.seryon-hidden-info .material-icons {
+  font-size: 14px;
+}
+
+/* ============================================================================
+   HARMFUL COMMENT STYLING
+   ============================================================================ */
+.seryon-comment-harmful {
+  border-color: color-mix(in oklch, var(--color-error) 40%, transparent);
+  background: color-mix(in oklch, var(--color-error) 8%, color-mix(in oklch, var(--app-surface) 82%, transparent));
+}
+
+.seryon-harmful-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  color: var(--color-error);
+}
+
+.seryon-harmful-badge .material-icons {
+  font-size: 14px;
+}
+
+/* ============================================================================
+   REPLY CONTAINER
+   ============================================================================ */
+.seryon-reply-container {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--app-bg) 55%, transparent);
+  border: var(--app-border-width) solid var(--app-border);
+}
+
+.seryon-reply-container.hidden {
+  display: none;
+}
+
+.seryon-reply-input {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px;
+  border-radius: var(--app-radius-field);
+  border: var(--app-border-width) solid var(--app-border);
+  background: color-mix(in oklch, var(--app-surface) 70%, transparent);
+  color: var(--app-text);
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.seryon-reply-input:focus {
+  border-color: var(--app-primary);
+}
+
+.seryon-reply-input::placeholder {
+  color: var(--app-muted);
+}
+
+.seryon-reply-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ============================================================================
+   TOPIC ACTIONS (View Comments button)
+   ============================================================================ */
+.seryon-topic-actions {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: var(--app-border-width) solid var(--app-border);
+}
+
+.seryon-topic-view-btn {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.seryon-topic-view-btn .material-icons {
+  font-size: 14px;
+}
+
+/* ============================================================================
+   LOGIN PROMPT MODAL
+   ============================================================================ */
+.seryon-login-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.seryon-login-modal-backdrop.seryon-modal-visible {
+  opacity: 1;
+}
+
+.seryon-login-modal {
+  position: relative;
+  width: 90%;
+  max-width: 360px;
+  padding: 24px;
+  background: var(--app-bg);
+  border-radius: var(--app-radius-box);
+  border: var(--app-border-width) solid var(--app-border);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  transform: scale(0.95) translateY(10px);
+  transition: transform 200ms ease;
+}
+
+.seryon-modal-visible .seryon-login-modal {
+  transform: scale(1) translateY(0);
+}
+
+.seryon-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--app-muted);
+  border-radius: 50%;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.seryon-modal-close:hover {
+  color: var(--app-text);
+  background: var(--app-surface);
+}
+
+.seryon-modal-icon {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.seryon-modal-icon .material-icons {
+  font-size: 48px;
+  color: var(--app-primary);
+}
+
+.seryon-modal-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--app-text);
+  margin: 0 0 8px 0;
+}
+
+.seryon-modal-description {
+  text-align: center;
+  font-size: 13px;
+  color: var(--app-muted);
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+}
+
+.seryon-modal-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 12px;
+  background: var(--app-surface);
+  border-radius: var(--app-radius-field);
+}
+
+.seryon-benefit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--app-text);
+}
+
+.seryon-benefit .material-icons {
+  font-size: 18px;
+  color: var(--app-primary);
+}
+
+.seryon-google-signin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 20px;
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.seryon-google-signin-btn:hover:not(:disabled) {
+  background: #f8faff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.seryon-google-signin-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.seryon-google-signin-btn.seryon-btn-loading {
+  pointer-events: none;
+}
+
+.seryon-google-signin-btn svg {
+  flex-shrink: 0;
+}
+
+.seryon-modal-privacy {
+  text-align: center;
+  font-size: 11px;
+  color: var(--app-muted);
+  margin: 12px 0 0 0;
+}
+
+.seryon-modal-error {
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-error);
+  margin: 8px 0 0 0;
+  padding: 8px;
+  background: color-mix(in oklch, var(--color-error) 10%, transparent);
+  border-radius: var(--app-radius-field);
+}
+
+/* ============================================================================
+   LOCKED FEATURE OVERLAY
+   ============================================================================ */
+.seryon-filter-locked {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.seryon-locked-mini {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklch, var(--app-bg) 85%, transparent);
+  backdrop-filter: blur(2px);
+  border-radius: var(--app-radius-field);
+  z-index: 1;
+}
+
+.seryon-locked-mini .material-icons {
+  font-size: 16px;
+  color: var(--app-muted);
+}
+
+.seryon-filter-locked:hover .seryon-locked-mini {
+  background: color-mix(in oklch, var(--app-bg) 75%, transparent);
+}
+
+.seryon-filter-locked:hover .seryon-locked-mini .material-icons {
+  color: var(--app-primary);
+}
+
+/* ============================================================================
+   EXTRACTION LIMIT BANNER
+   ============================================================================ */
+.seryon-limit-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: color-mix(in oklch, var(--color-warning) 15%, transparent);
+  border: var(--app-border-width) solid color-mix(in oklch, var(--color-warning) 40%, transparent);
+  border-radius: var(--app-radius-field);
+  font-size: 12px;
+  color: var(--app-text);
+}
+
+.seryon-limit-banner .material-icons {
+  font-size: 18px;
+  color: var(--color-warning);
+  flex-shrink: 0;
+}
+
+.seryon-limit-banner .seryon-link-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.seryon-limit-banner .seryon-link-btn:hover {
+  text-decoration: underline;
 }

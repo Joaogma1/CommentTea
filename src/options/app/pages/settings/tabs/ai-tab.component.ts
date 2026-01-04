@@ -15,6 +15,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateModule } from '@ngx-translate/core';
 import { GeminiModel, SettingsService } from '../../../services/settings.service';
+import { FirebaseAuthService } from '../../../services/firebase-auth.service';
 
 // Importa o servico de criptografia (sera carregado dinamicamente)
 declare const chrome: any;
@@ -38,6 +39,7 @@ declare const chrome: any;
 })
 export class AiTabComponent {
   private readonly settingsService = inject(SettingsService);
+  readonly firebaseAuth = inject(FirebaseAuthService);
 
   // Modelos disponiveis
   readonly models: { value: GeminiModel; label: string }[] = [
@@ -52,7 +54,8 @@ export class AiTabComponent {
     model: new FormControl<GeminiModel>('gemini-3-pro', { nonNullable: true }),
     privacyConsent: new FormControl<boolean>(false, { nonNullable: true }),
     enabled: new FormControl<boolean>(false, { nonNullable: true }),
-    peaceMode: new FormControl<boolean>(false, { nonNullable: true })
+    peaceMode: new FormControl<boolean>(false, { nonNullable: true }),
+    notificationSoundEnabled: new FormControl<boolean>(true, { nonNullable: true })
   });
 
   // Signal reativo para os valores do form
@@ -66,6 +69,18 @@ export class AiTabComponent {
   readonly statusMessage = signal<string>('');
   readonly statusType = signal<'success' | 'error' | 'info'>('info');
 
+  // Firebase Auth states (exposed from service)
+  readonly isAuthLoading = this.firebaseAuth.isLoading;
+  readonly authError = this.firebaseAuth.error;
+  readonly isFullyAuthenticated = this.firebaseAuth.isFullyAuthenticated;
+  readonly currentUser = this.firebaseAuth.currentUser;
+
+  // UI states for auth actions
+  readonly isSigningIn = signal<boolean>(false);
+  readonly isSigningOut = signal<boolean>(false);
+  readonly authStatusMessage = signal<string>('');
+  readonly authStatusType = signal<'success' | 'error' | 'info'>('info');
+
   // Computed: verifica se ja tem uma chave configurada
   readonly hasExistingKey = computed(() => {
     return this.settingsService.settings().gemini.encryptedApiKey !== null;
@@ -76,12 +91,13 @@ export class AiTabComponent {
     const formValue = this.formValues();
     const savedSettings = this.settingsService.settings().gemini;
 
-    // Se tem chave existente, so considera mudanca no modelo, consent, e peaceMode
+    // Se tem chave existente, so considera mudanca no modelo, consent, peaceMode e notificationSound
     if (this.hasExistingKey()) {
       return formValue.model !== savedSettings.model ||
              formValue.privacyConsent !== savedSettings.privacyConsent ||
              formValue.enabled !== savedSettings.enabled ||
-             formValue.peaceMode !== savedSettings.peaceMode;
+             formValue.peaceMode !== savedSettings.peaceMode ||
+             formValue.notificationSoundEnabled !== savedSettings.notificationSoundEnabled;
     }
 
     // Se nao tem chave, considera mudanca se digitou uma nova
@@ -113,9 +129,75 @@ export class AiTabComponent {
         privacyConsent: settings.privacyConsent,
         enabled: settings.enabled,
         peaceMode: settings.peaceMode ?? false,
+        notificationSoundEnabled: settings.notificationSoundEnabled ?? true,
         apiKey: '' // Nunca preenche a chave por seguranca
       }, { emitEvent: false });
     });
+  }
+
+  /**
+   * Inicia login com Google via Firebase
+   */
+  async signInWithGoogle(): Promise<void> {
+    if (this.isSigningIn()) return;
+
+    this.isSigningIn.set(true);
+    this.authStatusMessage.set('');
+
+    try {
+      const result = await this.firebaseAuth.signInWithGoogle();
+
+      if (result.success) {
+        this.showAuthStatus('auth.sign_in_success', 'success');
+      } else if (result.error && result.error !== 'Sign-in cancelled') {
+        this.showAuthStatus('auth.error.sign_in_failed', 'error');
+      }
+    } catch (error: any) {
+      console.error('[AiTab] Google sign-in failed:', error);
+      this.showAuthStatus('auth.error.sign_in_failed', 'error');
+    } finally {
+      this.isSigningIn.set(false);
+    }
+  }
+
+  /**
+   * Faz logout do Firebase
+   */
+  async signOut(): Promise<void> {
+    if (this.isSigningOut()) return;
+
+    this.isSigningOut.set(true);
+
+    try {
+      const result = await this.firebaseAuth.signOut();
+
+      if (result.success) {
+        this.showAuthStatus('auth.sign_out_success', 'success');
+      } else {
+        this.showAuthStatus('auth.error.sign_out_failed', 'error');
+      }
+    } catch (error) {
+      console.error('[AiTab] Sign-out failed:', error);
+      this.showAuthStatus('auth.error.sign_out_failed', 'error');
+    } finally {
+      this.isSigningOut.set(false);
+    }
+  }
+
+  /**
+   * Exibe mensagem de status de autenticacao
+   */
+  private showAuthStatus(message: string, type: 'success' | 'error' | 'info'): void {
+    this.authStatusMessage.set(message);
+    this.authStatusType.set(type);
+
+    if (type !== 'error') {
+      setTimeout(() => {
+        if (this.authStatusMessage() === message) {
+          this.authStatusMessage.set('');
+        }
+      }, 5000);
+    }
   }
 
   /**
@@ -186,6 +268,7 @@ export class AiTabComponent {
           privacyConsent: formValue.privacyConsent ?? false,
           enabled: formValue.enabled ?? false,
           peaceMode: formValue.peaceMode ?? false,
+          notificationSoundEnabled: formValue.notificationSoundEnabled ?? true,
           lastValidated: encryptedApiKey ? new Date().toISOString() : null
         }
       });

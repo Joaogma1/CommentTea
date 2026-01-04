@@ -194,6 +194,18 @@
     "peace_mode": "শান্তি মোড",
     "peace_mode_description": "শুধুমাত্র ইতিবাচক মন্তব্য দেখান",
     "peace_mode_helper": "AI বিশ্লেষণ প্রয়োজন। একটি শান্ত পড়ার অভিজ্ঞতা তৈরি করে।",
+    "notification_sound": "বিজ্ঞপ্তি শব্দ",
+    "notification_sound_desc": "AI বিশ্লেষণ সম্পূর্ণ হলে শব্দ বাজান",
+    "youtube_account": "YouTube অ্যাকাউন্ট",
+    "youtube_account_subtitle": "মন্তব্যে উত্তর দিতে এবং লাইক করতে সংযোগ করুন",
+    "youtube_connected": "সংযুক্ত",
+    "youtube_connect": "Google দিয়ে সংযোগ করুন",
+    "youtube_disconnect": "সংযোগ বিচ্ছিন্ন করুন",
+    "youtube_connect_description": "Seryon থেকে সরাসরি মন্তব্যে উত্তর দিতে এবং লাইক করতে Google দিয়ে সাইন ইন করুন।",
+    "youtube_connect_success": "YouTube অ্যাকাউন্ট সফলভাবে সংযুক্ত হয়েছে",
+    "youtube_connect_error": "YouTube অ্যাকাউন্ট সংযোগ করতে ব্যর্থ",
+    "youtube_disconnect_success": "YouTube অ্যাকাউন্ট সংযোগ বিচ্ছিন্ন হয়েছে",
+    "youtube_disconnect_error": "YouTube অ্যাকাউন্ট সংযোগ বিচ্ছিন্ন করতে ব্যর্থ",
     "youtube_api_key": "YouTube API কী",
     "youtube_api_key_helper": "এখান থেকে আপনার বিনামূল্যে API কী পান",
     "youtube_api_key_setup_steps": "সেটআপ: 1) Google Cloud Console-এ প্রকল্প তৈরি করুন, 2) 'YouTube Data API v3' সক্রিয় করুন, 3) ক্রেডেনশিয়াল → API কী তৈরিতে যান। সর্বজনীন মন্তব্য পড়তে OAuth প্রয়োজন নেই।",
@@ -286,7 +298,8 @@
       "no_topics": "বিশ্লেষণে কোনো বিষয় চিহ্নিত করা হয়নি",
       "related_comments": "সংশ্লিষ্ট মন্তব্য",
       "show_more": "আরও {{count}} দেখান",
-      "click_to_expand": "সংশ্লিষ্ট মন্তব্য দেখতে ক্লিক করুন"
+      "click_to_expand": "সংশ্লিষ্ট মন্তব্য দেখতে ক্লিক করুন",
+      "view_comments": "মন্তব্য দেখুন"
     },
     "audience": {
       "title": "দর্শক বিভাগ"
@@ -295,7 +308,10 @@
       "title": "সুপারিশ",
       "opportunities": "বিষয়বস্তুর সুযোগ",
       "concerns": "দর্শকদের উদ্বেগ"
-    }
+    },
+    "rate_limited_waiting": "সীমা অতিক্রম, {{seconds}}s অপেক্ষা করা হচ্ছে...",
+    "analyzing_batch": "ব্যাচ বিশ্লেষণ {{current}}/{{total}}...",
+    "rate_limit_info": "বিনামূল্যে API-এর সীমাবদ্ধতা রয়েছে। অনেক মন্তব্যের জন্য বিশ্লেষণে বেশি সময় লাগতে পারে।"
   },
   "time": {
     "unknown": "অজানা",
@@ -303,6 +319,50 @@
     "minutes_ago": "{{count}}মি আগে",
     "hours_ago": "{{count}}ঘ আগে",
     "days_ago": "{{count}}দি আগে"
+  },
+  "auth": {
+    "sign_in": "সাইন ইন",
+    "sign_out": "সাইন আউট",
+    "sign_in_google": "Google দিয়ে সাইন ইন করুন",
+    "signing_in": "সাইন ইন হচ্ছে...",
+    "signed_in": "সাইন ইন করা হয়েছে",
+    "signed_in_as": "{{name}} হিসেবে সাইন ইন",
+    "sign_in_success": "সফলভাবে সাইন ইন হয়েছে!",
+    "sign_out_success": "সফলভাবে সাইন আউট হয়েছে",
+    "account": "অ্যাকাউন্ট",
+    "account_section_title": "আপনার অ্যাকাউন্ট",
+    "account_section_subtitle": "প্রিমিয়াম বৈশিষ্ট্যের জন্য সাইন ইন করুন",
+    "loading": "লোড হচ্ছে...",
+    "unlock_feature": "এই বৈশিষ্ট্যটি আনলক করুন",
+    "sign_in_to_unlock": "এই বৈশিষ্ট্যটি আনলক করতে এবং Seryon-এ সম্পূর্ণ অ্যাক্সেস পেতে Google দিয়ে সাইন ইন করুন।",
+    "sign_in_description": "প্রিমিয়াম বৈশিষ্ট্য এবং সীমাহীন মন্তব্য নিষ্কাশন আনলক করতে Google দিয়ে সাইন ইন করুন।",
+    "premium_unlocked": "প্রিমিয়াম বৈশিষ্ট্য আনলক করা হয়েছে",
+    "privacy_note": "আমরা শুধুমাত্র আপনার মৌলিক প্রোফাইল তথ্য অ্যাক্সেস করি।",
+    "extraction_limited": "প্রথম {{limit}} মন্তব্য দেখানো হচ্ছে",
+    "extraction_limited_banner": "বেনামী ব্যবহারকারীরা {{limit}} পর্যন্ত মন্তব্য দেখতে পারেন। সীমাহীন অ্যাক্সেসের জন্য সাইন ইন করুন।",
+    "sign_in_for_more": "সীমাহীন অ্যাক্সেসের জন্য সাইন ইন করুন",
+    "benefits": {
+      "peace_mode": "শান্ত পড়ার জন্য শান্তি মোড",
+      "advanced_filters": "উন্নত মন্তব্য ফিল্টার",
+      "unlimited_extraction": "সীমাহীন মন্তব্য নিষ্কাশন"
+    },
+    "feature_descriptions": {
+      "peace_mode": "শান্তি মোড শুধুমাত্র ইতিবাচক মন্তব্য দেখায়।",
+      "filter_category": "আপনি যা খুঁজছেন তা খুঁজে পেতে বিভাগ অনুসারে মন্তব্য ফিল্টার করুন।",
+      "filter_min_likes": "ন্যূনতম লাইক সহ জনপ্রিয় মন্তব্য দেখাতে ফিল্টার করুন।",
+      "filter_min_replies": "সক্রিয় আলোচনা খুঁজে পেতে উত্তর গণনা অনুসারে ফিল্টার করুন।",
+      "filter_time": "সময়কাল অনুসারে মন্তব্য ফিল্টার করুন।",
+      "unlimited_extraction": "যেকোনো ভিডিও থেকে সীমাহীন মন্তব্য নিষ্কাশন করুন।",
+      "youtube_reply": "Seryon থেকে সরাসরি YouTube মন্তব্যের উত্তর দিন।",
+      "youtube_like": "Seryon থেকে সরাসরি YouTube মন্তব্য লাইক করুন।"
+    },
+    "error": {
+      "sign_in_failed": "সাইন ইন ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "sign_out_failed": "সাইন আউট ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।"
+    }
+  },
+  "common": {
+    "close": "বন্ধ করুন"
   },
   "overlay": {
     "title": "Seryon",
@@ -324,10 +384,15 @@
       "copy": "কপি",
       "flag": "ফ্ল্যাগ",
       "copied": "কপি হয়েছে!",
-      "goto": "মন্তব্যে যান"
+      "goto": "মন্তব্যে যান",
+      "reply": "উত্তর দিন",
+      "like": "লাইক",
+      "send": "পাঠান",
+      "cancel": "বাতিল"
     },
     "stats": {
       "total": "মোট",
+      "of": "এর মধ্যে",
       "positive": "ইতিবাচক",
       "negative": "নেতিবাচক",
       "neutral": "নিরপেক্ষ",
@@ -344,6 +409,31 @@
       "close": "বন্ধ করুন",
       "switch_position": "অবস্থান পরিবর্তন করুন"
     },
-    "no_comments": "এখনও কোনো মন্তব্য নিষ্কাশন করা হয়নি"
+    "no_comments": "এখনও কোনো মন্তব্য নিষ্কাশন করা হয়নি",
+    "reply_placeholder": "একটি উত্তর লিখুন...",
+    "harmful_comment": "এই মন্তব্যটি ক্ষতিকারক হতে পারে",
+    "filtering_by": "ফিল্টার করা হচ্ছে",
+    "clear_filters": "ফিল্টার সাফ করুন",
+    "hidden_count": "{{count}} মন্তব্য লুকানো আছে",
+    "filter_by_category": "বিভাগ অনুযায়ী ফিল্টার করুন",
+    "view_replies": "দেখুন",
+    "hide_replies": "লুকান",
+    "sort": {
+      "newest": "সবচেয়ে নতুন",
+      "oldest": "সবচেয়ে পুরানো",
+      "likes": "সবচেয়ে বেশি লাইক",
+      "replies": "সবচেয়ে বেশি উত্তর"
+    },
+    "time": {
+      "all": "সব সময়",
+      "today": "আজ",
+      "week": "এই সপ্তাহ",
+      "month": "এই মাস",
+      "year": "এই বছর"
+    },
+    "filter": {
+      "min_likes": "ন্যূনতম লাইক",
+      "min_replies": "ন্যূনতম উত্তর"
+    }
   }
 }

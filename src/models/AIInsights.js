@@ -125,6 +125,13 @@ export class AIInsights {
      * @description Hash SHA-256 do conteudo dos comentarios para deteccao de mudancas
      */
     this.contentHash = data.contentHash || '';
+
+    /**
+     * @public
+     * @type {Array}
+     * @description Metadata por comentario (idx, categories, isHarmful, suggestedResponse)
+     */
+    this.commentsMeta = data.commentsMeta || [];
   }
 
   /**
@@ -177,7 +184,8 @@ export class AIInsights {
       error: this.error,
       commentsAnalyzed: this.commentsAnalyzed,
       analyzedComments: this.analyzedComments,
-      contentHash: this.contentHash
+      contentHash: this.contentHash,
+      commentsMeta: this.commentsMeta
     };
   }
 

@@ -96,6 +96,76 @@
   }
 }
 
+// Auth buttons in header
+.header-avatar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary);
+  background: transparent;
+  cursor: pointer;
+  transition: all 150ms ease;
+  padding: 0;
+  overflow: hidden;
+
+  &:hover {
+    border-color: var(--color-primary-focus);
+    transform: scale(1.05);
+  }
+}
+
+.header-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.header-avatar-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+}
+
+.header-signin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--app-radius-pill);
+  border: var(--app-border-width) solid var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all 150ms ease;
+  padding: 0;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  mat-spinner {
+    --mdc-circular-progress-active-indicator-color: var(--color-primary);
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
 // Mode dropdown (top-right pill) - Minimal design
 .header-mode {
   display: inline-flex;

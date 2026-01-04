@@ -37,13 +37,23 @@
     "activeTab",
     "storage",
     "scripting",
-    "tabs"
+    "tabs",
+    "identity",
+    "offscreen"
   ],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/youtube.force-ssl"
+    ]
+  },
   "host_permissions": [
     "https://www.youtube.com/*",
     "https://youtube.com/*",
     "https://www.googleapis.com/*",
-    "https://generativelanguage.googleapis.com/*"
+    "https://generativelanguage.googleapis.com/*",
+    "https://*.firebaseapp.com/*",
+    "https://*.googleapis.com/*"
   ],
   "web_accessible_resources": [
     {

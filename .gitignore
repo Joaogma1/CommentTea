@@ -5,6 +5,9 @@ node_modules/
 dist/
 build/
 
+# Angular cache
+.angular/
+
 # Logs
 *.log
 npm-debug.log*
@@ -27,3 +30,13 @@ Thumbs.db
 # Temporary files
 *.tmp
 .cache/
+
+# Test coverage
+coverage/
+
+# Playwright
+.playwright-mcp/
+
+# Chrome Extension development
+*.crx
+*.pem

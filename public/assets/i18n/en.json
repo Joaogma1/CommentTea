@@ -195,6 +195,18 @@
     "peace_mode": "Peace Mode",
     "peace_mode_description": "Only show positive comments",
     "peace_mode_helper": "Requires AI analysis. Creates a calmer reading experience.",
+    "notification_sound": "Notification Sound",
+    "notification_sound_desc": "Play a sound when AI analysis completes",
+    "youtube_account": "YouTube Account",
+    "youtube_account_subtitle": "Connect to reply and like comments",
+    "youtube_connected": "Connected",
+    "youtube_connect": "Connect with Google",
+    "youtube_disconnect": "Disconnect",
+    "youtube_connect_description": "Sign in with Google to reply to comments and like them directly from Seryon.",
+    "youtube_connect_success": "YouTube account connected successfully",
+    "youtube_connect_error": "Failed to connect YouTube account",
+    "youtube_disconnect_success": "YouTube account disconnected",
+    "youtube_disconnect_error": "Failed to disconnect YouTube account",
     "youtube_api_key": "YouTube API Key",
     "youtube_api_key_helper": "Get your free API key from",
     "youtube_api_key_setup_steps": "Setup: 1) Create a project in Google Cloud Console, 2) Enable 'YouTube Data API v3', 3) Go to Credentials → Create API Key. No OAuth needed for reading public comments.",
@@ -278,7 +290,8 @@
       "no_topics": "No topics identified in the analysis",
       "related_comments": "Related Comments",
       "show_more": "Show {{count}} more",
-      "click_to_expand": "Click to see related comments"
+      "click_to_expand": "Click to see related comments",
+      "view_comments": "View comments"
     },
     "audience": {
       "title": "Audience Segments"
@@ -287,7 +300,10 @@
       "title": "Recommendations",
       "opportunities": "Content Opportunities",
       "concerns": "Audience Concerns"
-    }
+    },
+    "rate_limited_waiting": "Rate limited, waiting {{seconds}}s...",
+    "analyzing_batch": "Analyzing batch {{current}}/{{total}}...",
+    "rate_limit_info": "Free API has limits. Analysis may take longer for many comments."
   },
   "time": {
     "unknown": "unknown",
@@ -304,6 +320,50 @@
   "sidebar": {
     "footer_title": "Seryon Comment Assistant",
     "footer_experimental": "Experimental"
+  },
+  "auth": {
+    "sign_in": "Sign In",
+    "sign_out": "Sign Out",
+    "sign_in_google": "Sign in with Google",
+    "signing_in": "Signing in...",
+    "signed_in": "Signed in",
+    "signed_in_as": "Signed in as {{name}}",
+    "sign_in_success": "Successfully signed in!",
+    "sign_out_success": "Successfully signed out",
+    "account": "Account",
+    "account_section_title": "Your Account",
+    "account_section_subtitle": "Sign in for premium features",
+    "loading": "Loading...",
+    "unlock_feature": "Unlock This Feature",
+    "sign_in_to_unlock": "Sign in with Google to unlock this feature and get full access to Seryon.",
+    "sign_in_description": "Sign in with Google to unlock premium features and unlimited comment extraction.",
+    "premium_unlocked": "Premium features unlocked",
+    "privacy_note": "We only access your basic profile info.",
+    "extraction_limited": "Showing first {{limit}} comments",
+    "extraction_limited_banner": "Anonymous users can view up to {{limit}} comments. Sign in for unlimited access.",
+    "sign_in_for_more": "Sign in for unlimited access",
+    "benefits": {
+      "peace_mode": "Peace Mode for calmer reading",
+      "advanced_filters": "Advanced comment filters",
+      "unlimited_extraction": "Unlimited comment extraction"
+    },
+    "feature_descriptions": {
+      "peace_mode": "Peace Mode shows only positive comments for a calmer reading experience.",
+      "filter_category": "Filter comments by category to find what you're looking for.",
+      "filter_min_likes": "Filter to show only popular comments with minimum likes.",
+      "filter_min_replies": "Filter comments by reply count to find engaging discussions.",
+      "filter_time": "Filter comments by time period.",
+      "unlimited_extraction": "Extract unlimited comments from any video.",
+      "youtube_reply": "Reply to YouTube comments directly from Seryon.",
+      "youtube_like": "Like YouTube comments directly from Seryon."
+    },
+    "error": {
+      "sign_in_failed": "Sign in failed. Please try again.",
+      "sign_out_failed": "Sign out failed. Please try again."
+    }
+  },
+  "common": {
+    "close": "Close"
   },
   "overlay": {
     "title": "Seryon",
@@ -325,10 +385,15 @@
       "copy": "Copy",
       "flag": "Flag",
       "copied": "Copied!",
-      "goto": "Go to comment"
+      "goto": "Go to comment",
+      "reply": "Reply",
+      "like": "Like",
+      "send": "Send",
+      "cancel": "Cancel"
     },
     "stats": {
       "total": "Total",
+      "of": "of",
       "positive": "Positive",
       "negative": "Negative",
       "neutral": "Neutral",
@@ -345,6 +410,31 @@
       "close": "Close",
       "switch_position": "Switch position"
     },
-    "no_comments": "No comments extracted yet"
+    "no_comments": "No comments extracted yet",
+    "reply_placeholder": "Write a reply...",
+    "harmful_comment": "This comment may be harmful",
+    "filtering_by": "Filtering by",
+    "clear_filters": "Clear Filters",
+    "hidden_count": "{{count}} comments hidden",
+    "filter_by_category": "Filter by category",
+    "view_replies": "View",
+    "hide_replies": "Hide",
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "likes": "Most Likes",
+      "replies": "Most Replies"
+    },
+    "time": {
+      "all": "All Time",
+      "today": "Today",
+      "week": "This Week",
+      "month": "This Month",
+      "year": "This Year"
+    },
+    "filter": {
+      "min_likes": "Min likes",
+      "min_replies": "Min replies"
+    }
   }
 }

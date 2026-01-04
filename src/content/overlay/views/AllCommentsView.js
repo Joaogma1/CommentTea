@@ -9,6 +9,8 @@
 
 import { IView } from './IView.js';
 import { CommentCard } from '../components/CommentCard.js';
+import { getAudioNotificationService } from '../services/AudioNotificationService.js';
+import { showLoginPrompt } from '../components/LoginPromptModal.js';
 
 /**
  * @class AllCommentsView
@@ -93,6 +95,9 @@ export class AllCommentsView extends IView {
     // Renderiza stats
     this.renderStats(state);
 
+    // Render extraction limit banner for anonymous users
+    this.renderExtractionLimitBanner(state);
+
     // Cria container para lista
     this.listContainer = this.createElement('div', 'seryon-comments-list');
     container.appendChild(this.listContainer);
@@ -118,27 +123,58 @@ export class AllCommentsView extends IView {
     const stats = state.extractionResult?.statistics || {};
     const filteredCount = this.getFilteredComments(state).length;
     const totalCount = state.extractionResult?.comments?.length || 0;
+    const hiddenCount = totalCount - filteredCount;
 
     const statsRow = this.createElement('div', 'seryon-stats-row');
 
-    // Peace Mode indicator
-    if (state.peaceMode && state.aiInsights?.status === 'success') {
-      const peaceBadge = this.createElement('div', 'seryon-peace-mode-badge');
-      peaceBadge.innerHTML = `<span class="material-icons">spa</span> ${t('settings.peace_mode')}`;
-      this.container.appendChild(peaceBadge);
+    // Show active filters info (condensed)
+    if (state.peaceMode || state.categoryFilter) {
+      const activeFiltersRow = this.createElement('div', 'seryon-active-filters');
+
+      if (state.peaceMode) {
+        const peaceBadge = this.createElement('span', 'seryon-filter-tag seryon-peace-tag');
+        peaceBadge.innerHTML = `<span class="material-icons">spa</span> ${t('settings.peace_mode')}`;
+        activeFiltersRow.appendChild(peaceBadge);
+      }
+
+      if (state.categoryFilter) {
+        const catBadge = this.createElement('span', 'seryon-filter-tag');
+        catBadge.innerHTML = `
+          <span class="material-icons">label</span> ${state.categoryFilter}
+          <button class="seryon-tag-clear" data-action="clear-category" title="${t('overlay.clear_filters')}">×</button>
+        `;
+        catBadge.querySelector('[data-action="clear-category"]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.controller.stateManager.setCategoryFilter(null);
+        });
+        activeFiltersRow.appendChild(catBadge);
+      }
+
+      if (hiddenCount > 0) {
+        const hiddenInfo = this.createElement('span', 'seryon-hidden-info');
+        hiddenInfo.innerHTML = `<span class="material-icons">visibility_off</span> ${hiddenCount}`;
+        hiddenInfo.title = t('overlay.hidden_count', { count: hiddenCount });
+        activeFiltersRow.appendChild(hiddenInfo);
+      }
+
+      this.container.appendChild(activeFiltersRow);
     }
 
-    // Total comments
-    statsRow.appendChild(this.createStatCard(
-      totalCount.toLocaleString(),
-      t('overlay.stats.total')
-    ));
+    // Total comments - show filtered count when peace mode or any filter is active
+    const hasActiveFilters = state.peaceMode || state.searchQuery || state.categoryFilter ||
+                             state.minLikes > 0 || state.minReplies > 0 || state.timeFilter !== 'all';
 
-    // Showing (if filtered by search or Peace Mode)
-    if ((state.searchQuery || state.peaceMode) && filteredCount !== totalCount) {
+    if (hasActiveFilters && filteredCount !== totalCount) {
+      // Show filtered count as main total with "of X" subtitle
       statsRow.appendChild(this.createStatCard(
         filteredCount.toLocaleString(),
-        t('overlay.stats.showing') || 'Showing'
+        `${t('overlay.stats.total')} (${t('overlay.stats.of') || 'of'} ${totalCount.toLocaleString()})`
+      ));
+    } else {
+      // No filters - show regular total
+      statsRow.appendChild(this.createStatCard(
+        totalCount.toLocaleString(),
+        t('overlay.stats.total')
       ));
     }
 
@@ -162,6 +198,302 @@ export class AllCommentsView extends IView {
 
     // Action buttons row (Re-sync and AI Analyze)
     this.renderActionButtons(state);
+
+    // Filters section (only after AI analysis)
+    this.renderFiltersSection(state);
+  }
+
+  /**
+   * Renderiza barra de filtros sempre visivel
+   * @private
+   * @param {Object} state
+   */
+  renderFiltersSection(state) {
+    const t = this.t;
+    const hasAIAnalysis = state.aiInsights?.status === 'success';
+    // Check if user has premium access (authenticated with Google, not anonymous)
+    const canAccessPremium = state.isAuthenticated && !state.isAnonymous;
+
+    const filtersSection = this.createElement('div', 'seryon-filters-section');
+
+    // Row 1: Peace Mode and Sort By
+    const filterRow1 = this.createElement('div', 'seryon-filter-row');
+
+    // Peace Mode toggle - only show if AI analysis available
+    if (hasAIAnalysis) {
+      const peaceWrapper = this.createElement('div', 'seryon-filter-item');
+
+      if (!canAccessPremium) {
+        // Show locked version
+        peaceWrapper.classList.add('seryon-filter-locked');
+        peaceWrapper.innerHTML = `
+          <label class="seryon-filter-toggle seryon-peace-toggle">
+            <input type="checkbox" disabled>
+            <span class="seryon-toggle-slider"></span>
+            <span class="seryon-toggle-label">
+              <span class="material-icons">spa</span>
+              ${t('settings.peace_mode')}
+            </span>
+          </label>
+          <div class="seryon-locked-mini">
+            <span class="material-icons">lock</span>
+          </div>
+        `;
+        peaceWrapper.addEventListener('click', () => this.showLoginPromptForFeature('peace_mode'));
+      } else {
+        const peaceToggle = this.createElement('label', 'seryon-filter-toggle seryon-peace-toggle');
+        const isChecked = state.peaceMode ? 'checked' : '';
+        peaceToggle.innerHTML = `
+          <input type="checkbox" id="seryonPeaceModeToggle" ${isChecked}>
+          <span class="seryon-toggle-slider"></span>
+          <span class="seryon-toggle-label">
+            <span class="material-icons">spa</span>
+            ${t('settings.peace_mode')}
+          </span>
+        `;
+        peaceToggle.querySelector('input')?.addEventListener('change', (e) => {
+          this.controller.stateManager.setPeaceMode(e.target.checked);
+        });
+        peaceWrapper.appendChild(peaceToggle);
+      }
+      filterRow1.appendChild(peaceWrapper);
+    }
+
+    // Sort By dropdown (free feature)
+    const sortSelect = this.createElement('div', 'seryon-filter-select-wrapper');
+    sortSelect.innerHTML = `
+      <span class="material-icons">sort</span>
+      <select id="seryonSortBy" class="seryon-filter-select">
+        <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>${t('overlay.sort.newest') || 'Newest'}</option>
+        <option value="oldest" ${state.sortBy === 'oldest' ? 'selected' : ''}>${t('overlay.sort.oldest') || 'Oldest'}</option>
+        <option value="likes" ${state.sortBy === 'likes' ? 'selected' : ''}>${t('overlay.sort.likes') || 'Most Likes'}</option>
+        <option value="replies" ${state.sortBy === 'replies' ? 'selected' : ''}>${t('overlay.sort.replies') || 'Most Replies'}</option>
+      </select>
+    `;
+    sortSelect.querySelector('select')?.addEventListener('change', (e) => {
+      this.controller.stateManager.setSortBy(e.target.value);
+    });
+    filterRow1.appendChild(sortSelect);
+
+    // Time Filter dropdown (premium feature)
+    const timeWrapper = this.createElement('div', 'seryon-filter-item');
+    if (!canAccessPremium) {
+      timeWrapper.classList.add('seryon-filter-locked');
+      timeWrapper.innerHTML = `
+        <div class="seryon-filter-select-wrapper">
+          <span class="material-icons">schedule</span>
+          <select class="seryon-filter-select" disabled>
+            <option>${t('overlay.time.all') || 'All Time'}</option>
+          </select>
+        </div>
+        <div class="seryon-locked-mini">
+          <span class="material-icons">lock</span>
+        </div>
+      `;
+      timeWrapper.addEventListener('click', () => this.showLoginPromptForFeature('filter_time'));
+    } else {
+      const timeSelect = this.createElement('div', 'seryon-filter-select-wrapper');
+      timeSelect.innerHTML = `
+        <span class="material-icons">schedule</span>
+        <select id="seryonTimeFilter" class="seryon-filter-select">
+          <option value="all" ${state.timeFilter === 'all' ? 'selected' : ''}>${t('overlay.time.all') || 'All Time'}</option>
+          <option value="today" ${state.timeFilter === 'today' ? 'selected' : ''}>${t('overlay.time.today') || 'Today'}</option>
+          <option value="week" ${state.timeFilter === 'week' ? 'selected' : ''}>${t('overlay.time.week') || 'This Week'}</option>
+          <option value="month" ${state.timeFilter === 'month' ? 'selected' : ''}>${t('overlay.time.month') || 'This Month'}</option>
+          <option value="year" ${state.timeFilter === 'year' ? 'selected' : ''}>${t('overlay.time.year') || 'This Year'}</option>
+        </select>
+      `;
+      timeSelect.querySelector('select')?.addEventListener('change', (e) => {
+        this.controller.stateManager.setTimeFilter(e.target.value);
+      });
+      timeWrapper.appendChild(timeSelect);
+    }
+    filterRow1.appendChild(timeWrapper);
+
+    filtersSection.appendChild(filterRow1);
+
+    // Row 2: Min likes, min replies, category
+    const filterRow2 = this.createElement('div', 'seryon-filter-row');
+
+    // Min Likes input (premium feature)
+    const likesWrapper = this.createElement('div', 'seryon-filter-item');
+    if (!canAccessPremium) {
+      likesWrapper.classList.add('seryon-filter-locked');
+      likesWrapper.innerHTML = `
+        <div class="seryon-filter-input-wrapper">
+          <span class="material-icons">thumb_up</span>
+          <input type="number" class="seryon-filter-input" disabled
+                 placeholder="${t('overlay.filter.min_likes') || 'Min likes'}">
+        </div>
+        <div class="seryon-locked-mini">
+          <span class="material-icons">lock</span>
+        </div>
+      `;
+      likesWrapper.addEventListener('click', () => this.showLoginPromptForFeature('filter_min_likes'));
+    } else {
+      const likesInput = this.createElement('div', 'seryon-filter-input-wrapper');
+      likesInput.innerHTML = `
+        <span class="material-icons">thumb_up</span>
+        <input type="number" id="seryonMinLikes" class="seryon-filter-input"
+               min="0" value="${state.minLikes || 0}"
+               placeholder="${t('overlay.filter.min_likes') || 'Min likes'}">
+      `;
+      likesInput.querySelector('input')?.addEventListener('change', (e) => {
+        this.controller.stateManager.setMinLikes(e.target.value);
+      });
+      likesWrapper.appendChild(likesInput);
+    }
+    filterRow2.appendChild(likesWrapper);
+
+    // Min Replies input (premium feature)
+    const repliesWrapper = this.createElement('div', 'seryon-filter-item');
+    if (!canAccessPremium) {
+      repliesWrapper.classList.add('seryon-filter-locked');
+      repliesWrapper.innerHTML = `
+        <div class="seryon-filter-input-wrapper">
+          <span class="material-icons">reply</span>
+          <input type="number" class="seryon-filter-input" disabled
+                 placeholder="${t('overlay.filter.min_replies') || 'Min replies'}">
+        </div>
+        <div class="seryon-locked-mini">
+          <span class="material-icons">lock</span>
+        </div>
+      `;
+      repliesWrapper.addEventListener('click', () => this.showLoginPromptForFeature('filter_min_replies'));
+    } else {
+      const repliesInput = this.createElement('div', 'seryon-filter-input-wrapper');
+      repliesInput.innerHTML = `
+        <span class="material-icons">reply</span>
+        <input type="number" id="seryonMinReplies" class="seryon-filter-input"
+               min="0" value="${state.minReplies || 0}"
+               placeholder="${t('overlay.filter.min_replies') || 'Min replies'}">
+      `;
+      repliesInput.querySelector('input')?.addEventListener('change', (e) => {
+        this.controller.stateManager.setMinReplies(e.target.value);
+      });
+      repliesWrapper.appendChild(repliesInput);
+    }
+    filterRow2.appendChild(repliesWrapper);
+
+    // Category dropdown (only if AI analysis available, premium feature)
+    const categories = this.getAvailableCategories(state);
+    if (hasAIAnalysis && categories.length > 0) {
+      const categoryWrapper = this.createElement('div', 'seryon-filter-item');
+      if (!canAccessPremium) {
+        categoryWrapper.classList.add('seryon-filter-locked');
+        categoryWrapper.innerHTML = `
+          <div class="seryon-filter-select-wrapper">
+            <span class="material-icons">label</span>
+            <select class="seryon-filter-select" disabled>
+              <option>${t('overlay.filter_by_category') || 'All Categories'}</option>
+            </select>
+          </div>
+          <div class="seryon-locked-mini">
+            <span class="material-icons">lock</span>
+          </div>
+        `;
+        categoryWrapper.addEventListener('click', () => this.showLoginPromptForFeature('filter_category'));
+      } else {
+        const categorySelect = this.createElement('div', 'seryon-filter-select-wrapper');
+        categorySelect.innerHTML = `
+          <span class="material-icons">label</span>
+          <select id="seryonCategoryFilter" class="seryon-filter-select">
+            <option value="">${t('overlay.filter_by_category') || 'All Categories'}</option>
+            ${categories.map(cat => `
+              <option value="${cat}" ${state.categoryFilter === cat ? 'selected' : ''}>${cat}</option>
+            `).join('')}
+          </select>
+        `;
+        categorySelect.querySelector('select')?.addEventListener('change', (e) => {
+          const value = e.target.value;
+          this.controller.stateManager.setCategoryFilter(value || null);
+        });
+        categoryWrapper.appendChild(categorySelect);
+      }
+      filterRow2.appendChild(categoryWrapper);
+    }
+
+    // Clear filters button (only show if any filter is active and user is premium)
+    const hasActiveFilters = state.minLikes > 0 || state.minReplies > 0 ||
+                             state.timeFilter !== 'all' || state.categoryFilter ||
+                             state.peaceMode || state.sortBy !== 'newest';
+    if (hasActiveFilters && canAccessPremium) {
+      const clearBtn = this.createElement('button', 'seryon-clear-filters-btn');
+      clearBtn.innerHTML = `<span class="material-icons">clear_all</span>`;
+      clearBtn.title = t('overlay.clear_filters') || 'Clear Filters';
+      clearBtn.addEventListener('click', () => {
+        this.controller.stateManager.clearFilters();
+        this.controller.stateManager.clearAdvancedFilters();
+      });
+      filterRow2.appendChild(clearBtn);
+    }
+
+    filtersSection.appendChild(filterRow2);
+    this.container.appendChild(filtersSection);
+  }
+
+  /**
+   * Exibe modal de login para feature especifica
+   * @private
+   * @param {string} featureName - Nome da feature
+   */
+  showLoginPromptForFeature(featureName) {
+    showLoginPrompt(this.controller, featureName);
+  }
+
+  /**
+   * Renderiza banner de limite de extracao para usuarios anonimos
+   * @private
+   * @param {Object} state
+   */
+  renderExtractionLimitBanner(state) {
+    const t = this.t;
+    const canAccessPremium = state.isAuthenticated && !state.isAnonymous;
+
+    // Only show banner for anonymous users with limited extractions
+    if (canAccessPremium) return;
+
+    const totalComments = state.extractionResult?.comments?.length || 0;
+    const limit = 100; // ANONYMOUS_EXTRACTION_LIMIT
+
+    // Only show if we hit the limit
+    if (totalComments < limit) return;
+
+    const banner = this.createElement('div', 'seryon-limit-banner');
+    banner.innerHTML = `
+      <span class="material-icons">info</span>
+      <span>${t('auth.extraction_limited', { limit }) || `Showing first ${limit} comments`}</span>
+      <button class="seryon-link-btn" data-action="upgrade">
+        ${t('auth.sign_in_for_more') || 'Sign in for unlimited access'}
+      </button>
+    `;
+
+    banner.querySelector('[data-action="upgrade"]')?.addEventListener('click', () => {
+      this.showLoginPromptForFeature('unlimited_extraction');
+    });
+
+    this.container.appendChild(banner);
+  }
+
+  /**
+   * Obtem categorias disponiveis dos comentarios
+   * @private
+   * @param {Object} state
+   * @returns {string[]}
+   */
+  getAvailableCategories(state) {
+    const comments = state.extractionResult?.comments || [];
+    const categoriesSet = new Set();
+
+    for (const comment of comments) {
+      if (Array.isArray(comment.categories)) {
+        for (const cat of comment.categories) {
+          if (cat) categoriesSet.add(cat);
+        }
+      }
+    }
+
+    return Array.from(categoriesSet).sort();
   }
 
   /**
@@ -234,12 +566,25 @@ export class AllCommentsView extends IView {
     try {
       console.log('[AllCommentsView] Starting AI analysis...');
 
-      const insights = await this.controller.geminiService.analyze(state.extractionResult);
+      // Cria callback para atualizar progresso no UI
+      const progressCallback = (event, data) => {
+        this.updateAnalysisProgress(event, data);
+      };
+
+      const insights = await this.controller.geminiService.analyze(state.extractionResult, progressCallback);
       this.controller.stateManager.setAIInsights(insights);
+
+      // Enrich comments with AI metadata (categories, isHarmful, suggestedResponse)
+      if (insights.status === 'success' && insights.commentsMeta) {
+        this.controller.enrichCommentsWithAIMetadata(insights);
+      }
 
       // Navigate to Tone view to show results
       if (insights.status === 'success') {
         this.controller.stateManager.setActiveView('tone');
+
+        // Play success notification sound if enabled
+        await this.playNotificationSound('success');
       } else {
         // Show error in button
         if (analyzeBtn) {
@@ -249,6 +594,9 @@ export class AllCommentsView extends IView {
             analyzeBtn.innerHTML = `<span class="material-icons">psychology</span> ${this.t('ai.analyze_button')}`;
           }, 3000);
         }
+
+        // Play error notification sound if enabled
+        await this.playNotificationSound('error');
       }
     } catch (error) {
       console.error('[AllCommentsView] AI analysis failed:', error);
@@ -258,6 +606,75 @@ export class AllCommentsView extends IView {
         analyzeBtn.disabled = false;
         analyzeBtn.innerHTML = `<span class="material-icons">psychology</span> ${this.t('ai.analyze_button')}`;
       }
+
+      // Play error notification sound if enabled
+      await this.playNotificationSound('error');
+    }
+  }
+
+  /**
+   * Atualiza o progresso da analise AI no botao
+   * @private
+   * @param {string} event - Tipo de evento ('rate_limited', 'processing_batch')
+   * @param {Object} data - Dados do evento
+   */
+  updateAnalysisProgress(event, data) {
+    const analyzeBtn = this.container?.querySelector('#seryonAnalyzeBtn');
+    if (!analyzeBtn) return;
+
+    const t = this.t;
+
+    switch (event) {
+      case 'rate_limited':
+        analyzeBtn.innerHTML = `
+          <span class="material-icons">hourglass_empty</span>
+          ${t('ai.rate_limited_waiting', { seconds: data.waitSeconds })}
+        `;
+        break;
+
+      case 'processing_batch':
+        analyzeBtn.innerHTML = `
+          <span class="seryon-spinner-small"></span>
+          ${t('ai.analyzing_batch', { current: data.current, total: data.total })}
+        `;
+        break;
+
+      default:
+        analyzeBtn.innerHTML = `
+          <span class="seryon-spinner-small"></span>
+          ${t('ai.analyzing')}
+        `;
+    }
+  }
+
+  /**
+   * Toca som de notificacao se habilitado nas configuracoes
+   * @private
+   * @param {string} type - 'success' ou 'error'
+   */
+  async playNotificationSound(type) {
+    try {
+      // Check if notification sound is enabled in settings
+      const result = await chrome.storage.sync.get(['gemini_settings']);
+      const settings = result?.gemini_settings || {};
+
+      // Default to true if not explicitly set to false
+      const soundEnabled = settings.notificationSoundEnabled !== false;
+
+      if (!soundEnabled) {
+        console.log('[AllCommentsView] Notification sound disabled in settings');
+        return;
+      }
+
+      const audioService = getAudioNotificationService();
+      if (type === 'success') {
+        await audioService.playSuccess();
+      } else {
+        await audioService.playError();
+      }
+    } catch (error) {
+      // Silently ignore audio errors (browser policy may block)
+      console.warn('[AllCommentsView] Could not play notification sound:', error.message);
     }
   }
 
@@ -299,8 +716,15 @@ export class AllCommentsView extends IView {
    * @param {Array} comments - Comentarios a renderizar
    */
   renderComments(comments) {
+    const state = this.controller.stateManager.getState();
+    const searchQuery = state.searchQuery || '';
+    const isYouTubeAuthenticated = state.isYouTubeAuthenticated || false;
+
     for (const comment of comments) {
-      const card = new CommentCard(this.controller, comment);
+      const card = new CommentCard(this.controller, comment, {
+        searchQuery,
+        isYouTubeAuthenticated
+      });
       this.listContainer.appendChild(card.element);
       this.commentCards.push(card);
     }
@@ -360,6 +784,13 @@ export class AllCommentsView extends IView {
       return;
     }
 
+    // Re-renderiza se categoryFilter mudou
+    if (state.categoryFilter !== this._lastCategoryFilter) {
+      this._lastCategoryFilter = state.categoryFilter;
+      this.render(this.container, state);
+      return;
+    }
+
     // Re-renderiza se peaceMode mudou
     if (state.peaceMode !== this._lastPeaceMode) {
       this._lastPeaceMode = state.peaceMode;
@@ -367,13 +798,40 @@ export class AllCommentsView extends IView {
       return;
     }
 
-    // Re-renderiza se aiInsights mudou (para Peace Mode filtering)
+    // Re-renderiza se sortBy mudou
+    if (state.sortBy !== this._lastSortBy) {
+      this._lastSortBy = state.sortBy;
+      this.render(this.container, state);
+      return;
+    }
+
+    // Re-renderiza se minLikes mudou
+    if (state.minLikes !== this._lastMinLikes) {
+      this._lastMinLikes = state.minLikes;
+      this.render(this.container, state);
+      return;
+    }
+
+    // Re-renderiza se minReplies mudou
+    if (state.minReplies !== this._lastMinReplies) {
+      this._lastMinReplies = state.minReplies;
+      this.render(this.container, state);
+      return;
+    }
+
+    // Re-renderiza se timeFilter mudou
+    if (state.timeFilter !== this._lastTimeFilter) {
+      this._lastTimeFilter = state.timeFilter;
+      this.render(this.container, state);
+      return;
+    }
+
+    // Re-renderiza se aiInsights mudou (para Peace Mode filtering e comment enrichment)
     if (state.aiInsights !== this._lastAiInsights) {
       this._lastAiInsights = state.aiInsights;
-      if (state.peaceMode) {
-        this.render(this.container, state);
-        return;
-      }
+      // Always re-render when AI insights change to show updated categories/harmful flags
+      this.render(this.container, state);
+      return;
     }
 
     // Re-renderiza se extractionResult mudou (ex: nova extracao)
@@ -408,7 +866,7 @@ export class AllCommentsView extends IView {
   }
 
   /**
-   * Obtem comentarios filtrados pela busca e Peace Mode
+   * Obtem comentarios filtrados pela busca, Peace Mode, categoria, likes, replies, tempo e ordenacao
    * @private
    * @param {Object} state
    * @returns {Array}
@@ -416,58 +874,221 @@ export class AllCommentsView extends IView {
   getFilteredComments(state) {
     let comments = state.extractionResult?.comments || [];
     const query = (state.searchQuery || '').toLowerCase().trim();
+    const categoryFilter = state.categoryFilter;
+    const minLikes = state.minLikes || 0;
+    const minReplies = state.minReplies || 0;
+    const timeFilter = state.timeFilter || 'all';
+    const sortBy = state.sortBy || 'newest';
 
-    // Apply Peace Mode filter if enabled and AI insights are available
-    if (state.peaceMode && state.aiInsights?.status === 'success') {
-      const analyzedComments = state.aiInsights.analyzedComments || [];
-      const topics = state.aiInsights.topics || [];
+    // Apply Peace Mode filter - filter out negative sentiment comments
+    if (state.peaceMode) {
+      // Check if comments have been enriched with sentiment metadata
+      const hasAIMetadata = comments.some(c => c.sentiment !== undefined);
 
-      // Collect all comment indices from positive sentiment topics
-      const positiveCommentIndices = new Set();
-      for (const topic of topics) {
-        if (topic.sentiment === 'positive' && Array.isArray(topic.comment_ids)) {
-          for (const idx of topic.comment_ids) {
-            positiveCommentIndices.add(idx);
+      if (hasAIMetadata) {
+        // Filter using sentiment field - hide negative sentiment comments
+        comments = comments.filter(c => {
+          // If has sentiment metadata, filter by it
+          if (c.sentiment) {
+            return c.sentiment !== 'negative';
           }
-        }
-      }
+          // Fallback: also filter isHarmful
+          return !c.isHarmful;
+        });
+      } else if (state.aiInsights?.status === 'success') {
+        // Fallback: Use topic-based filtering if comments don't have sentiment field
+        const analyzedComments = state.aiInsights.analyzedComments || [];
+        const topics = state.aiInsights.topics || [];
 
-      // Also include comments with neutral sentiment if no positive found
-      if (positiveCommentIndices.size === 0) {
+        // Collect comment IDs from negative sentiment topics
+        const negativeCommentIds = new Set();
         for (const topic of topics) {
-          if (topic.sentiment === 'neutral' && Array.isArray(topic.comment_ids)) {
+          if (topic.sentiment === 'negative' && Array.isArray(topic.comment_ids)) {
             for (const idx of topic.comment_ids) {
-              positiveCommentIndices.add(idx);
+              const analyzedComment = analyzedComments[idx];
+              if (analyzedComment?.id) {
+                negativeCommentIds.add(analyzedComment.id);
+              }
             }
           }
         }
-      }
 
-      // Map analyzed comment indices to actual comment IDs
-      const positiveCommentIds = new Set();
-      for (const idx of positiveCommentIndices) {
-        const analyzedComment = analyzedComments[idx];
-        if (analyzedComment?.id) {
-          positiveCommentIds.add(analyzedComment.id);
+        // Filter out negative comments
+        if (negativeCommentIds.size > 0) {
+          comments = comments.filter(c => !negativeCommentIds.has(c.id));
         }
       }
+    }
 
-      // Filter to only positive comments
-      if (positiveCommentIds.size > 0) {
-        comments = comments.filter(c => positiveCommentIds.has(c.id));
+    // Apply category filter
+    if (categoryFilter) {
+      comments = comments.filter(comment => {
+        const categories = comment.categories || [];
+        return categories.some(cat =>
+          cat.toLowerCase() === categoryFilter.toLowerCase()
+        );
+      });
+    }
+
+    // Apply min likes filter
+    if (minLikes > 0) {
+      comments = comments.filter(comment => (comment.likes || 0) >= minLikes);
+    }
+
+    // Apply min replies filter
+    if (minReplies > 0) {
+      comments = comments.filter(comment => (comment.replyCount || 0) >= minReplies);
+    }
+
+    // Apply time filter
+    if (timeFilter !== 'all') {
+      const now = new Date();
+      const cutoffDate = this.getTimeFilterCutoff(timeFilter, now);
+      if (cutoffDate) {
+        comments = comments.filter(comment => {
+          const commentDate = this.parseCommentDate(comment);
+          return commentDate && commentDate >= cutoffDate;
+        });
       }
     }
 
     // Apply search query filter
-    if (!query) {
-      return comments;
+    if (query) {
+      comments = comments.filter(comment => {
+        const text = (comment.text || '').toLowerCase();
+        const author = (comment.author || '').toLowerCase();
+        return text.includes(query) || author.includes(query);
+      });
     }
 
-    return comments.filter(comment => {
-      const text = (comment.text || '').toLowerCase();
-      const author = (comment.author || '').toLowerCase();
-      return text.includes(query) || author.includes(query);
-    });
+    // Apply sorting
+    comments = this.sortComments(comments, sortBy);
+
+    return comments;
+  }
+
+  /**
+   * Obtem data de corte para filtro de tempo
+   * @private
+   * @param {string} timeFilter
+   * @param {Date} now
+   * @returns {Date|null}
+   */
+  getTimeFilterCutoff(timeFilter, now) {
+    const cutoff = new Date(now);
+    switch (timeFilter) {
+      case 'today':
+        cutoff.setHours(0, 0, 0, 0);
+        return cutoff;
+      case 'week':
+        cutoff.setDate(cutoff.getDate() - 7);
+        return cutoff;
+      case 'month':
+        cutoff.setMonth(cutoff.getMonth() - 1);
+        return cutoff;
+      case 'year':
+        cutoff.setFullYear(cutoff.getFullYear() - 1);
+        return cutoff;
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * Parseia data do comentario a partir de timestamp ou texto relativo
+   * @private
+   * @param {Object} comment
+   * @returns {Date|null}
+   */
+  parseCommentDate(comment) {
+    // Try timestamp first
+    if (comment.timestamp) {
+      const date = new Date(comment.timestamp);
+      if (!isNaN(date.getTime())) {
+        return date;
+      }
+    }
+
+    // Try to parse relative time string (e.g., "2 days ago", "1 month ago")
+    const timeText = comment.publishedTimeText || comment.time || '';
+    if (!timeText) return null;
+
+    const now = new Date();
+    const match = timeText.match(/(\d+)\s*(second|minute|hour|day|week|month|year)s?\s*ago/i);
+    if (match) {
+      const amount = parseInt(match[1], 10);
+      const unit = match[2].toLowerCase();
+      const result = new Date(now);
+
+      switch (unit) {
+        case 'second':
+          result.setSeconds(result.getSeconds() - amount);
+          break;
+        case 'minute':
+          result.setMinutes(result.getMinutes() - amount);
+          break;
+        case 'hour':
+          result.setHours(result.getHours() - amount);
+          break;
+        case 'day':
+          result.setDate(result.getDate() - amount);
+          break;
+        case 'week':
+          result.setDate(result.getDate() - amount * 7);
+          break;
+        case 'month':
+          result.setMonth(result.getMonth() - amount);
+          break;
+        case 'year':
+          result.setFullYear(result.getFullYear() - amount);
+          break;
+      }
+      return result;
+    }
+
+    return null;
+  }
+
+  /**
+   * Ordena comentarios pelo criterio especificado
+   * @private
+   * @param {Array} comments
+   * @param {string} sortBy
+   * @returns {Array}
+   */
+  sortComments(comments, sortBy) {
+    const sorted = [...comments];
+
+    switch (sortBy) {
+      case 'newest':
+        sorted.sort((a, b) => {
+          const dateA = this.parseCommentDate(a);
+          const dateB = this.parseCommentDate(b);
+          if (!dateA && !dateB) return 0;
+          if (!dateA) return 1;
+          if (!dateB) return -1;
+          return dateB.getTime() - dateA.getTime();
+        });
+        break;
+      case 'oldest':
+        sorted.sort((a, b) => {
+          const dateA = this.parseCommentDate(a);
+          const dateB = this.parseCommentDate(b);
+          if (!dateA && !dateB) return 0;
+          if (!dateA) return 1;
+          if (!dateB) return -1;
+          return dateA.getTime() - dateB.getTime();
+        });
+        break;
+      case 'likes':
+        sorted.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        break;
+      case 'replies':
+        sorted.sort((a, b) => (b.replyCount || 0) - (a.replyCount || 0));
+        break;
+    }
+
+    return sorted;
   }
 
   /**

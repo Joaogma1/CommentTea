@@ -25,6 +25,29 @@
         [title]="'header.settings_button' | translate" [attr.aria-label]="'buttons.open_settings' | translate">
         <mat-icon>settings</mat-icon>
       </button>
+
+      <!-- Auth indicator / User avatar -->
+      @if (isFullyAuthenticated()) {
+        <button class="header-avatar-button" type="button" (click)="openOptionsPage()"
+          [title]="currentUser()?.displayName || currentUser()?.email || ('auth.account' | translate)"
+          [attr.aria-label]="'auth.account' | translate">
+          @if (currentUser()?.photoURL) {
+            <img [src]="currentUser()?.photoURL" alt="User" class="header-avatar" />
+          } @else {
+            <mat-icon class="header-avatar-icon">account_circle</mat-icon>
+          }
+        </button>
+      } @else if (!isAuthLoading()) {
+        <button class="header-signin-button" type="button" (click)="onSignInWithGoogle()"
+          [disabled]="isSigningIn()"
+          [title]="'auth.sign_in' | translate" [attr.aria-label]="'auth.sign_in' | translate">
+          @if (isSigningIn()) {
+            <mat-spinner diameter="16"></mat-spinner>
+          } @else {
+            <mat-icon>login</mat-icon>
+          }
+        </button>
+      }
     </div>
   </header>
 

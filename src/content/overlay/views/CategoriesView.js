@@ -163,6 +163,13 @@ export class CategoriesView extends IView {
           ${hasComments ? `<span class="topic-comments-hint">(${relatedComments.length})</span>` : ''}
         </div>
 
+        <div class="seryon-topic-actions">
+          <button class="seryon-small-btn seryon-topic-view-btn" data-action="view-category" title="${t('ai.topics.view_comments')}">
+            <span class="material-icons">visibility</span>
+            ${t('ai.topics.view_comments')}
+          </button>
+        </div>
+
         ${isExpanded && hasComments ? this.renderTopicComments(relatedComments) : ''}
       </div>
     `;
@@ -244,6 +251,15 @@ export class CategoriesView extends IView {
           this.toggleTopic(topicName);
         });
       }
+
+      // Setup "View Comments" button handler
+      const viewBtn = card.querySelector('[data-action="view-category"]');
+      if (viewBtn) {
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.navigateToCategory(topicName);
+        });
+      }
     });
 
     // Setup click handlers for "go to comment" on topic comments
@@ -259,6 +275,16 @@ export class CategoriesView extends IView {
         });
       }
     });
+  }
+
+  /**
+   * Navega para AllCommentsView com filtro de categoria
+   * @private
+   * @param {string} categoryName - Nome da categoria para filtrar
+   */
+  navigateToCategory(categoryName) {
+    this.controller.stateManager.setCategoryFilter(categoryName);
+    this.controller.stateManager.setActiveView('all');
   }
 
   /**

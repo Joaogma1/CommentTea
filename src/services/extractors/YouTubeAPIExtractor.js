@@ -70,15 +70,20 @@ export class YouTubeAPIExtractor extends BaseExtractor {
   /**
    * @description Performs the complete extraction workflow using YouTube API
    * @param {Object} options - Extraction options
+   * @param {number} [options.maxComments] - Maximum number of comments to extract (default: Infinity)
    * @returns {Promise<ExtractionResult>} Extraction results
    */
   async extract(options = {}) {
     console.log('[YouTubeAPIExtractor] Starting API-based extraction...');
-    this.notifyProgress('progress.starting', 0.05);
+    this.notifyProgress('Starting extraction...', 0.05);
 
     // Reset state for new extraction
     this.extractedComments = [];
     this.videoChannelId = null;
+
+    // Get max comments limit (default to Infinity for unlimited)
+    const maxComments = options.maxComments || Infinity;
+    console.log(`[YouTubeAPIExtractor] Max comments limit: ${maxComments === Infinity ? 'unlimited' : maxComments}`);
 
     const videoId = this.getVideoId();
     if (!videoId) {
@@ -87,22 +92,22 @@ export class YouTubeAPIExtractor extends BaseExtractor {
 
     try {
       // 1. Fetch video details to get channel ID for owner detection
-      this.notifyProgress('progress.metadata_extracted', 0.1);
+      this.notifyProgress('Loading video details...', 0.1);
       const videoDetails = await this.fetchVideoDetails(videoId);
       this.videoChannelId = videoDetails?.channelId || null;
 
-      // 2. Fetch all comment threads via API pagination
-      this.notifyProgress('progress.loading_comments', 0.15, { count: '...' });
-      const commentThreads = await this.fetchAllCommentThreads(videoId);
-      this.notifyProgress('progress.comments_extracted', 0.7);
+      // 2. Fetch all comment threads via API pagination (with limit)
+      this.notifyProgress('Fetching comments...', 0.15);
+      const commentThreads = await this.fetchAllCommentThreads(videoId, maxComments);
+      this.notifyProgress(`Loaded ${this.extractedComments.length} comments`, 0.7);
 
       // 3. Fetch additional replies for threads with more replies
       await this.fetchAllReplies(commentThreads);
-      this.notifyProgress('progress.replies_expanded', 0.85);
+      this.notifyProgress(`Processed ${this.extractedComments.length} total comments`, 0.85);
 
       // 4. Extract video metadata (use DOM since we're on the page)
       const metadata = await this.extractVideoMetadata(videoId, videoDetails);
-      this.notifyProgress('progress.metadata_extracted', 0.9);
+      this.notifyProgress('Finalizing...', 0.9);
 
       // 5. Create result
       const result = new ExtractionResult({
@@ -114,13 +119,13 @@ export class YouTubeAPIExtractor extends BaseExtractor {
         extractionMethod: 'api'
       });
 
-      this.notifyProgress('progress.completed', 1.0);
+      this.notifyProgress(`Complete! ${this.extractedComments.length} comments extracted`, 1.0);
       console.log(`[YouTubeAPIExtractor] Extraction complete: ${this.extractedComments.length} comments`);
 
       return result;
     } catch (error) {
       console.error('[YouTubeAPIExtractor] Extraction failed:', error);
-      this.notifyProgress('errors.extraction_failed', 1.0, { error: error.message });
+      this.notifyProgress(`Error: ${error.message}`, 1.0, { error: error.message });
 
       // Return partial result with error
       return new ExtractionResult({
@@ -179,9 +184,10 @@ export class YouTubeAPIExtractor extends BaseExtractor {
    * @private
    * @description Fetches all comment threads via pagination
    * @param {string} videoId - Video ID
+   * @param {number} [maxComments=Infinity] - Maximum number of comments to extract
    * @returns {Promise<Object[]>} Array of comment thread objects
    */
-  async fetchAllCommentThreads(videoId) {
+  async fetchAllCommentThreads(videoId, maxComments = Infinity) {
     console.log('[YouTubeAPIExtractor] Fetching comment threads...');
 
     const threads = [];
@@ -215,6 +221,12 @@ export class YouTubeAPIExtractor extends BaseExtractor {
       // Process comment threads
       if (data.items) {
         for (const thread of data.items) {
+          // Check if we've reached the limit
+          if (this.extractedComments.length >= maxComments) {
+            console.log(`[YouTubeAPIExtractor] Reached max comments limit (${maxComments})`);
+            break;
+          }
+
           threads.push(thread);
 
           // Extract and store main comment
@@ -225,9 +237,18 @@ export class YouTubeAPIExtractor extends BaseExtractor {
           );
           this.extractedComments.push(mainComment);
 
+          // Check limit again after adding main comment
+          if (this.extractedComments.length >= maxComments) {
+            break;
+          }
+
           // Extract inline replies (limited to 5 by API)
           if (thread.replies?.comments) {
             for (const reply of thread.replies.comments) {
+              // Check limit before adding reply
+              if (this.extractedComments.length >= maxComments) {
+                break;
+              }
               const replyComment = this.mapAPICommentToModel(reply, true, mainComment.id);
               this.extractedComments.push(replyComment);
               mainComment.replies.push(replyComment);
@@ -238,15 +259,22 @@ export class YouTubeAPIExtractor extends BaseExtractor {
         }
       }
 
+      // Stop if we've reached the limit
+      if (this.extractedComments.length >= maxComments) {
+        console.log(`[YouTubeAPIExtractor] Stopping pagination at ${this.extractedComments.length} comments (limit: ${maxComments})`);
+        break;
+      }
+
       nextPageToken = data.nextPageToken;
       pageCount++;
 
-      // Update progress
+      // Update progress with detailed message
       const progress = 0.15 + Math.min(0.55, (pageCount / 20) * 0.55);
+      const progressMessage = `Fetching comments... ${this.extractedComments.length} loaded (page ${pageCount})`;
       this.notifyProgress(
-        'progress.loading_comments_progress',
+        progressMessage,
         progress,
-        { current: this.extractedComments.length, target: '...' }
+        { current: this.extractedComments.length, page: pageCount }
       );
 
       console.log(`[YouTubeAPIExtractor] Page ${pageCount}: ${this.extractedComments.length} comments total`);
@@ -318,13 +346,14 @@ export class YouTubeAPIExtractor extends BaseExtractor {
 
       processed++;
 
-      // Update progress
-      if (processed % 10 === 0) {
+      // Update progress more frequently
+      if (processed % 5 === 0 || processed === threadsNeedingReplies.length) {
         const progress = 0.7 + (processed / threadsNeedingReplies.length) * 0.15;
+        const progressMessage = `Expanding replies... ${processed}/${threadsNeedingReplies.length} threads (${this.extractedComments.length} total)`;
         this.notifyProgress(
-          'progress.expanding_replies_count',
+          progressMessage,
           progress,
-          { current: processed, total: threadsNeedingReplies.length }
+          { current: processed, total: threadsNeedingReplies.length, comments: this.extractedComments.length }
         );
       }
     }

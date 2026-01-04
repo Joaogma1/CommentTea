@@ -21,6 +21,9 @@ pnpm build:options     # Angular options page
 
 # Generate icons from source
 pnpm generate:icons
+
+# Run tests
+pnpm test
 ```
 
 **Important**: Always use `pnpm build:extension` for testing. Never use `pnpm start` for extension testing as it causes CORS errors.
@@ -44,6 +47,26 @@ The extension consists of two Angular applications plus vanilla JS services:
 - **Adapter Pattern**: `IStorage` → `LocalStorageAdapter` for storage abstraction
 - **Entity Pattern**: Models with validation (`Comment`, `VideoMetadata`, `ExtractionResult`)
 
+### Message Passing Architecture
+
+Communication between extension contexts uses Chrome message passing:
+
+```javascript
+// Content script handlers must return true for async responses
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  handleMessage(message).then(sendResponse);
+  return true; // Required for async response
+});
+
+// Popup sending to content script
+chrome.tabs.sendMessage(tabId, message, (response) => {
+  if (chrome.runtime.lastError) {
+    console.error('Message failed:', chrome.runtime.lastError);
+    return;
+  }
+});
+```
+
 ### Adding New Platform Extractors
 
 Extend `BaseExtractor` and implement `IExtractor`:
@@ -62,6 +85,8 @@ export class TwitterExtractor extends BaseExtractor {
 - **Code**: English (variables, functions, classes)
 - **JSDoc Comments**: Portuguese (PT-BR)
 - **Documentation**: English
+- **Naming**: Classes `PascalCase`, functions `camelCase`, constants `UPPER_SNAKE_CASE`, private methods `_camelCase`
+- **Logging**: Use consistent prefixes like `[Seryon]`, `[YouTubeExtractor]`, `[Service]`
 
 ### i18n Requirement
 
@@ -75,21 +100,24 @@ All user-facing text MUST use the i18n system via `@ngx-translate/core`:
 <h1>Extract Comments</h1>
 ```
 
-Translation files: `public/assets/i18n/*.json` (9 languages supported)
+Translation files: `public/assets/i18n/*.json` (9 languages supported: en, zh, hi, es, fr, ar, bn, pt, ru)
 
 ## Chrome Extension Context
 
 - **Popup-to-Content communication**: Uses `chrome.runtime.sendMessage` and `chrome.tabs.sendMessage`
 - **Storage**: Uses `chrome.storage.local` (10MB quota) via `LocalStorageAdapter`
 - **Content script message handlers**: Must return `true` for async responses
+- **Storage key format**: `seryon_extraction_${videoId}_${timestamp}`
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
 | `src/services/CommentExtractionService.js` | Main orchestration facade |
-| `src/services/extractors/YouTubeExtractor.js` | YouTube-specific DOM extraction |
+| `src/services/extractors/YouTubeAPIExtractor.js` | YouTube API-based extraction |
 | `src/content/index.js` | Content script entry point |
+| `src/content/overlay/OverlayController.js` | Comment overlay UI controller |
+| `src/background/index.js` | Service worker (auth, offscreen document) |
 | `public/manifest.json` | Extension manifest |
 | `build-extension.sh` | Full build script |
 
@@ -100,3 +128,7 @@ Translation files: `public/assets/i18n/*.json` (9 languages supported)
 3. Enable "Developer mode"
 4. Click "Load unpacked"
 5. Select the `dist/` folder
+
+## MCP Usage (Required)
+
+Before implementing features using external libraries/APIs, use Context7 MCP to fetch current documentation. Never guess or use outdated patterns.

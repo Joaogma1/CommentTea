@@ -194,6 +194,18 @@
     "peace_mode": "शांति मोड",
     "peace_mode_description": "केवल सकारात्मक टिप्पणियां दिखाएं",
     "peace_mode_helper": "AI विश्लेषण की आवश्यकता है। शांत पढ़ने का अनुभव बनाता है।",
+    "notification_sound": "सूचना ध्वनि",
+    "notification_sound_desc": "AI विश्लेषण पूर्ण होने पर ध्वनि बजाएं",
+    "youtube_account": "YouTube खाता",
+    "youtube_account_subtitle": "टिप्पणियों का जवाब देने और लाइक करने के लिए कनेक्ट करें",
+    "youtube_connected": "कनेक्टेड",
+    "youtube_connect": "Google से कनेक्ट करें",
+    "youtube_disconnect": "डिस्कनेक्ट करें",
+    "youtube_connect_description": "Seryon से सीधे टिप्पणियों का जवाब देने और लाइक करने के लिए Google से साइन इन करें।",
+    "youtube_connect_success": "YouTube खाता सफलतापूर्वक कनेक्ट हुआ",
+    "youtube_connect_error": "YouTube खाता कनेक्ट करने में विफल",
+    "youtube_disconnect_success": "YouTube खाता डिस्कनेक्ट हो गया",
+    "youtube_disconnect_error": "YouTube खाता डिस्कनेक्ट करने में विफल",
     "youtube_api_key": "YouTube API कुंजी",
     "youtube_api_key_helper": "यहां से अपनी मुफ्त API कुंजी प्राप्त करें",
     "youtube_api_key_setup_steps": "सेटअप: 1) Google Cloud Console में प्रोजेक्ट बनाएं, 2) 'YouTube Data API v3' सक्षम करें, 3) क्रेडेंशियल्स → API कुंजी बनाएं। सार्वजनिक टिप्पणियां पढ़ने के लिए OAuth की आवश्यकता नहीं है।",
@@ -286,7 +298,8 @@
       "no_topics": "विश्लेषण में कोई विषय पहचाना नहीं गया",
       "related_comments": "संबंधित टिप्पणियां",
       "show_more": "{{count}} और दिखाएं",
-      "click_to_expand": "संबंधित टिप्पणियां देखने के लिए क्लिक करें"
+      "click_to_expand": "संबंधित टिप्पणियां देखने के लिए क्लिक करें",
+      "view_comments": "टिप्पणियां देखें"
     },
     "audience": {
       "title": "दर्शक खंड"
@@ -295,7 +308,10 @@
       "title": "सिफारिशें",
       "opportunities": "सामग्री के अवसर",
       "concerns": "दर्शकों की चिंताएं"
-    }
+    },
+    "rate_limited_waiting": "सीमा पार, {{seconds}}s प्रतीक्षा कर रहा है...",
+    "analyzing_batch": "बैच विश्लेषण {{current}}/{{total}}...",
+    "rate_limit_info": "मुफ्त API की सीमाएं हैं। कई टिप्पणियों के लिए विश्लेषण में अधिक समय लग सकता है।"
   },
   "time": {
     "unknown": "अज्ञात",
@@ -303,6 +319,50 @@
     "minutes_ago": "{{count}}मि पहले",
     "hours_ago": "{{count}}घं पहले",
     "days_ago": "{{count}}दि पहले"
+  },
+  "auth": {
+    "sign_in": "साइन इन करें",
+    "sign_out": "साइन आउट करें",
+    "sign_in_google": "Google से साइन इन करें",
+    "signing_in": "साइन इन हो रहा है...",
+    "signed_in": "साइन इन किया",
+    "signed_in_as": "{{name}} के रूप में साइन इन",
+    "sign_in_success": "सफलतापूर्वक साइन इन हुआ!",
+    "sign_out_success": "सफलतापूर्वक साइन आउट हुआ",
+    "account": "खाता",
+    "account_section_title": "आपका खाता",
+    "account_section_subtitle": "प्रीमियम सुविधाओं के लिए साइन इन करें",
+    "loading": "लोड हो रहा है...",
+    "unlock_feature": "इस सुविधा को अनलॉक करें",
+    "sign_in_to_unlock": "इस सुविधा को अनलॉक करने और Seryon का पूर्ण एक्सेस पाने के लिए Google से साइन इन करें।",
+    "sign_in_description": "प्रीमियम सुविधाओं और असीमित टिप्पणी निष्कर्षण को अनलॉक करने के लिए Google से साइन इन करें।",
+    "premium_unlocked": "प्रीमियम सुविधाएं अनलॉक",
+    "privacy_note": "हम केवल आपकी मूल प्रोफ़ाइल जानकारी एक्सेस करते हैं।",
+    "extraction_limited": "पहले {{limit}} टिप्पणियां दिखा रहे हैं",
+    "extraction_limited_banner": "अनाम उपयोगकर्ता {{limit}} तक टिप्पणियां देख सकते हैं। असीमित एक्सेस के लिए साइन इन करें।",
+    "sign_in_for_more": "असीमित एक्सेस के लिए साइन इन करें",
+    "benefits": {
+      "peace_mode": "शांत पढ़ने के लिए शांति मोड",
+      "advanced_filters": "उन्नत टिप्पणी फ़िल्टर",
+      "unlimited_extraction": "असीमित टिप्पणी निष्कर्षण"
+    },
+    "feature_descriptions": {
+      "peace_mode": "शांति मोड केवल सकारात्मक टिप्पणियां दिखाता है।",
+      "filter_category": "जो आप खोज रहे हैं उसे खोजने के लिए श्रेणी के अनुसार टिप्पणियां फ़िल्टर करें।",
+      "filter_min_likes": "न्यूनतम लाइक वाली लोकप्रिय टिप्पणियां दिखाने के लिए फ़िल्टर करें।",
+      "filter_min_replies": "सक्रिय चर्चाओं को खोजने के लिए उत्तर गणना के अनुसार फ़िल्टर करें।",
+      "filter_time": "समय अवधि के अनुसार टिप्पणियां फ़िल्टर करें।",
+      "unlimited_extraction": "किसी भी वीडियो से असीमित टिप्पणियां निकालें।",
+      "youtube_reply": "Seryon से सीधे YouTube टिप्पणियों का उत्तर दें।",
+      "youtube_like": "Seryon से सीधे YouTube टिप्पणियों को लाइक करें।"
+    },
+    "error": {
+      "sign_in_failed": "साइन इन विफल। कृपया पुनः प्रयास करें।",
+      "sign_out_failed": "साइन आउट विफल। कृपया पुनः प्रयास करें।"
+    }
+  },
+  "common": {
+    "close": "बंद करें"
   },
   "overlay": {
     "title": "Seryon",
@@ -324,10 +384,15 @@
       "copy": "कॉपी",
       "flag": "फ्लैग",
       "copied": "कॉपी हो गया!",
-      "goto": "टिप्पणी पर जाएं"
+      "goto": "टिप्पणी पर जाएं",
+      "reply": "जवाब दें",
+      "like": "पसंद करें",
+      "send": "भेजें",
+      "cancel": "रद्द करें"
     },
     "stats": {
       "total": "कुल",
+      "of": "में से",
       "positive": "सकारात्मक",
       "negative": "नकारात्मक",
       "neutral": "तटस्थ",
@@ -344,6 +409,31 @@
       "close": "बंद करें",
       "switch_position": "स्थिति बदलें"
     },
-    "no_comments": "अभी तक कोई टिप्पणी नहीं निकाली गई"
+    "no_comments": "अभी तक कोई टिप्पणी नहीं निकाली गई",
+    "reply_placeholder": "जवाब लिखें...",
+    "harmful_comment": "यह टिप्पणी हानिकारक हो सकती है",
+    "filtering_by": "फ़िल्टर किया जा रहा है",
+    "clear_filters": "फ़िल्टर साफ़ करें",
+    "hidden_count": "{{count}} टिप्पणियां छिपी हुई हैं",
+    "filter_by_category": "श्रेणी के अनुसार फ़िल्टर करें",
+    "view_replies": "देखें",
+    "hide_replies": "छुपाएं",
+    "sort": {
+      "newest": "सबसे नया",
+      "oldest": "सबसे पुराना",
+      "likes": "सबसे अधिक लाइक",
+      "replies": "सबसे अधिक जवाब"
+    },
+    "time": {
+      "all": "सभी समय",
+      "today": "आज",
+      "week": "इस सप्ताह",
+      "month": "इस महीने",
+      "year": "इस वर्ष"
+    },
+    "filter": {
+      "min_likes": "न्यूनतम लाइक",
+      "min_replies": "न्यूनतम जवाब"
+    }
   }
 }

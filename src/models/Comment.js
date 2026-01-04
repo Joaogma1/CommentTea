@@ -26,6 +26,9 @@ export class Comment {
    * @param {Comment[]} [data.replies] - Array of reply Comment objects
    * @param {boolean} [data.isReply] - Whether this is a reply to another comment
    * @param {string} [data.parentId] - Parent comment ID if this is a reply
+   * @param {string[]} [data.categories] - AI-assigned categories for this comment
+   * @param {boolean} [data.isHarmful] - Whether comment is flagged as harmful by AI
+   * @param {string} [data.suggestedResponse] - AI-suggested constructive response
    */
   constructor({
     id,
@@ -43,7 +46,10 @@ export class Comment {
     replyCount = 0,
     replies = [],
     isReply = false,
-    parentId = null
+    parentId = null,
+    categories = [],
+    isHarmful = false,
+    suggestedResponse = null
   }) {
     // Validação básica dos campos obrigatórios
     if (!id) {
@@ -72,6 +78,11 @@ export class Comment {
     this.replies = Array.isArray(replies) ? replies : [];
     this.isReply = isReply;
     this.parentId = parentId;
+
+    // AI-derived fields
+    this.categories = Array.isArray(categories) ? categories : [];
+    this.isHarmful = Boolean(isHarmful);
+    this.suggestedResponse = suggestedResponse || null;
   }
 
   /**
@@ -176,7 +187,10 @@ export class Comment {
       replyCount: this.replyCount,
       replies: this.replies.map(reply => reply.toJSON ? reply.toJSON() : reply),
       isReply: this.isReply,
-      parentId: this.parentId
+      parentId: this.parentId,
+      categories: this.categories,
+      isHarmful: this.isHarmful,
+      suggestedResponse: this.suggestedResponse
     };
   }
 

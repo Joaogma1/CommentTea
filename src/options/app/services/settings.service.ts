@@ -53,6 +53,8 @@ export interface GeminiSettings {
   lastValidated: string | null;
   /** Peace Mode - mostrar apenas comentários positivos */
   peaceMode: boolean;
+  /** Tocar som quando analise AI terminar */
+  notificationSoundEnabled: boolean;
 }
 
 /**
@@ -75,7 +77,8 @@ const DEFAULT_GEMINI_SETTINGS: GeminiSettings = {
   model: 'gemini-3-pro',
   privacyConsent: false,
   lastValidated: null,
-  peaceMode: false
+  peaceMode: false,
+  notificationSoundEnabled: true
 };
 
 /**
@@ -227,7 +230,8 @@ export class SettingsService {
       current.gemini.model !== saved.gemini.model ||
       current.gemini.privacyConsent !== saved.gemini.privacyConsent ||
       current.gemini.encryptedApiKey !== saved.gemini.encryptedApiKey ||
-      current.gemini.peaceMode !== saved.gemini.peaceMode;
+      current.gemini.peaceMode !== saved.gemini.peaceMode ||
+      current.gemini.notificationSoundEnabled !== saved.gemini.notificationSoundEnabled;
     const hasScrollDelayChanges = current.scrollDelay !== saved.scrollDelay;
     const hasExtractionMethodChanges = current.extractionMethod !== saved.extractionMethod;
     const hasYoutubeApiChanges =
